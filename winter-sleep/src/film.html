@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Winter Sleep</title>
+<style>body{margin:0;background:#111}</style></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+const fonts=[new FontFace('Lilita','url(/node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2)'),
+             new FontFace('Fredoka','url(/node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2)',{weight:'700'}),
+             new FontFace('Fredoka','url(/node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2)',{weight:'400'})];
+for(const f of fonts){await f.load(); document.fonts.add(f);}
+try { await import('./main.js'); } catch(e){ window.loadError = String(e.stack||e); console.error(e); }
+</script></body></html>
