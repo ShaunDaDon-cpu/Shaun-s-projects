@@ -697,7 +697,7 @@ S[5] = (t, p) => { // Six-piece. Every time. No sauce.
   nugCluster(V(0, 4.0, -5.7), 6, 2, { seed: 8 });
   // count-up text sprites
   if (t > .1 && t < .9) { const s = textSprite('x6', '#FFD23F', 1.4); s.position.set(1.2, 5.1, -5.4); }
-  if (t > 1.6) { const s = textSprite('NO SAUCE', '#ff5d5d', 1.2); s.position.set(0, 5.2, -5.2); s.scale.multiplyScalar(back(clamp((t - 1.6) / .2))); }
+  if (t > 1.6) { const s = textSprite('NO SAUCE', '#ff5d5d', .5); s.position.set(.9, 6.4, -6.6); s.scale.multiplyScalar(back(clamp((t - 1.6) / .2))); }
   // overhead to face tilt
   const k1 = ease(seg(t, .9, 1.6));
   camMove([0, 9.2, -3.0, 0, 3.6, -5.8], [0, 5.8, -1.2, 0, 4.9, -7.8], k1, 38, 34);
