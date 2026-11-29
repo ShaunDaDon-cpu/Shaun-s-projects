@@ -151,6 +151,33 @@ export function buildTown() {
   const trail = new THREE.Group(); S.add(trail);
   for (let k = 0; k < 14; k++) { const b = Props.bottle(k % 2 ? '#ff9f1c' : '#ffd23f'); b.position.set(Math.sin(k * 1.3) * 1.2, 0, -16 - k * 2.4); b.rotation.set(Math.PI / 2, hash(k) * 6, 0); b.position.y = 0.22; trail.add(b); }
   S.userData.trail = trail;
+  // ---- mountain ranges (low-poly, snow-capped) ----
+  const mtn = new THREE.Group(); S.add(mtn); S.userData.mountains = mtn;
+  const rockFar = new THREE.MeshStandardMaterial({ color: '#7d8db3', roughness: 1, flatShading: true });
+  const rockMid = new THREE.MeshStandardMaterial({ color: '#5d6d93', roughness: 1, flatShading: true });
+  const rockNear = new THREE.MeshStandardMaterial({ color: '#46557a', roughness: 1, flatShading: true });
+  const capMat = new THREE.MeshStandardMaterial({ color: '#f6f9ff', roughness: 0.85, flatShading: true });
+  const peak = (x, z, h, r, m, seed) => {
+    const g = new THREE.Group(); g.position.set(x, -1, z); g.rotation.y = hash(seed) * 6.28;
+    const body = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6 + Math.floor(hash(seed + 1) * 3), 1), m); body.position.y = h / 2; g.add(body);
+    const k = 0.36 + hash(seed + 2) * 0.14;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(r * k * 1.05, h * k * 1.05, body.geometry.parameters.radialSegments, 1), capMat);
+    cap.position.y = h - (h * k * 1.05) / 2 + 0.3; cap.rotation.y = 0; g.add(cap);
+    g.scale.set(1 + hash(seed + 3) * 0.5, 1, 1 + hash(seed + 4) * 0.3);
+    mtn.add(g); return g;
+  };
+  for (let i = 0; i < 16; i++) peak(-260 + i * 34 + hash(i) * 14, -230 - hash(i + 20) * 60, 52 + hash(i + 40) * 48, 55 + hash(i + 60) * 25, rockFar, i);
+  for (let i = 0; i < 13; i++) peak(-200 + i * 33 + hash(i + 5) * 12, -165 - hash(i + 25) * 25, 32 + hash(i + 45) * 28, 40 + hash(i + 65) * 16, rockMid, i + 100);
+  for (let i = 0; i < 10; i++) peak(-150 + i * 33 + hash(i + 9) * 10, -125 - hash(i + 29) * 12, 16 + hash(i + 49) * 14, 30 + hash(i + 69) * 10, rockNear, i + 200);
+  for (const sx of [-1, 1]) for (let i = 0; i < 9; i++) peak(sx * (150 + hash(i + 90) * 50), 80 - i * 30, 45 + hash(i + 91 + sx) * 45, 40 + hash(i + 92) * 15, i % 2 ? rockMid : rockFar, i + 300 + sx * 50);
+  // forest band between town and foothills
+  for (let k = 0; k < 70; k++) { const p = pine(-120 + hash(k + 500) * 240, -95 - hash(k + 501) * 25, 1.4 + hash(k + 502) * 1.2); S.add(p); }
+  // ---- chimney smoke ----
+  const smokeTex2 = canvasTex(64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(235,235,245,0.9)'); gr.addColorStop(1, 'rgba(235,235,245,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
+  const chim = new THREE.Group(); S.add(chim); const puffs = [];
+  houses.forEach((h, hi) => { for (let k = 0; k < 6; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex2, transparent: true, depthWrite: false })); sp.userData = { hx: h.position.x + 2.2, hz: h.position.z + 1.5, k, hi }; chim.add(sp); puffs.push(sp); } });
+  chim.userData.update = (t) => puffs.forEach(sp => { const { hx, hz, k, hi } = sp.userData; const p = ((t * 0.28 + k / 6 + hash(hi) ) % 1); sp.position.set(hx + p * 2.5 + Math.sin(t + k) * 0.3, 10.4 + p * 7, hz - p * 0.8); const sz = 0.8 + p * 3.2; sp.scale.set(sz, sz, 1); sp.material.opacity = Math.sin(p * Math.PI) * 0.55; });
+  S.userData.chimney = chim;
   return S;
 }
 
@@ -203,10 +230,10 @@ export function buildOffice() {
   for (const x of [-12, 12]) { S.add(cyl(0.1, 0.1, 9, '#c9a227', x, 4.5, -8, { metal: 0.7 })); const f = signPlane(3, 2, (c, w, h) => { c.fillStyle = '#219ebc'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `${h * 0.7}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('❄', w / 2, h / 2); }); f.position.set(x + 1.5, 7.8, -8); S.add(f); }
   // desk
   const desk = new THREE.Group(); desk.position.set(0, 0, 0); S.add(desk);
-  desk.add(box(12, 0.5, 4.5, '#6b3f1d', 0, 4.25, 0, { round: 0.1 })); desk.add(box(11.4, 4, 4, '#5a3418', 0, 2, 0));
+  desk.add(box(12, 0.5, 4.5, '#6b3f1d', 0, 4.25, 0, { round: 0.1 })); desk.add(box(3.2, 4, 4, '#5a3418', -4.1, 2, 0)); desk.add(box(3.2, 4, 4, '#5a3418', 4.1, 2, 0));
   desk.add(box(11.6, 0.3, 0.1, '#c9a227', 0, 3.5, 2.03, { metal: 0.6 }));
-  const np = textSign(3.4, 0.9, [{ t: 'MAYOR', c: '#ffd23f' }], { bg: '#2b2d42', size: 0.8 }); np.position.set(0, 4.95, 1.6); np.rotation.x = -0.25; desk.add(np);
-  desk.add(box(3.6, 0.6, 0.6, '#2b2d42', 0, 4.65, 1.75)); np.position.z = 2.07;
+  const np = textSign(3.4, 0.9, [{ t: 'MAYOR', c: '#ffd23f' }], { bg: '#2b2d42', size: 0.8 }); np.position.set(3.4, 4.95, 1.6); np.rotation.x = -0.25; desk.add(np);
+  desk.add(box(3.6, 0.6, 0.6, '#2b2d42', 3.4, 4.65, 1.75)); np.position.z = 2.07;
   // gummy pile
   const pile = new THREE.Group(); pile.position.set(-3, 4.5, 0.3); desk.add(pile);
   const gcols = ['#ff4d6d', '#ffd23f', '#3ddc97', '#4cc9f0', '#ff8c42', '#b5179e'];
@@ -215,7 +242,7 @@ export function buildOffice() {
   // big chair behind
   const chair = group(box(5, 0.8, 4, '#7b2cbf', 0, 2.6, -4.5, { round: 0.2 }), box(5, 9, 1, '#7b2cbf', 0, 6.5, -6.4, { round: 0.3 }), box(0.8, 2.5, 3.6, '#5a189a', -2.6, 3.8, -4.5, { round: 0.2 }), box(0.8, 2.5, 3.6, '#5a189a', 2.6, 3.8, -4.5, { round: 0.2 }), cyl(0.3, 0.3, 2.2, '#333', 0, 1.1, -4.5));
   S.add(chair);
-  ['#e63946', '#2a9d8f', '#ffbe0b', '#3a86ff'].forEach((c, i) => { const bk = box(3.6 - i * 0.2, 0.36, 2.6, c, (hash(i) - 0.5) * 0.3, 3.18 + i * 0.36, -4.5, { round: 0.04 }); bk.rotation.y = (hash(i + 4) - 0.5) * 0.3; S.add(bk); });
+  ['#e63946', '#2a9d8f', '#ffbe0b', '#3a86ff'].forEach((c, i) => { const bk = box(3.6 - i * 0.2, 0.36, 2.6, c, (hash(i) - 0.5) * 0.3, 3.18 + i * 0.36, -3.6, { round: 0.04 }); bk.rotation.y = (hash(i + 4) - 0.5) * 0.3; S.add(bk); });
   return S;
 }
 
@@ -335,7 +362,7 @@ export function buildBasement() {
   car.add(box(6, 0.2, 6, '#c9a227', 0, 0.1, 0, { metal: 0.3 })); car.add(box(6, 9, 0.2, '#e9d8a6', 0, 4.5, -3)); car.add(box(0.2, 9, 6, '#e9d8a6', -3, 4.5, 0)); car.add(box(0.2, 9, 6, '#e9d8a6', 3, 4.5, 0)); car.add(box(6, 0.2, 6, '#e9d8a6', 0, 9, 0));
   car.add(box(4, 0.15, 0.1, '#fff8dc', 0, 8.85, 0, { emissive: '#fff3c4', ei: 2 }));
   const carLight = new THREE.PointLight(0xfff0c8, 14, 10, 1.5); carLight.position.set(0, 7.5, 0); car.add(carLight);
-  const dl = box(3, 9, 0.25, '#ced4da', -1.5, 4.5, 0.45, { metal: 0.8, rough: 0.25 }); const dr = box(3, 9, 0.25, '#ced4da', 1.5, 4.5, 0.45, { metal: 0.8, rough: 0.25 });
+  const dl = box(3, 9, 0.25, '#ced4da', -1.5, 4.5, 0.45, { metal: 0.5, rough: 0.55 }); const dr = box(3, 9, 0.25, '#ced4da', 1.5, 4.5, 0.45, { metal: 0.5, rough: 0.55 }); dl.add(box(0.06, 9, 0.05, '#8d99ae', 1.47, 0, 0.14)); 
   elev.add(dl, dr); S.userData.doorL = dl; S.userData.doorR = dr;
   const arrow = textSign(2, 0.8, [{ t: '▼ B∞', c: '#ff4d4d' }], { bg: '#111', size: 0.75, glow: 0.8 }); arrow.position.set(0, 10, 0.35); elev.add(arrow);
   // keypad

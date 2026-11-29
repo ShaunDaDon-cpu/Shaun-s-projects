@@ -1,6 +1,6 @@
 // WINTER SLEEP — shot list, cast, captions, compositor. Deterministic: frame -> image.
 import { THREE, Char, Props, box, cyl, sphere, group, mat, canvasTex, rr, clamp, lerp, smooth, easeOut, easeIn, easeInOut, backOut, seg, hash, noise1 } from './lib.js';
-import { buildTown, buildOR, buildOffice, buildShop, buildBedroom, buildBasement, buildResort, buildLiving, flamingoFloat, ringFloat } from './sets.js';
+import { makeFire, buildTown, buildOR, buildOffice, buildShop, buildBedroom, buildBasement, buildResort, buildLiving, flamingoFloat, ringFloat } from './sets.js';
 
 export const W = 1080, H = 1920, FPS = 60;
 
@@ -31,6 +31,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 2.5); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 140 });
 scene.add(sun, sun.target);
+const fill = new THREE.PointLight(0xffe2b8, 0, 30, 1.2); scene.add(fill);
 const spot = new THREE.SpotLight(0xfff2c8, 0, 40, 0.38, 0.45, 1.2); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); scene.add(spot, spot.target);
 
 // snow
@@ -52,6 +53,21 @@ function updateSnow(T, mode, center) {
     snowPos[i * 3] = center.x + x; snowPos[i * 3 + 1] = center.y - 6 + y; snowPos[i * 3 + 2] = center.z + bz;
   }
   snowGeo.attributes.position.needsUpdate = true;
+}
+
+// stars + moon (dusk sky)
+const starGeo = new THREE.BufferGeometry(); const starPos = new Float32Array(900 * 3);
+for (let i = 0; i < 900; i++) { const a = hash(i + 7000) * Math.PI * 2, y = 0.12 + Math.pow(hash(i + 7100), 0.7) * 0.88, r = Math.sqrt(1 - y * y); starPos[i * 3] = Math.cos(a) * r * 480; starPos[i * 3 + 1] = y * 480; starPos[i * 3 + 2] = Math.sin(a) * r * 480; }
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false });
+const stars = new THREE.Points(starGeo, starMat); stars.frustumCulled = false; scene.add(stars);
+const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(256, 256, (c) => { const g = c.createRadialGradient(128, 128, 40, 128, 128, 128); g.addColorStop(0, 'rgba(255,245,220,0.55)'); g.addColorStop(1, 'rgba(255,245,220,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.fillStyle = '#fff6df'; c.beginPath(); c.arc(128, 128, 52, 0, 7); c.fill(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(150, 112, 46, 0, 7); c.fill(); }), transparent: true, fog: false, depthWrite: false }));
+moon.scale.set(70, 70, 1); scene.add(moon); moon.visible = false;
+const birds = [];
+for (let i = 0; i < 7; i++) {
+  const b = new THREE.Group(); const bm = mat('#2b2140');
+  const wl = new THREE.Group(), wr = new THREE.Group(); wl.add(box(1.6, 0.12, 0.55, null, -0.8, 0, 0, { material: bm, cast: false })); wr.add(box(1.6, 0.12, 0.55, null, 0.8, 0, 0, { material: bm, cast: false }));
+  b.add(wl, wr, box(0.35, 0.25, 0.8, null, 0, 0, 0, { material: bm, cast: false })); b.userData = { wl, wr }; b.visible = false; scene.add(b); birds.push(b);
 }
 
 // sets
@@ -129,6 +145,8 @@ const juneBottles = []; for (let k = 0; k < 7; k++) { const b = Props.bottle(k %
 const kidDrinks = [Props.drink(), Props.drink()]; C.narrSwim.hold('R', kidDrinks[0]); C.juneSwim.hold('R', kidDrinks[1]);
 const flyingHam = Props.ham(); flyingHam.visible = false; scene.add(flyingHam);
 // bike
+const campfire = new THREE.Group(); scene.add(campfire); campfire.visible = false;
+{ const f = makeFire(16, 0.75); campfire.add(f); campfire.userData.fire = f; for (let k = 0; k < 4; k++) { const lg = cyl(0.18, 0.18, 1.8, '#5a3418', 0, 0.2, 0); lg.rotation.z = Math.PI / 2; lg.rotation.y = k * Math.PI / 4; campfire.add(lg); } for (let k = 0; k < 8; k++) campfire.add(sphere(0.28, '#8d99ae', Math.cos(k / 8 * 6.28) * 1.2, 0.1, Math.sin(k / 8 * 6.28) * 1.2)); }
 const bike = new THREE.Group(); scene.add(bike);
 {
   const wm = mat('#222'); for (const z of [-1.3, 1.3]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.12, 8, 24), wm); w.rotation.y = Math.PI / 2; w.position.set(0, 0.8, z); w.castShadow = true; bike.add(w); }
@@ -147,15 +165,15 @@ const truckLight = sets.town.userData.truck.children.find(m => m.material && m.m
 
 // ---------------- environments ----------------
 const ENV = {
-  dusk: { top: '#26215c', bot: '#ff9e6d', fog: ['#b89ac0', 50, 200], hemi: ['#a7a6ff', '#ffd1b3', 0.85], sun: ['#ffb37a', 1.6, [-0.8, 0.45, -0.6]], exp: 1.0 },
-  day: { top: '#3fa7ff', bot: '#e6f6ff', fog: ['#e6f6ff', 70, 260], hemi: ['#ffffff', '#b8c7d9', 1.15], sun: ['#fff4de', 2.7, [0.6, 1, 0.5]], exp: 1.0 },
-  melt: { top: '#56b9ff', bot: '#f2fbff', fog: ['#f2fbff', 60, 240], hemi: ['#ffffff', '#c7d6e6', 1.2], sun: ['#fff1cf', 3.0, [0.8, 0.9, 0.4]], exp: 1.05 },
+  dusk: { top: '#1f1a52', bot: '#ff9e6d', fog: ['#c29ab8', 70, 430], hemi: ['#a7a6ff', '#ffd1b3', 0.85], sun: ['#ffb37a', 1.6, [-0.8, 0.45, -0.6]], exp: 1.0 },
+  day: { top: '#3fa7ff', bot: '#e6f6ff', fog: ['#e6f6ff', 90, 470], hemi: ['#ffffff', '#b8c7d9', 1.15], sun: ['#fff4de', 2.7, [0.6, 1, 0.5]], exp: 1.0 },
+  melt: { top: '#56b9ff', bot: '#f2fbff', fog: ['#f2fbff', 90, 470], hemi: ['#ffffff', '#c7d6e6', 1.2], sun: ['#fff1cf', 3.0, [0.8, 0.9, 0.4]], exp: 1.05 },
   inside: { top: '#333', bot: '#333', fog: null, hemi: ['#ffffff', '#a89f91', 0.85], sun: ['#fff1d6', 2.0, [0.5, 1, 0.8]], exp: 1.0 },
   night: { top: '#0b132b', bot: '#1c2541', fog: null, hemi: ['#7d8fc9', '#2a2f4a', 1.0], sun: ['#aebfff', 1.1, [-0.6, 1, 0.7]], exp: 1.1 },
   morning: { top: '#333', bot: '#333', fog: null, hemi: ['#ffffff', '#c9b8a6', 0.95], sun: ['#fff6e0', 2.2, [-0.5, 0.8, 0.9]], exp: 1.0 },
   base: { top: '#000', bot: '#000', fog: ['#0d0d12', 18, 70], hemi: ['#5a6385', '#1a1a22', 0.55], sun: ['#8d9bcd', 0.35, [0.3, 1, 0.6]], exp: 1.1 },
   resort: { top: '#36b5ff', bot: '#c9ecff', fog: ['#c9ecff', 90, 300], hemi: ['#ffffff', '#f2d49b', 1.15], sun: ['#fff3d1', 3.0, [0.5, 1, 0.4]], exp: 1.0 },
-  hero: { top: '#3c1f5c', bot: '#ff8a4c', fog: ['#e88a6a', 40, 180], hemi: ['#ffb59a', '#3a2e5a', 0.75], sun: ['#ff9a5a', 3.4, [0, 0.32, 1]], exp: 1.0 },
+  hero: { top: '#3c1f5c', bot: '#ff8a4c', fog: ['#e88a6a', 60, 420], hemi: ['#ffb59a', '#3a2e5a', 0.75], sun: ['#ff9a5a', 3.4, [0, 0.32, 1]], exp: 1.0 },
   blizzard: { top: '#8d99ae', bot: '#dde3ea', fog: ['#cfd6df', 6, 55], hemi: ['#e6ecf3', '#8d99ae', 1.0], sun: ['#ffffff', 0.7, [0.3, 1, 0.5]], exp: 1.0 },
   fireside: { top: '#333', bot: '#333', fog: null, hemi: ['#ffcf9e', '#3a2418', 0.55], sun: ['#ffd8a8', 1.0, [0.6, 0.9, 0.7]], exp: 1.0 },
 };
@@ -200,7 +218,8 @@ let FX = { flash: 0, dark: 0, vign: 0.35 };
 S(2.2, 'In my town, grown-ups *sleep* all *winter*.', null, (t, u, T) => {
   show('town'); const hs = sets.town.userData.houses;
   hs.forEach((h, i) => { const off = 0.35 + ((i * 7) % 10) * 0.16; h.userData.winMat.emissiveIntensity = t < off ? 1.6 : 0.0; h.userData.winMat.color.set(t < off ? '#ffe8a3' : '#3b4466'); });
-  camL('town', [0, 32, 52, 0, 3, -26, 46], [0, 23, 40, 0, 4, -30, 44], easeInOut(u));
+  camL('town', [0, 27, 58, 0, 19, -40, 46], [0, 21, 47, 0, 16, -40, 44], easeInOut(u));
+  birds.forEach((bd, i) => { bd.visible = true; const ph = T * 9 + i * 1.3; bd.userData.wl.rotation.z = Math.sin(ph) * 0.6; bd.userData.wr.rotation.z = -Math.sin(ph) * 0.6; bd.position.set(34 - T * 16 + (i % 3) * 3 + hash(i) * 2, 30 + Math.floor(i / 2) * 1.6 + Math.sin(ph * 0.3) * 0.3, -38 - (i % 4) * 2.5); bd.rotation.y = -Math.PI / 2; bd.scale.setScalar(1.3); });
   setEnv('dusk', camFocus); FX.snow = 'light';
 });
 // 2
@@ -231,7 +250,7 @@ S(2.3, 'You\'re under *arrest* for being *tall*.', 'ZEKE', (t, u, T) => {
   const zk = on('zeke', 'town', 3.9, 0, 4.4, Math.PI / 2 - 0.6); const hop = Math.abs(Math.sin(t * 7)) * 0.35; zk.body.position.y = hop;
   zk.armL.rotation.x = zk.armR.rotation.x = -2.7; zk.armL.rotation.z = -0.15; zk.armR.rotation.z = 0.15; zk.expr = 'angry'; zk.talk = t > 0.1; zk.head.rotation.x = -0.35;
   bike.visible = true; bike.position.set(1.0, 0, 7.5); bike.rotation.y = 0.5;
-  camL('town', [4.6, 2.2, 18.5, 5.0, 3.9, 4, 38], [4.7, 2.3, 16.5, 5.0, 3.9, 4, 36], easeOut(u));
+  camL('town', [3.0, 2.2, 18.5, 5.0, 3.9, 4, 38], [3.2, 2.3, 16.5, 5.0, 3.9, 4, 36], easeOut(u));
   setEnv('day', camFocus); FX.snow = 'light';
 });
 // 5
@@ -240,7 +259,7 @@ S(1.6, 'Our surgeon is *nine*.', null, (t, u, T) => {
   const p = C.patient; p.reset(); lieInBed(p, 'or', 0, 4.25, 2.2); p.root.rotation.set(0, 0, 0); p.expr = 'worried';
   stool.visible = true; stool.position.set(OX.or + 2.9, 0, -0.6);
   const c = on('priya', 'or', 2.9, 2.2, -0.6, -Math.PI / 2 + 0.7); c.idle(T); c.expr = 'grin'; c.armR.rotation.x = -1.8;
-  camL('or', [-4.0, 9.0, 13, 1.4, 4.4, -0.4, 40], [-3.2, 8.4, 10.0, 1.6, 4.8, -0.4, 38], easeOut(u));
+  camL('or', [-3.0, 11.5, 12, 1.8, 4.6, -0.6, 40], [-2.4, 10.6, 9.4, 1.9, 5.0, -0.6, 38], easeOut(u));
   setEnv('inside', camFocus);
 });
 // 6
@@ -256,10 +275,10 @@ S(2.3, 'Which side is the *heart* on?', 'PRIYA', (t, u, T) => {
 // 7
 S(2.4, 'This year, I\'m *mayor*. I\'m *eleven*.', null, (t, u, T) => {
   show('office');
-  const c = on('narr', 'office', 0, 2.75, -4.6, 0); c.sit(); c.legL.rotation.x = -1.4 + Math.sin(t * 6) * 0.35; c.legR.rotation.x = -1.4 - Math.sin(t * 6) * 0.35;
+  const c = on('narr', 'office', 0, 2.7, -2.75, 0); c.sit(); c.legL.rotation.x = -0.45 + Math.sin(t * 6) * 0.4; c.legR.rotation.x = -0.45 - Math.sin(t * 6) * 0.4;
   c.armL.rotation.x = c.armR.rotation.x = -0.9; c.expr = 'grin'; c.head.rotation.z = Math.sin(t * 2) * 0.05; gavel.visible = false; flash.visible = false;
   sets.office.userData.pile.children.forEach((g, i) => g.position.y = 0.2 + (1.2 - Math.hypot(g.position.x, g.position.z / 0.6)) * 0.5 * hash(i + 2));
-  camL('office', [0.6, 6.4, 16, 0, 5.6, -3.5, 42], [0.3, 6.2, 12.0, 0, 5.8, -3.5, 40], easeInOut(u));
+  camL('office', [0.8, 3.3, 16, 0, 4.6, -2.6, 44], [0.4, 3.4, 12.5, 0, 4.7, -2.6, 42], easeInOut(u));
   setEnv('inside', camFocus);
 });
 // 8
@@ -301,7 +320,7 @@ S(3.0, 'We don\'t put them *out*. We just *watch*.', 'JUNE', (t, u, T) => {
   show('town'); lightsOn(); sets.town.userData.fire.userData.update(T); sets.town.userData.smoke.userData.update(T);
   const spots = [['june', -17.2, 2.0, -2.47], ['k1', -15.4, -0.2, -2.13], ['k6', -19.0, 3.8, -2.74]];
   spots.forEach(([n, x, z, ry], i) => { const c = on(n, 'town', x, -1.0 * (C[n].o.scale || 1) / 0.7, z, ry); c.sit(); c.armR.rotation.x = -1.25 + Math.sin(T * 2 + i) * 0.06; c.armL.rotation.x = -0.4; c.expr = i ? 'happy' : 'smug'; sticks[i].visible = true; });
-  C.june.talk = t > 0.1; C.june.expr = 'smug'; C.june.head.rotation.y = 0.2;
+  C.june.talk = t > 0.1; C.june.expr = 'smug'; C.june.head.rotation.y = 0.2; campfire.visible = true; campfire.position.set(-18.9, 0, 0.3); campfire.userData.fire.userData.update(T);
   camL('town', [-21.4, 2.6, -2.6, -17.0, 2.5, 2.0, 46], [-21.0, 2.7, -2.0, -17.0, 2.5, 2.0, 42], u);
   setEnv('day', camFocus, 0.8); FX.snow = 'light';
 });
@@ -360,9 +379,9 @@ S(2.3, 'Just pillows, shaped like *people*.', null, (t, u, T) => {
 S(3.0, 'And a trail of *sunscreen bottles* to *town hall*.', null, (t, u, T) => {
   show('town'); lightsOn(false); sets.town.userData.trail.visible = true;
   const zN = -14 - t * 2.4;
-  const n = on('narr', 'town', -1.2, 0, zN, Math.PI); n.walk(T, 0.75, 0.55); n.expr = 'determined'; gavel.visible = false; flash.visible = false;
-  const j = on('june', 'town', 1.0, 0, zN + 0.8, Math.PI); j.walk(T + 0.2, 0.85, 0.6); sticks[0].visible = false;
-  camL('town', [3.2, 2.6, -6, 0, 2.4, -30, 46], [2.6, 3.4, -10.5, 0, 5, -45, 46], easeInOut(u));
+  const n = on('narr', 'town', -2.4, 0, zN - 3, Math.PI); n.walk(T, 0.75, 0.55); n.expr = 'determined'; gavel.visible = false; flash.visible = false;
+  const j = on('june', 'town', -0.8, 0, zN - 2.2, Math.PI); j.walk(T + 0.2, 0.85, 0.6); sticks[0].visible = false;
+  camL('town', [2.4, 1.3, -9, 0, 1.6, -30, 46], [1.8, 2.6, -12.5, 0, 4.4, -45, 46], easeInOut(u));
   setEnv('dusk', camFocus); FX.snow = 'light';
 });
 // 18
@@ -378,7 +397,7 @@ S(2.7, 'Behind the boiler: a *button*. "*Staff* *only*."', null, (t, u, T) => {
   spot.target.position.set(lerp(OX.base - 6, OX.base - 0.5, sweep), lerp(4, 6.5, sweep), lerp(-3, -11.8, sweep));
   sets.base.userData.btn.material.emissiveIntensity = 0.5 + Math.sin(T * 6) * 0.4;
   camL('base', [6.5, 6.6, 8.5, -1.5, 5, -9, 46], [5.6, 6.4, 6.6, -0.6, 6.2, -11, 42], easeInOut(u));
-  setEnv('base', camFocus);
+  setEnv('base', camFocus); hemi.intensity = 0.75; fill.position.set(OX.base + 5.5, 6, 3); fill.intensity = 30;
 });
 // 19
 S(1.4, 'June *pushed* it.', null, (t, u, T) => {
@@ -390,17 +409,17 @@ S(1.4, 'June *pushed* it.', null, (t, u, T) => {
   spot.intensity = 220; spot.angle = 0.55; scene.updateMatrixWorld(); const hp = new THREE.Vector3(); n.handL.getWorldPosition(hp); spot.position.copy(hp); spot.target.position.set(OX.base, 4.6, -11.0);
   cam('base', [5.2, 4.4, -2.6 + u * 0.6], [0.4, 4.4, -10.4], 50);
   if (pressed) shake(T, 0.08 * Math.max(0, 1 - (t - 0.55) * 1.5));
-  setEnv('base', camFocus);
+  setEnv('base', camFocus); hemi.intensity = 0.8; sets.base.userData.bulbLight.intensity = 30; fill.position.set(OX.base + 4.2, 4.5, -5.5); fill.intensity = 45;
 });
 // 20
 S(3.0, 'The elevator opened on *palm trees*.', null, (t, u, T) => {
   show('resort'); resortCommon(T, u);
   const open = easeInOut(seg(t, 0.45, 1.35)); sets.resort.userData.edl.position.x = -1.5 - open * 3; sets.resort.userData.edr.position.x = 1.5 + open * 3;
   const n = on('narrSwim', 'resort', 0, 0, 0); n.root.visible = false;
-  const a = on('narr', 'resort', -1.6, 0.3, 39.2, Math.PI); a.idle(T); a.expr = 'shocked'; gavel.visible = false; flash.visible = false;
-  const j = on('june', 'resort', 1.7, 0.3, 39.4, Math.PI); j.idle(T); j.expr = 'shocked'; sticks[0].visible = false;
+  const a = on('narr', 'resort', -1.05, 0.3, 37.9, Math.PI); a.idle(T); a.expr = 'shocked'; gavel.visible = false; flash.visible = false;
+  const j = on('june', 'resort', 1.1, 0.3, 38.1, Math.PI); j.idle(T); j.expr = 'shocked'; sticks[0].visible = false;
   dingTxt.visible = t < 0.9; dingTxt.position.set(OX.resort, 7.8, 37.4); const s = backOut(seg(t, 0, 0.25)) * 1.3; dingTxt.scale.set(s * 2, s, 1);
-  camL('resort', [0, 4.4, 42.6, 0, 4.2, 30, 50], [0, 5.2, 37.0, 0, 3.5, 10, 50], easeInOut(seg(t, 1.0, 3.0)));
+  camL('resort', [0, 4.4, 42.7, 0, 3.8, 30, 50], [0, 5.0, 41.8, 0, 3.4, 10, 50], easeInOut(seg(t, 1.0, 3.0)));
   setEnv('resort', camFocus, lerp(0.35, 1, open)); renderer.toneMappingExposure = lerp(0.9, 1.0, open);
   FX.flash = open > 0 && open < 1 ? Math.sin(open * Math.PI) * 0.55 : 0;
 });
@@ -409,7 +428,7 @@ S(2.6, 'A *wave pool*. A guy carving a *ham*.', null, (t, u, T) => {
   show('resort'); resortCommon(T, u); crowdOn(T);
   const ch = on('chef', 'resort', -24, 0, 20.6, Math.PI); ch.expr = 'joy'; ch.armR.rotation.x = -1.2 + Math.sin(T * 14) * 0.25; ch.armL.rotation.x = -0.9; ch.idle(T);
   const pu = easeInOut(seg(u, 0.35, 0.62));
-  const A = [-4, 7.5, 24, 2, 1.5, -12, 46], B = [-17, 6.2, 9.5, -24, 5.0, 19, 40];
+  const A = [3, 9.5, 27, 0, 1.5, -12, 46], B = [-17, 6.2, 9.5, -24, 5.0, 19, 40];
   camL('resort', A, B, pu);
   setEnv('resort', camFocus);
 });
@@ -472,7 +491,7 @@ S(3.0, 'And the three of us *fought back*.', null, (t, u, T) => {
   const n = on('narr', 'town', -2.4, 0, z0 + 0.6, Math.PI); n.walk(tt + 0.3, 1, 0.5); n.expr = 'determined'; gavel.visible = false; flash.visible = false;
   const j = on('june', 'town', 2.2, 0, z0 + 0.8, Math.PI); j.walk(tt + 0.6, 1, 0.5); j.expr = 'fierce'; sticks[0].visible = false;
   camL('town', [0.4, 1.3, z0 - 14, 0, 3.6, z0 + 2, 42], [0.2, 1.2, z0 - 12.5, 0, 3.6, z0 + 2, 40], u);
-  setEnv('hero', camFocus); FX.snow = 'slow';
+  setEnv('hero', camFocus); FX.snow = 'slow'; fill.position.set(0.5, 5, z0 - 7); fill.color.set('#ffb38a'); fill.intensity = 40;
 });
 // 29
 S(2.0, 'Grandma changed the elevator *code*.', null, (t, u, T) => {
@@ -508,12 +527,13 @@ S(2.1, 'And I passed *one more* law.', null, (t, u, T) => {
 // 32
 S(2.6, 'This winter, the *grown-ups* run the town.', null, (t, u, T) => {
   show('bed'); bedroom('blizzard'); sets.bed.userData.blanket.position.set(0, 3.62, 1.3); sets.bed.userData.blanket.rotation.set(0, 0, 0); sets.bed.userData.dummies.visible = false; sets.bed.userData.wallMat.map = sets.bed.userData.wpTexes[0];
-  const rise = easeOut(seg(t, 0.7, 1.0));
-  const m = on('mom', 'bed', 0, 0, 0); lieInBed(m, 'bed', 0.9, 3.4, -4.6, rise); m.expr = t < 0.7 ? 'sleep' : 'shocked'; m.headMat.color.set(m.skin);
-  const d = on('dad', 'bed', 0, 0, 0); lieInBed(d, 'bed', 5.1, 3.4, -4.6, easeOut(seg(t, 0.78, 1.08))); d.expr = t < 0.78 ? 'sleep' : 'shocked'; d.headMat.color.set(d.skin);
+  const wake = (c, o) => { const k = t - o; c.expr = k < 0.45 ? 'sleep' : k < 0.95 ? 'neutral' : 'shocked'; c.forceBlink = (k > 0.55 && k < 0.63) || (k > 0.74 && k < 0.8); return easeOut(seg(k, 1.0, 1.25)); };
+  const m = on('mom', 'bed', 0, 0, 0); const rm = wake(m, 0); lieInBed(m, 'bed', 0.9, 3.4, -4.6, rm); m.headMat.color.set(m.skin);
+  const d = on('dad', 'bed', 0, 0, 0); const rd = wake(d, 0.12); lieInBed(d, 'bed', 5.1, 3.4, -4.6, rd); d.headMat.color.set(d.skin);
+  const rise = rm;
   const clk = sets.bed.userData.clock; clk.rotation.z = t > 0.5 ? Math.sin(T * 60) * 0.12 : 0;
-  camL('bed', [3, 7.4, 9.5, 3, 4.4, -5.5, 44], [3, 6.8, 7.4, 3, 4.6, -5.5, 42], u);
-  if (t > 0.7 && t < 0.9) shake(T, 0.08);
+  camL('bed', [3, 10.2, 6.5, 3, 3.6, -6.5, 44], [3, 7.2, 7.0, 3, 4.6, -5.5, 42], easeInOut(seg(u, 0.3, 0.6)));
+  if (t > 1.0 && t < 1.2) shake(T, 0.08);
   setEnv('morning', camFocus, 0.7);
 });
 // 33
@@ -535,12 +555,12 @@ S(2.0, 'Mom runs the *candy bank*.', null, (t, u, T) => {
 S(1.8, 'And *we\'re* downstairs.', null, (t, u, T) => {
   show('base'); baseCommon(T); spot.intensity = 0;
   const ud = sets.base.userData; const cl = easeInOut(seg(t, 0.55, 1.45)); ud.doorL.position.x = -1.5 - (1 - cl) * 3; ud.doorR.position.x = 1.5 + (1 - cl) * 3;
-  ud.bulbLight.intensity = 18;
+  ud.bulbLight.intensity = 9;
   const g = on('granS', 'base', 8, 0.2, -15.0, 0); g.expr = 'smug'; g.armR.rotation.x = -2.8 + Math.sin(T * 10) * 0.25; g.armR.rotation.z = 0.3;
   const n = on('narrSwim', 'base', 6.4, 0.2, -14.6, 0.2); n.expr = 'grin'; n.armL.rotation.x = -2.8 + Math.sin(T * 10 + 1) * 0.25; kidDrinks[0].visible = true;
   const j = on('juneSwim', 'base', 9.6, 0.2, -14.6, -0.2); j.expr = 'joy'; j.armR.rotation.x = -2.8 + Math.sin(T * 10 + 2) * 0.25; kidDrinks[1].visible = false;
-  camL('base', [8, 4.2, -3.5, 8, 4.0, -13.5, 44], [8, 4.6, -1.0, 8, 4.6, -13.5, 46], u);
-  setEnv('base', camFocus); hemi.intensity = 0.95;
+  camL('base', [8, 4.2, -3.5, 8, 4.0, -13.5, 44], [7.4, 5.4, 4.5, 8, 5.4, -12, 50], easeInOut(seg(u, 0.5, 1)));
+  setEnv('base', camFocus); hemi.intensity = 0.95; fill.position.set(OX.base + 8, 9, 3); fill.intensity = 16;
 });
 // 36
 S(2.4, 'Pass the *ham*.', 'GRANDMA', (t, u, T) => {
@@ -657,7 +677,7 @@ function drawEndCard(k, T) {
 
 // ---------------- frame ----------------
 const allSprites = [...zs, ring, dingTxt];
-const hideables = () => [bike, stool, keeperBox, momFloat, dadFloat, granFloat, flyingHam, ...kidFloats, ...juneBottles, ...crowd.map(p => p.fl)];
+const hideables = () => [campfire, bike, stool, keeperBox, momFloat, dadFloat, granFloat, flyingHam, ...kidFloats, ...juneBottles, ...crowd.map(p => p.fl)];
 function renderAt(T) {
   if (T >= shots[shots.length - 1].end) {
     drawEndCard(T - shots[shots.length - 1].end, T);
@@ -668,8 +688,8 @@ function renderAt(T) {
   Object.values(sets).forEach(g => g.visible = false);
   Object.values(C).forEach(c => (c.root.visible = false));
   hideables().forEach(o => o.visible = false);
-  allSprites.forEach(o => o.visible = false);
-  spot.intensity = 0; spot.angle = 0.38; scene.fog = null;
+  allSprites.forEach(o => o.visible = false); birds.forEach(b => b.visible = false);
+  spot.intensity = 0; spot.angle = 0.38; fill.intensity = 0; fill.color.set('#ffe2b8'); scene.fog = null;
   FX = { flash: 0, snow: 'none', vign: 0.38, desat: 0 };
   crowbar.visible = gavel.visible = flash.visible = true; sticks.forEach(x => x.visible = true); kidDrinks.forEach(d => d.visible = true);
   const t = T - s.start, u = t / s.d;
@@ -677,7 +697,11 @@ function renderAt(T) {
   s.run(t, u, T);
   spot.visible = spot.intensity > 0;
   updateSnow(T, FX.snow, camera.position.clone().add(camFocus).multiplyScalar(0.5));
-  sky.position.copy(camera.position);
+  sky.position.copy(camera.position); stars.position.copy(camera.position);
+  const night = s.i === 1 || s.i === 17 ? 1 : s.i === 28 ? 0.6 : 0;
+  starMat.opacity = 0.85 * night; stars.visible = night > 0;
+  moon.visible = s.i === 1 || s.i === 17; moon.position.copy(camera.position).add(new THREE.Vector3(-45, 92, -420));
+  if (sets.town.visible) sets.town.userData.chimney.userData.update(T);
   Object.values(C).forEach(c => c.root.visible && c.update(T));
   renderer.render(scene, camera);
   ctx.drawImage(renderer.domElement, 0, 0);
