@@ -697,8 +697,7 @@ S[5] = (t, p) => { // Six-piece. Every time. No sauce.
   nugCluster(V(0, 4.0, -5.7), 6, 2, { seed: 8 });
   // count-up text sprites
   if (t > .1 && t < .9) { const s = textSprite('x6', '#FFD23F', 1.4); s.position.set(1.2, 5.1, -5.4); }
-  if (t > 1.6) { const s = textSprite('NO SAUCE', '#ff5d5d', .5); s.position.set(.9, 6.4, -6.6); s.scale.multiplyScalar(back(clamp((t - 1.6) / .2))); }
-  // overhead to face tilt
+    // overhead to face tilt
   const k1 = ease(seg(t, .9, 1.6));
   camMove([0, 9.2, -3.0, 0, 3.6, -5.8], [0, 5.8, -1.2, 0, 4.9, -7.8], k1, 38, 34);
 };
@@ -840,7 +839,7 @@ S[18] = (t, p) => { // Sandwiches were gone. Forever.
   const r = rng(51); for (let i = 0; i < 18; i++) { const s = take(smokeP); const ph = ((t * .35) + r()) % 1; s.position.set((r() - .5) * 8, 1 + ph * 9, -16 + (r() - .5) * 6); const sc = 3 + ph * 5; s.scale.set(sc, sc, 1); s.material.color.setHex(0x5a5550); s.material.opacity = .7 * (1 - ph); }
   // a single lettuce leaf floats down
   const leaf = take(confP); leaf.material = leaf.material; leaf.position.set(Math.sin(t * 2.2) * 1.2, 8 - t * 2.2, -10); leaf.rotation.set(Math.sin(t * 3) * .8, t, Math.PI / 2); leaf.scale.set(3, 2, 1);
-  camMove([14, 13, 0, 0, 2.5, -16], [12.5, 12, -2, 0, 2.2, -16], ease(p), 52, 48);
+  camMove([2, 28, -1, 0, 0, -16], [1.5, 24, -4, 0, 0, -16], ease(p), 50, 48);
 };
 S[19] = (t, p) => { // Four thousand hungry people stood there in silence.
   mood('aftermath'); town(); sets.festival.visible = true; sunAt(0, 0);
