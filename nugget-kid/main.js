@@ -900,7 +900,7 @@ S[24] = (t, p) => { // They came at me with buckets.
   machine.body.visible = false; machine.rubble.visible = true;
   const k = cast.kid; const kx = 8 + t * 4.5; k.show(kx, 6, Math.PI * .5 - .9); k.ex('scream', { soot: true }); P.run(k, t, 15);
   for (let i = 3; i < 16; i++) { const c = crowd[i]; const r = rng(i * 3); const x = kx - 6 - r() * 9, z = 6 + (r() - .5) * 9; c.show(x, z, Math.PI * .5 + (r() - .5) * .3); P.run(c, t + i, 13); c.ex(i % 2 ? 'furious' : 'angry', { soot: true }); const b = c.prop('bucket', 'R', () => { const b = bucketMesh(); b.position.set(0, .3, .3); return b; }); c.ra.rotation.x = -2.6 + Math.sin(t * 13 + i) * .3; }
-  camLook(kx + 3.5, 3.2, 12, kx - 4, 4.5, 5, 50);
+  camLook(kx + 6, 6.5, 18, kx - 4, 3.2, 6, 48);
 };
 S[25] = (t, p) => { // frying pan flew past my head
   machine.visible = true; machine.body.visible = false; machine.rubble.visible = true; sets.festival.visible = true;
@@ -926,7 +926,7 @@ S[26] = (t, p) => { // MOM: Nobody touches my nugget!
   m.tilt.rotation.x = -.05;
   // hair whip via head tilt
   m.head.rotation.z = Math.sin(t * 9) * .04;
-  camMove([11.5, 2.0, 8.4, 16, 6, 6], [12.6, 2.4, 7.6, 16, 6.2, 6], ease(p), 44, 40, -.1);
+  camMove([10.6, 4.6, 9.8, 16, 4.6, 6], [11.4, 4.6, 9.0, 16, 4.8, 6], ease(p), 50, 46, -.08);
 };
 S[27] = (t, p) => { // Dad blocked the door with a lawn chair.
   machine.visible = true; machine.body.visible = false; machine.rubble.visible = true; sets.festival.visible = true;
@@ -945,7 +945,7 @@ S[28] = (t, p) => { // DAD: You laughed at my kid for eleven years!
   const ch = d.prop('chair', 'T', () => { const c = chairMesh(); c.position.set(0, 3.6, 1.4); return c; }); ch.rotation.z = Math.sin(t * 7) * .05;
   P.armsFwd(d, 1, .1); d.tilt.rotation.x = -.05 + Math.sin(t * 18) * .015;
   const b = cast.bully; b.show(13.6, 6.6, Math.PI * .5); b.ex(t > 1.5 ? 'sad' : 'shocked'); b.head.rotation.x = t > 1.5 ? .25 : 0;
-  if (t < 1.4) camMove([14.4, 5.4, 9.2, 19, 5.6, 6], [15.0, 5.5, 8.4, 19, 5.8, 6], ease(seg(t, 0, 1.4)), 36, 34);
+  if (t < 1.4) camMove([13.0, 5.8, 10.2, 19, 3.9, 6], [13.6, 5.8, 9.4, 19, 4.0, 6], ease(seg(t, 0, 1.4)), 40, 38);
   else camMove([17.6, 5.0, 4.0, 13.6, 4.9, 6.6], [17.0, 5.0, 4.6, 13.6, 5.0, 6.6], ease(seg(t, 1.4, 2.3)), 34, 32);
 };
 S[29] = (t, p) => { // Grandma took out three grown men with her purse.
