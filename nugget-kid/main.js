@@ -840,7 +840,7 @@ S[18] = (t, p) => { // Sandwiches were gone. Forever.
   const r = rng(51); for (let i = 0; i < 18; i++) { const s = take(smokeP); const ph = ((t * .35) + r()) % 1; s.position.set((r() - .5) * 8, 1 + ph * 9, -16 + (r() - .5) * 6); const sc = 3 + ph * 5; s.scale.set(sc, sc, 1); s.material.color.setHex(0x5a5550); s.material.opacity = .7 * (1 - ph); }
   // a single lettuce leaf floats down
   const leaf = take(confP); leaf.material = leaf.material; leaf.position.set(Math.sin(t * 2.2) * 1.2, 8 - t * 2.2, -10); leaf.rotation.set(Math.sin(t * 3) * .8, t, Math.PI / 2); leaf.scale.set(3, 2, 1);
-  camMove([9, 9.5, -5, 0, 1.4, -16], [8, 8.6, -6.5, 0, 1.2, -16], ease(p), 46, 42);
+  camMove([14, 13, 0, 0, 2.5, -16], [12.5, 12, -2, 0, 2.2, -16], ease(p), 52, 48);
 };
 S[19] = (t, p) => { // Four thousand hungry people stood there in silence.
   mood('aftermath'); town(); sets.festival.visible = true; sunAt(0, 0);
@@ -857,7 +857,7 @@ S[20] = (t, p) => { // stomach growled, whispered booyah
   const k = cast.kid; k.show(KID[0], KID[1], Math.PI);
   const gr = t > .45 && t < 1.7;
   k.torso.scale.set(1 + (gr ? Math.sin(t * 40) * .03 : 0), 1, 1 + (gr ? Math.sin(t * 40) * .06 : 0));
-  if (gr) { const s = textSprite('GRRRR', '#ff9f1c', .9); s.position.set(KID[0] + Math.sin(t * 50) * .05, 3.3, KID[1] - 1.2); }
+  if (gr) { const s = textSprite('GRRRR', '#ff9f1c', .38); s.position.set(KID[0] + .9 + Math.sin(t * 50) * .03, 3.9, KID[1] - 1.4); }
   if (t < .45) k.ex('blank', { soot: true }); else if (t < 2.2) { k.ex('sneaky', { soot: true }); k.head.rotation.y = Math.sin((t - .45) * 3.6) * .55; } else { k.ex('whisper', { soot: true }); k.head.rotation.y = 0; k.ra.rotation.x = -1.8; k.ra.rotation.z = .6; }
   k.la.rotation.x = gr ? -.5 : 0;
   for (const [n, x, z] of FAM.slice(0, 1)) { const c = cast[n]; c.show(x, z, Math.PI); c.ex('blank', { soot: true }); }
