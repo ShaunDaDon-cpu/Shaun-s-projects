@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Nugget Kid</title>
+<style>
+@font-face { font-family: 'Lilita One'; src: url(node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2) format('woff2'); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#c { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#vig { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%); }
+#cap { position: absolute; left: 50px; right: 50px; top: 1190px; text-align: center;
+  font-family: 'Lilita One', sans-serif; font-size: 96px; line-height: 1.06; color: #fff;
+  text-transform: uppercase; letter-spacing: 1px; }
+#cap .w { display: inline-block; margin: 0 .13em; transform-origin: 50% 80%;
+  -webkit-text-stroke: 15px #111; paint-order: stroke fill; text-shadow: 0 9px 0 rgba(0,0,0,.5); }
+#cap .hl { color: #FFD23F; }
+#tag { position: absolute; left: 0; right: 0; top: 1085px; text-align: center; display: none; }
+#tag span { display: inline-block; font-family: 'Lilita One', sans-serif; font-size: 50px; color: #fff;
+  padding: 8px 30px 6px; border-radius: 40px; border: 6px solid #111; box-shadow: 0 7px 0 rgba(0,0,0,.5);
+  letter-spacing: 2px; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#end { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
+  background: radial-gradient(circle at 50% 42%, #FFD23F 0%, #FF9F1C 55%, #E4572E 100%); }
+#end .t { font-family: 'Lilita One', sans-serif; font-size: 190px; line-height: .95; color: #fff; text-align: center;
+  -webkit-text-stroke: 22px #3a1d00; paint-order: stroke fill; filter: drop-shadow(0 16px 0 rgba(0,0,0,.35)); }
+#end .s { margin-top: 40px; font-family: 'Lilita One', sans-serif; font-size: 64px; color: #3a1d00; }
+#end .n { font-size: 260px; margin-bottom: 20px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="vig"></div>
+<div id="tag"><span></span></div>
+<div id="cap"></div>
+<div id="flash"></div>
+<div id="end"><div class="n" id="endNug"></div><div class="t">NUGGET<br>KID</div><div class="s">NOW SERVING. NO SAUCE.</div></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
