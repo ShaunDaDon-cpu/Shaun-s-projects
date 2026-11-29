@@ -260,7 +260,7 @@ S(2.7, 'Every dollar I *earned*, I *saved*.', null, (t, u, T) => {
     const n = on('theo', 'town', -6.7, 0.3, 26, Math.PI / 2); n.expr = 'grin'; n.armR.rotation.x = -1.3; sandwich.visible = false; sponge.visible = false;
     const k = on('kidc', 'town', -2.8, 0.3, 26.2, -Math.PI / 2); k.expr = 'happy'; k.armR.rotation.x = -1.2 - lt;
     coinTxt.visible = true; coinTxt.position.set(-5.2, 5.2 + lt, 26); const s = backOut(seg(lt, 0.1, 0.3)); coinTxt.scale.set(s * 2, s, 1);
-    camL('town', [1.2, 3.6, 30, -5.0, 3.0, 26, 42], [0.8, 3.6, 29.4, -5.0, 3.0, 26, 40], lt / 0.9);
+    camL('town', [2.6, 4.4, 38.5, -5.0, 3.4, 26.2, 42], [2.1, 4.3, 37.4, -5.0, 3.4, 26.2, 40], lt / 0.9);
   } else if (cut === 1) { // dogs
     const z = 10 + lt * 7; const n = on('theo', 'town', -4.6, 0.3, z, 0.15); n.walk(T, 1.4, 0.8); n.expr = 'shocked'; n.armR.rotation.x = -1.4; n.armL.rotation.x = -1.2; n.body.rotation.x = -0.25; sandwich.visible = false; sponge.visible = false;
     scene.updateMatrixWorld(); const hp = new THREE.Vector3(); n.handR.getWorldPosition(hp);
