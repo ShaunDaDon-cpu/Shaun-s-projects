@@ -1,0 +1,236 @@
+// Sets: the town (exterior), Time Mart interior, home interior, workshop.
+import * as THREE from 'three';
+import { box, cyl, sphere, mat, canvasTex, signTex, plane, makeClock, makeTree, makeCar, roundRect, rnd } from './kit.js';
+
+export const TM_IN = new THREE.Vector3(500, 0, 0);   // Time Mart interior origin
+export const HOME = new THREE.Vector3(600, 0, 0);    // home interior origin
+export const SHOP = new THREE.Vector3(700, 0, 0);    // kitchen / sewing / garage strip
+
+function tileTex(a, b, n = 8) {
+  const t = canvasTex(256, 256, (g, W) => { const s = W / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? a : b; g.fillRect(i * s, j * s, s, s); } });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function woodTex() {
+  const t = canvasTex(256, 256, (g, W) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#c98d55' : '#bd8049'; g.fillRect(0, i * 32, W, 32); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, i * 32 + 30, W, 2); g.fillRect((i * 97) % W, i * 32, 2, 32); } });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function windowTex(wall, lit = false) {
+  return canvasTex(128, 128, (g, W) => { g.fillStyle = wall; g.fillRect(0, 0, W, W); g.fillStyle = '#fff'; g.fillRect(14, 14, 100, 100); g.fillStyle = lit ? '#ffe9a8' : '#8fd3ff'; g.fillRect(20, 20, 88, 88); g.fillStyle = '#fff'; g.fillRect(61, 20, 6, 88); g.fillRect(20, 61, 88, 6); g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.moveTo(24, 56); g.lineTo(56, 24); g.lineTo(70, 24); g.lineTo(24, 70); g.fill(); });
+}
+
+function building(w, h, d, wall, roof, opts = {}) {
+  const g = new THREE.Group();
+  g.add(box(w, h, d, wall, 0, h / 2, 0, 0.15));
+  g.add(box(w + 0.8, 0.7, d + 0.8, roof, 0, h + 0.35, 0, 0.15));
+  const wt = windowTex(wall, opts.lit);
+  const cols = Math.max(1, Math.floor(w / 5)), rows = Math.max(1, Math.floor((h - 1) / 5));
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (opts.door && r === 0 && c === Math.floor(cols / 2)) continue;
+    const p = plane(2.6, 2.6, wt); p.position.set(-w / 2 + (c + 0.5) * (w / cols), 3 + r * 5, d / 2 + 0.03); g.add(p);
+  }
+  if (opts.door) g.add(box(2.6, 4, 0.2, opts.doorColor || '#7b4a2a', 0, 2, d / 2 + 0.05, 0.05));
+  if (opts.awning) { const a = box(w * 0.8, 0.3, 2.2, opts.awning, 0, 4.8, d / 2 + 1.1, 0.1); a.rotation.x = 0.18; g.add(a); }
+  return g;
+}
+
+export function buildWorld(scene) {
+  const W = {};
+  // sky
+  scene.background = canvasTex(16, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2f8fff'); gr.addColorStop(0.55, '#7cc4ff'); gr.addColorStop(1, '#d7f0ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  W.skyDay = scene.background;
+  W.skySunset = canvasTex(16, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3b4fb8'); gr.addColorStop(0.45, '#f08a7a'); gr.addColorStop(0.8, '#ffc36b'); gr.addColorStop(1, '#ffe2a6'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  W.skyMorning = canvasTex(16, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5aa8ff'); gr.addColorStop(0.6, '#ffd2a8'); gr.addColorStop(1, '#fff0d0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  scene.fog = new THREE.Fog('#cfeaff', 260, 650);
+
+  // ground
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), mat('#5cc85a'));
+  grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; scene.add(grass);
+  const road = (w, d, x, z) => { const m = box(w, 0.12, d, '#4a4d57', x, 0.06, z, 0); m.castShadow = false; scene.add(m); };
+  const walk = (w, d, x, z) => { const m = box(w, 0.3, d, '#e7e3da', x, 0.15, z, 0.05); m.castShadow = false; scene.add(m); };
+  road(260, 12, 0, 0); road(12, 200, -110, 0); road(12, 200, 110, 0);
+  walk(260, 4, 0, -8); walk(260, 4, 0, 8);
+  for (let x = -125; x < 130; x += 8) { const m = box(3, 0.13, 0.4, '#ffd84a', x, 0.07, 0, 0); m.castShadow = false; scene.add(m); }
+  // crosswalk
+  for (let i = 0; i < 6; i++) { const m = box(1.2, 0.14, 6, '#ffffff', -6 + i * 2.2, 0.08, 0, 0); m.castShadow = false; scene.add(m); }
+  // plaza
+  const plaza = new THREE.Mesh(new THREE.PlaneGeometry(44, 12), new THREE.MeshStandardMaterial({ map: (() => { const t = tileTex('#f3efe6', '#e2dccf', 8); t.repeat.set(6, 2); return t; })() }));
+  plaza.rotation.x = -Math.PI / 2; plaza.position.set(0, 0.32, -16); plaza.receiveShadow = true; scene.add(plaza);
+
+  // ---- TIME MART exterior (front at z=-22) ----
+  const tm = new THREE.Group(); tm.position.set(0, 0, -34); scene.add(tm);
+  tm.add(box(34, 15, 24, '#f6f1ff', 0, 7.5, 0, 0.3));
+  tm.add(box(35, 1.2, 25, '#7b2bd1', 0, 15.6, 0, 0.2));
+  tm.add(box(34.4, 2.2, 1, '#7b2bd1', 0, 1.1, 12.1, 0.1));
+  for (const x of [-14, -8, 8, 14]) tm.add(box(1.3, 13, 1.3, '#ffd34a', x, 6.5, 12.3, 0.2, { metalness: 0.5, roughness: 0.3 }));
+  const glass = new THREE.MeshStandardMaterial({ color: '#a8e2ff', metalness: 0.4, roughness: 0.1, emissive: '#2a5570' });
+  tm.add(box(5.5, 7, 0.2, glass, -11, 5.7, 12.2, 0.05), box(5.5, 7, 0.2, glass, 11, 5.7, 12.2, 0.05));
+  // sliding doors
+  W.tmDoorL = box(3, 7, 0.25, glass, -1.5, 3.7, 12.3, 0.05); W.tmDoorR = box(3, 7, 0.25, glass, 1.5, 3.7, 12.3, 0.05);
+  tm.add(W.tmDoorL, W.tmDoorR, box(7, 0.6, 0.6, '#ffd34a', 0, 7.4, 12.3, 0.1));
+  const sign = plane(22, 4.2, signTex('TIME MART', '#7b2bd1', '#ffe14d', 1024, 196, 'Luckiest Guy', '#3a0d73'), { glow: 0.35 });
+  sign.position.set(0, 10.4, 12.62); tm.add(sign); W.tmSign = sign;
+  const tag = plane(14, 1.6, signTex('PAY WITH YOUR LIFE • NO MONEY ACCEPTED', '#ffe14d', '#3a0d73', 1024, 120, 'Fredoka'));
+  tag.position.set(0, 13.6, 12.62); tm.add(tag);
+  // giant clock on the roof
+  const bigClock = makeClock(5.2); bigClock.position.set(0, 22.6, 10.5); tm.add(bigClock); W.bigClock = bigClock;
+  tm.add(box(2.4, 2.4, 2.4, '#7b2bd1', 0, 17.2, 10.5, 0.2));
+  W.timeMartFront = new THREE.Vector3(0, 0, -21.7);
+
+  // ---- town buildings ----
+  const palette = ['#ff8fa3', '#7fd0ff', '#ffd36e', '#9cf09c', '#c7a6ff', '#ffb07a', '#80e8d8', '#f6f6f6'];
+  const roofs = ['#d94a5a', '#3577d6', '#e5962b', '#2f9e55', '#7b48c9', '#c75b26'];
+  let k = 0;
+  const addB = (x, z, w, h, d, face, opts = {}) => { const b = building(w, h, d, palette[k % palette.length], roofs[k % roofs.length], { door: true, awning: k % 2 ? roofs[(k + 2) % roofs.length] : null, ...opts }); b.position.set(x, 0, z); b.rotation.y = face; scene.add(b); k++; return b; };
+  for (const x of [-95, -72, -50, 30, 52, 74, 96]) addB(x, 22 + (k % 2) * 3, 16, 10 + (k % 3) * 5, 12, Math.PI);
+  for (const x of [-92, -68, -40, 40, 92]) addB(x, -28, 16, 9 + (k % 3) * 6, 14, 0);
+  // school
+  const school = building(34, 12, 16, '#ffcf7a', '#c0392b', { door: true });
+  school.position.set(68, 0, -32); scene.add(school);
+  const ss = plane(14, 2.4, signTex('TOWN HIGH', '#c0392b', '#fff', 1024, 176)); ss.position.set(68, 9.5, -23.9); scene.add(ss);
+  W.school = new THREE.Vector3(68, 0, -20);
+  // bench near road
+  W.bench = new THREE.Group(); W.bench.add(box(6, 0.4, 1.8, '#a0612e', 0, 1.6, 0, 0.1), box(6, 1.6, 0.35, '#a0612e', 0, 2.6, -0.8, 0.1), box(0.4, 1.6, 1.6, '#333', -2.6, 0.8, 0, 0), box(0.4, 1.6, 1.6, '#333', 2.6, 0.8, 0, 0));
+  W.bench.position.set(25, 0.3, -12); scene.add(W.bench);
+
+  // Leo's house with porch (front faces -z, toward road) at x=-30
+  const house = building(18, 11, 14, '#9fd8ff', '#3b5fc4', { door: true, doorColor: '#c0392b' });
+  house.position.set(-28, 0, 30); house.rotation.y = Math.PI; scene.add(house);
+  const porch = box(18, 0.8, 6, '#c98d55', -28, 0.4, 20, 0.05); scene.add(porch);
+  for (const x of [-36, -20]) scene.add(box(0.6, 5.5, 0.6, '#ffffff', x, 3.5, 17.5, 0.1));
+  scene.add(box(19, 0.5, 7, '#3b5fc4', -28, 6.4, 20.3, 0.1));
+  // rocking chair
+  W.chair = new THREE.Group(); W.chair.add(box(2.4, 0.3, 2.2, '#8a5a32', 0, 1.6, 0, 0.08), box(2.4, 2.8, 0.3, '#8a5a32', 0, 3.0, -1.0, 0.08), box(0.25, 1.5, 0.25, '#8a5a32', -1.0, 0.85, 0.8, 0.04), box(0.25, 1.5, 0.25, '#8a5a32', 1.0, 0.85, 0.8, 0.04), box(0.25, 1.5, 0.25, '#8a5a32', -1.0, 0.85, -0.8, 0.04), box(0.25, 1.5, 0.25, '#8a5a32', 1.0, 0.85, -0.8, 0.04));
+  W.chair.position.set(-31, 0.8, 20.5); W.chair.rotation.y = Math.PI; scene.add(W.chair);
+  W.porch = new THREE.Vector3(-28, 0.8, 20);
+
+  // trees & lamps
+  const treeSpots = [[-60, 12], [-20, 12], [16, 12], [44, 13], [86, 13], [-84, -14], [-56, -14], [-26, -15], [22, -15], [52, -14], [84, -15], [-120, 30], [120, 30], [-120, -40], [130, -30], [-6, 14], [-45, 40], [-10, 42], [20, 40], [60, 45]];
+  treeSpots.forEach(([x, z], i) => scene.add(makeTree(x, z, 0.9 + rnd(i) * 0.4, i)));
+  for (let x = -100; x <= 100; x += 25) { const l = new THREE.Group(); l.add(cyl(0.2, 0.25, 7, '#2d2d38', 0, 3.5, 0), box(1.2, 0.6, 1.2, '#fff6c2', 0, 7.2, 0, 0.2, { emissive: '#ffe9a0', emissiveIntensity: 0.4 })); l.position.set(x + 3, 0, 10.5); scene.add(l); }
+  // hills + far buildings
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2, r = 240 + rnd(i) * 60;
+    const h = new THREE.Mesh(new THREE.ConeGeometry(30 + rnd(i + 5) * 30, 40 + rnd(i + 9) * 50, 6), mat(i % 2 ? '#47b04f' : '#3d9e48', { flatShading: true }));
+    h.position.set(Math.cos(a) * r, 15, Math.sin(a) * r); scene.add(h);
+  }
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2 + 0.1, r = 150 + rnd(i * 3) * 25;
+    const b = building(14, 12 + rnd(i) * 22, 14, palette[i % palette.length], roofs[i % roofs.length], {});
+    b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); b.lookAt(0, 0, 0); scene.add(b);
+  }
+  // fountain on plaza
+  scene.add(cyl(4, 4.3, 1, '#d9d4c8', -15, 0.8, -14), cyl(3.4, 3.4, 0.3, '#57b8ff', -15, 1.25, -14), cyl(0.6, 0.8, 2.5, '#d9d4c8', -15, 2, -14));
+
+  // ---- Time Mart INTERIOR ----
+  const I = new THREE.Group(); I.position.copy(TM_IN); scene.add(I);
+  const ft = tileTex('#ffffff', '#e9e1ff', 8); ft.repeat.set(6, 6);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(48, 48), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.4 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; I.add(floor);
+  I.add(box(48, 16, 1, '#c9a6ff', 0, 8, -14, 0), box(1, 16, 40, '#b48cff', -22, 8, 4, 0), box(1, 16, 40, '#b48cff', 22, 8, 4, 0));
+  const isg = plane(16, 3, signTex('TIME MART', null, '#ffe14d', 1024, 192, 'Luckiest Guy', '#3a0d73'), { transparent: true });
+  isg.position.set(0, 12.5, -13.4); I.add(isg);
+  // shelves with products
+  const prodColors = ['#ff4d4d', '#4dd2ff', '#ffd84d', '#7dff7a', '#ff8ad8', '#ffa54d', '#ffffff'];
+  for (let sx = -18; sx <= 18; sx += 12) {
+    const sh = new THREE.Group(); sh.position.set(sx, 0, -11.5);
+    sh.add(box(10, 9, 2.4, '#ffffff', 0, 4.5, 0, 0.1));
+    for (let r = 0; r < 4; r++) { sh.add(box(10, 0.25, 2.6, '#9d6bf0', 0, 1.4 + r * 2.1, 0.2, 0.04)); for (let c = 0; c < 7; c++) sh.add(box(0.9, 1.2 + rnd(r * 9 + c + sx) * 0.4, 0.9, prodColors[(r * 3 + c + sx) % 7], -4.1 + c * 1.35, 2.2 + r * 2.1, 0.6, 0.1)); }
+    const pt = plane(3.2, 0.8, signTex(['5 MIN', '2 HRS', '1 YEAR', '3 DAYS'][(sx + 18) / 12], '#ffe14d', '#d4202f', 512, 128));
+    pt.position.set(0, 9.6, 1.25); sh.add(pt);
+    I.add(sh);
+  }
+  // counter + register
+  I.add(box(12, 3.2, 2.6, '#7b2bd1', 0, 1.6, 0, 0.12), box(12.4, 0.3, 3, '#ffd34a', 0, 3.3, 0, 0.08));
+  const reg = new THREE.Group(); reg.position.set(2.8, 3.45, 0.1);
+  reg.add(box(2.4, 1.4, 1.8, '#2d2d38', 0, 0.7, 0, 0.12), box(2.0, 0.3, 1.0, '#555', 0, 1.5, 0.55, 0.05));
+  W.regScreenTex = canvasTex(512, 256, () => {});
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.1), new THREE.MeshBasicMaterial({ map: W.regScreenTex, toneMapped: false }));
+  scr.position.set(0, 2.35, 0.0); scr.rotation.x = -0.15; reg.add(box(2.4, 1.3, 0.3, '#2d2d38', 0, 2.35, -0.35, 0.08), scr);
+  I.add(reg); W.register = reg;
+  W.setScreen = (text, bg = '#0b2a14', fg = '#5dff8a') => {
+    const t = W.regScreenTex; const g = t.userData.g; if (t.userData.last === text + bg) return; t.userData.last = text + bg;
+    g.fillStyle = bg; g.fillRect(0, 0, 512, 256); g.fillStyle = fg; let s = 150; g.font = `${s}px "Luckiest Guy"`; while (g.measureText(text).width > 470) { s *= 0.92; g.font = `${s}px "Luckiest Guy"`; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 140); t.needsUpdate = true;
+  };
+  W.setScreen('READY');
+  // fridge with sodas
+  const fr = new THREE.Group(); fr.position.set(-16, 0, -4); fr.rotation.y = Math.PI / 2;
+  fr.add(box(8, 10, 3, '#e8f6ff', 0, 5, 0, 0.15));
+  fr.add(box(7.2, 9, 0.2, new THREE.MeshStandardMaterial({ color: '#bfeaff', transparent: true, opacity: 0.45, emissive: '#5ab0e0', emissiveIntensity: 0.3 }), 0, 5, 1.55, 0.05));
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) fr.add(cyl(0.3, 0.3, 1.0, ['#e52b2b', '#2b7be5', '#2bbd4b'][(r + c) % 3], -3 + c * 0.85, 1.8 + r * 2.1, 0.6, 12));
+  I.add(fr);
+  // shoe wall
+  const sw = new THREE.Group(); sw.position.set(18, 0, 0); sw.rotation.y = -Math.PI / 2;
+  sw.add(box(14, 10, 1.4, '#fff1d6', 0, 5, 0, 0.1));
+  for (let r = 0; r < 3; r++) { sw.add(box(13, 0.25, 2, '#c98d55', 0, 2.4 + r * 2.6, 0.9, 0.05)); for (let c = 0; c < 5; c++) sw.add(box(1.6, 0.8, 1.0, ['#ff3b6b', '#3bd4ff', '#ffe23b', '#ffffff', '#9b5bff'][(r + c) % 5], -5 + c * 2.5, 2.95 + r * 2.6, 1.2, 0.3)); }
+  I.add(sw);
+
+  // ---- HOME interior ----
+  const H = new THREE.Group(); H.position.copy(HOME); scene.add(H);
+  const wt = woodTex(); wt.repeat.set(5, 5);
+  const hf = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: wt, roughness: 0.7 }));
+  hf.rotation.x = -Math.PI / 2; hf.position.y = 0.01; hf.receiveShadow = true; H.add(hf);
+  const wallT = canvasTex(256, 256, (g, w) => { g.fillStyle = '#ffe9c7'; g.fillRect(0, 0, w, w); g.fillStyle = '#ffdcae'; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 14, w); });
+  wallT.wrapS = wallT.wrapT = THREE.RepeatWrapping; wallT.repeat.set(6, 2);
+  const wallM = new THREE.MeshStandardMaterial({ map: wallT });
+  H.add(box(40, 14, 1, wallM, 0, 7, -12, 0), box(1, 14, 34, wallM, -18, 7, 4, 0), box(1, 14, 34, wallM, 18, 7, 4, 0));
+  const win = plane(6, 5, windowTex('#ffe9c7')); win.position.set(-7, 7.5, -11.45); H.add(win);
+  H.add(box(1, 0.2, 0.1, '#fff', 0, 0, 0)); // noop placeholder
+  // dresser with receipt drawer (right of window)
+  const dr = new THREE.Group(); dr.position.set(4, 0, -10.2); H.add(dr);
+  dr.add(box(6, 4.2, 2.6, '#a66a3a', 0, 2.1, 0, 0.12));
+  W.drawer = new THREE.Group(); W.drawer.position.set(0, 3.1, 0.2);
+  W.drawer.add(box(5.4, 1.4, 2.6, '#c58450', 0, 0, 0, 0.08), box(1.2, 0.25, 0.3, '#ffd34a', 0, 0, 1.4, 0.08));
+  const fill = box(5.0, 0.8, 2.2, '#ffffff', 0, 0.45, -0.1, 0.05); W.drawer.add(fill);
+  dr.add(W.drawer);
+  dr.add(box(5.4, 1.4, 0.2, '#c58450', 0, 1.2, 1.32, 0.08));
+  // photo frame on dresser
+  dr.add(box(1.4, 1.8, 0.2, '#ffd34a', -1.8, 5.1, -0.4, 0.05));
+  // table + bread
+  W.table = new THREE.Group(); W.table.position.set(-6, 0, -2); H.add(W.table);
+  W.table.add(box(7, 0.4, 4.5, '#c98d55', 0, 3.2, 0, 0.1)); for (const [x, z] of [[-3, -1.8], [3, -1.8], [-3, 1.8], [3, 1.8]]) W.table.add(box(0.4, 3, 0.4, '#8a5a32', x, 1.5, z, 0.05));
+  W.table.add(cyl(1.2, 1.0, 0.15, '#ffffff', 0, 3.5, 0.4), box(1.6, 0.7, 0.9, '#e0b070', 0, 3.85, 0.4, 0.3), cyl(0.35, 0.3, 1.0, new THREE.MeshStandardMaterial({ color: '#cfeeff', transparent: true, opacity: 0.6 }), 1.8, 4.0, 0.6, 12));
+  // whiteboard
+  const wb = plane(9, 5, canvasTex(900, 500, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9aa'; g.lineWidth = 16; g.strokeRect(0, 0, w, h);
+    g.font = '72px "Luckiest Guy"'; g.fillStyle = '#2156d9'; g.fillText('MY PLAN:', 60, 120);
+    g.font = '104px "Luckiest Guy"'; g.fillStyle = '#d4202f'; g.fillText('LIVE FOREVER', 60, 260);
+    g.font = '48px "Fredoka"'; g.fillStyle = '#333'; g.fillText('1. buy nothing  2. ???  3. immortal', 60, 380);
+    g.strokeStyle = '#20a040'; g.lineWidth = 14; g.beginPath(); g.moveTo(740, 120); g.lineTo(780, 170); g.lineTo(860, 60); g.stroke();
+  }));
+  wb.position.set(10.5, 7.5, -11.4); H.add(wb);
+  // door frame (to the right wall area, facing +z camera) at x=-14
+  H.add(box(1, 9, 1.2, '#ffffff', -15.6, 4.5, -11.3, 0.05), box(1, 9, 1.2, '#ffffff', -10.4, 4.5, -11.3, 0.05), box(6.2, 1, 1.2, '#ffffff', -13, 9.3, -11.3, 0.05));
+  const dark = box(4.4, 8.8, 0.3, '#5a3a22', -13, 4.4, -11.6, 0); H.add(dark);
+  // sofa
+  H.add(box(8, 2, 3.2, '#e86a5a', 8, 1, 2, 0.3), box(8, 3, 1, '#e86a5a', 8, 2.5, 0.6, 0.3));
+
+  // ---- SHOP strip: kitchen (grandma), sewing (mom), garage (Leo) ----
+  const S = new THREE.Group(); S.position.copy(SHOP); scene.add(S);
+  const sf = new THREE.Mesh(new THREE.PlaneGeometry(90, 30), new THREE.MeshStandardMaterial({ map: (() => { const t = tileTex('#ffffff', '#ffe0e6', 8); t.repeat.set(12, 4); return t; })() }));
+  sf.rotation.x = -Math.PI / 2; sf.position.y = 0.01; sf.receiveShadow = true; S.add(sf);
+  S.add(box(90, 14, 1, '#bff0d9', 0, 7, -8, 0));
+  // kitchen at x=-25
+  S.add(box(12, 3.4, 3, '#ffffff', -25, 1.7, -5.8, 0.1), box(12.2, 0.3, 3.2, '#5c6370', -25, 3.5, -5.8, 0.05));
+  S.add(box(4, 3.4, 3, '#d9d9d9', -20, 1.7, -5.8, 0.1), box(3, 1.8, 0.2, '#222', -20, 1.7, -4.25, 0.05));
+  W.bread = new THREE.Group(); W.bread.add(box(2.2, 1.0, 1.2, '#d99a4e', 0, 0.5, 0, 0.45), box(1.8, 0.3, 0.9, '#f0c27b', 0, 1.0, 0, 0.12));
+  W.bread.position.set(-25.5, 3.65, -5.3); S.add(W.bread);
+  // sewing at x=0
+  S.add(box(8, 0.4, 4, '#c98d55', 0, 3.2, -4.5, 0.1), box(0.4, 3, 0.4, '#8a5a32', -3.5, 1.5, -4.5, 0), box(0.4, 3, 0.4, '#8a5a32', 3.5, 1.5, -4.5, 0));
+  S.add(box(2.4, 1.4, 1.2, '#ffffff', 1.2, 4.1, -5, 0.2), box(0.6, 1.6, 1.0, '#ffffff', 0.4, 4.6, -5, 0.15));
+  W.fabric = box(3.4, 0.08, 2.4, '#ff7ab8', -1.2, 3.45, -4.2, 0.02); S.add(W.fabric);
+  W.shirtMade = box(1.8, 2.2, 0.15, '#ff7ab8', -1.2, 6.2, -7.3, 0.1); S.add(W.shirtMade);
+  // garage at x=26: bike
+  S.add(box(14, 0.2, 10, '#9aa0aa', 26, 0.11, -2, 0));
+  W.bike = new THREE.Group(); W.bike.position.set(26, 0, -3);
+  const wm = mat('#1a1a1a'); const fm = mat('#e63946', { metalness: 0.5, roughness: 0.3 });
+  for (const x of [-1.6, 1.6]) { const w = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.12, 8, 24), wm); w.position.set(x, 1.1, 0); W.bike.add(w); }
+  const bar = (x1, y1, x2, y2) => { const l = Math.hypot(x2 - x1, y2 - y1); const b = cyl(0.09, 0.09, l, fm, (x1 + x2) / 2, (y1 + y2) / 2, 0, 8); b.rotation.z = Math.atan2(x1 - x2, y2 - y1); W.bike.add(b); };
+  bar(-1.6, 1.1, 0, 1.1); bar(0, 1.1, 1.0, 2.3); bar(-1.6, 1.1, -0.6, 2.3); bar(-0.6, 2.3, 1.0, 2.3); bar(1.6, 1.1, 1.0, 2.3); bar(1.0, 2.3, 1.2, 2.9);
+  W.bike.add(box(0.8, 0.15, 0.5, '#111', -0.6, 2.45, 0, 0.06), box(0.12, 0.12, 1.4, '#111', 1.2, 2.95, 0, 0.04));
+  S.add(W.bike);
+  S.add(box(4, 6, 0.4, '#e0c090', 32, 4, -7.5, 0.05));
+
+  return W;
+}
+
+export { makeCar };
