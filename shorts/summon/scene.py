@@ -158,22 +158,30 @@ def character(name, skin, shirt, pants, hair=None, hairstyle='cap', mouth='smile
     c['head'] = h
     for s in (-1, 1):
         sphere(name + '_eye', 0.1, (s * 0.27, -0.645, 0.8), BLACK, h, scale=(0.9, 0.25, 1.5), seg=12)
-    if mouth in ('smile', 'frown'):
-        cu = bpy.data.curves.new(name + '_m', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.035
+    c['eyes'] = [o for o in h.children if o.name.startswith(name + '_eye')]
+    for e_ in c['eyes']:
+        sphere(name + '_glint', 0.035, (0.03, -0.09, 0.05), WHITE, e_, seg=8)
+    M = {}
+    for kind, (a0, zc) in (('smile', (205, 0.68)), ('frown', (25, 0.18))):
+        cu = bpy.data.curves.new(name + '_m' + kind, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.035
         sp = cu.splines.new('POLY'); N = 12; sp.points.add(N - 1)
-        a0, zc = (205, 0.68) if mouth == 'smile' else (25, 0.18)
         for i in range(N):
-            a = math.radians(a0 + i * (130 / (N - 1)))
-            sp.points[i].co = (0.3 * math.cos(a), 0, 0.3 * math.sin(a), 1)
-        mo = bpy.data.objects.new(name + '_mouth', cu); col.objects.link(mo); tag(mo); mo.parent = h
-        mo.location = (0, -0.655, zc); cu.materials.append(BLACK)
-    elif mouth == 'flat':
-        box(name + '_mouth', (0.4, 0.05, 0.06), (0, -0.65, 0.38), BLACK, 0.01, h)
-    else:
-        sphere(name + '_mouth', 0.13, (0, -0.645, 0.4), BLACK, h, scale=(1, 0.25, 1.3), seg=12)
+            an = math.radians(a0 + i * (130 / (N - 1)))
+            sp.points[i].co = (0.3 * math.cos(an), 0, 0.3 * math.sin(an), 1)
+        mo = bpy.data.objects.new(name + '_mouth' + kind, cu); col.objects.link(mo); tag(mo); mo.parent = h
+        mo.location = (0, -0.655, zc); cu.materials.append(BLACK); M[kind] = mo
+    M['flat'] = box(name + '_mouthflat', (0.4, 0.05, 0.06), (0, -0.65, 0.38), BLACK, 0.01, h)
+    M['o'] = sphere(name + '_moutho', 0.11, (0, -0.645, 0.38), BLACK, h, scale=(1, 0.25, 1.2), seg=12)
+    M['open'] = sphere(name + '_mouthopen', 0.17, (0, -0.645, 0.34), BLACK, h, scale=(1.2, 0.25, 1.5), seg=12)
+    BR = {}
+    for kind, dz, rl in (('neutral', 0, 0), ('worried', 0.01, 0.35), ('angry', -0.02, -0.4), ('raised', 0.07, 0)):
+        BR[kind] = [box(name + '_brow' + kind, (0.34, 0.05, 0.07), (s_ * 0.28, -0.70, 0.91 + dz), BLACK, 0.01, h, rot=(0, s_ * rl, 0)) for s_ in (-1, 1)]
+    c['mouths'] = M; c['brows'] = BR
+    FACES.append(c)
+    face(c, -100, mouth if mouth in M else 'smile', 'neutral')
     if hair:
         H = mat('hair_%s' % name, hair, 0.8)
-        box(name + '_hair', (1.42, 1.42, 0.55), (0, 0.03, 1.12), H, 0.12, h)
+        box(name + '_hair', (1.42, 1.42, 0.5), (0, 0.03, 1.22), H, 0.12, h)
         box(name + '_hairb', (1.42, 0.5, 1.0), (0, 0.5, 0.7), H, 0.12, h)
         if hairstyle == 'spiky':
             for i in range(9):
@@ -186,11 +194,31 @@ def character(name, skin, shirt, pants, hair=None, hairstyle='cap', mouth='smile
         box(name + '_mus', (0.8, 0.06, 0.18), (0, -0.66, 0.58), mat('mus', (0.15, 0.08, 0.04), 0.8), 0.04, h)
     if hat == 'hood':
         Hd = mat('hood_%s' % name, shirt, 0.75)
-        box(name + '_hood', (1.5, 1.5, 0.7), (0, 0.06, 1.05), Hd, 0.2, h)
+        box(name + '_hood', (1.5, 1.5, 0.6), (0, 0.06, 1.24), Hd, 0.2, h)
         box(name + '_hoodb', (1.5, 0.55, 1.4), (0, 0.5, 0.55), Hd, 0.2, h)
     if apron:
         box(name + '_apron', (1.7, 0.08, 2.6), (0, -0.53, -0.2), WHITE, 0.03, c['torso'])
     return c
+
+FACES = []
+def face(c, f, mouth=None, brows=None, eyes=None):
+    """switch expression from frame f (instant)"""
+    prev = prefs.keyframe_new_interpolation_type; interp('CONSTANT')
+    if mouth:
+        for k, o in c['mouths'].items(): o.scale = (1, 1, 1) if k == mouth else (0, 0, 0); o.keyframe_insert('scale', frame=f)
+    if brows:
+        for k, ps in c['brows'].items():
+            for o in ps: o.scale = (1, 1, 1) if k == brows else (0, 0, 0); o.keyframe_insert('scale', frame=f)
+    if eyes:
+        sc_ = {'normal': (0.9, 0.25, 1.5), 'wide': (1.3, 0.25, 2.0), 'squint': (1.0, 0.25, 0.7)}[eyes]
+        for e_ in c['eyes']: e_.scale = sc_; e_.keyframe_insert('scale', frame=f)
+    interp(prev)
+
+def talk(c, f0, f1, rest_mouth='flat'):
+    i = 0
+    for f in range(f0, f1, 4):
+        face(c, f, 'o' if i % 2 == 0 else ('open' if i % 3 == 0 else 'flat')); i += 1
+    face(c, f1, rest_mouth)
 
 def pose(c, f, **parts):
     for k, v in parts.items(): key(c[k], f, rot=v)
@@ -430,8 +458,8 @@ def skyramp(c0, c1, p1):
     r = nt.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = 0.0; r.color_ramp.elements[0].color = (*c0, 1)
     r.color_ramp.elements[1].position = p1; r.color_ramp.elements[1].color = (*c1, 1)
     nt.links.new(sep.outputs['Z'], r.inputs[0]); return r
-dusk = skyramp((0.42, 0.16, 0.12), (0.025, 0.04, 0.12), 0.55)
-night = skyramp((0.03, 0.045, 0.1), (0.003, 0.005, 0.02), 0.6)
+dusk = skyramp((0.95, 0.45, 0.28), (0.1, 0.17, 0.42), 0.55)
+night = skyramp((0.07, 0.11, 0.24), (0.008, 0.014, 0.05), 0.6)
 noise = nt.nodes.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 350
 st = nt.nodes.new('ShaderNodeValToRGB'); st.color_ramp.elements[0].position = 0.74; st.color_ramp.elements[1].position = 0.80
 nt.links.new(tc.outputs['Generated'], noise.inputs['Vector']); nt.links.new(noise.outputs[0], st.inputs[0])
@@ -451,8 +479,8 @@ interp('CONSTANT')
 for t, n, sets, isdusk in SHOTS:
     f = F(t)
     MIXF.default_value = 0.0 if isdusk else 1.0; MIXF.keyframe_insert('default_value', frame=f)
-    sun.data.energy = 1.6 if isdusk else 1.0; sun.data.keyframe_insert('energy', frame=f)
-    sun.data.color = (1.0, 0.6, 0.45) if isdusk else (0.55, 0.68, 1.0); sun.data.keyframe_insert('color', frame=f)
+    sun.data.energy = 3.2 if isdusk else 1.8; sun.data.keyframe_insert('energy', frame=f)
+    sun.data.color = (1.0, 0.72, 0.52) if isdusk else (0.6, 0.72, 1.0); sun.data.keyframe_insert('color', frame=f)
     sun.rotation_euler = (math.radians(-76), 0, math.radians(-55)) if isdusk else (math.radians(-60), 0, math.radians(-20))
     sun.keyframe_insert('rotation_euler', frame=f)
 interp('BEZIER')
@@ -916,6 +944,20 @@ for k, f in enumerate(range(s20a + 30, s20b + 1, 6)):
     sg = 1 if k % 2 else -1
     pose(BRv, f, legL=(0.6 * sg, 0, 0), legR=(-0.6 * sg, 0, 0), armL=(-0.5 * sg, 0, 0), armR=(0.5 * sg, 0, 0), head=(0.1, 0, 0.4))
 
+# ---------------------------------------------------------------- expressions
+face(mc, S('s02')[0], 'frown', 'worried'); face(mc, S('s06')[0], 'flat', 'raised')
+face(mc, S('s07a')[0], 'frown', 'worried'); face(mc, S('s07b')[0], 'flat', 'raised', 'wide')
+face(mc, S('s08')[0], 'frown', 'worried', 'normal'); face(mc, S('s22')[0], 'flat', 'neutral')
+face(mc, S('s24')[0], 'flat', 'worried')
+face(kid, S('s14a')[0], 'open', 'raised', 'wide')
+face(fk, S('s15')[0], 'open', 'raised', 'wide'); face(fk, S('s16')[0], 'flat', 'angry', 'normal')
+talk(fk, F(43.48), F(44.95)); face(fk, S('s17')[0], 'o', 'raised', 'wide'); face(fk, S('s18')[0], 'open', 'raised', 'wide')
+face(fk, CATCH + 10, 'o', 'raised', 'wide'); face(fk, S('s21')[0], 'o', 'raised', 'normal')
+face(fk, S('s25')[0], 'frown', 'worried', 'wide')
+for c in EXTRAS[:6]:
+    face(c, S('s13a')[0], 'open', 'raised', 'wide')
+face(fri, S('s04')[0], 'smile', 'raised'); face(bak, S('s05')[0], 'smile', 'neutral', 'squint')
+
 # ---------------------------------------------------------------- cameras
 def cam(name, lens, f0, dof=None, fstop=1.4):
     cd = bpy.data.cameras.new(name); cd.lens = lens; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36; cd.clip_end = 3000
@@ -973,7 +1015,7 @@ interp('BEZIER')
 sc.view_settings.view_transform = 'AgX'
 try: sc.view_settings.look = 'AgX - Medium High Contrast'
 except Exception as e: print(e)
-sc.view_settings.exposure = 0.0; sc.view_settings.keyframe_insert('exposure', frame=LAST - 14)
+sc.view_settings.exposure = 0.35; sc.view_settings.keyframe_insert('exposure', frame=LAST - 14)
 sc.view_settings.exposure = -10.0; sc.view_settings.keyframe_insert('exposure', frame=LAST)
 
 # ---------------------------------------------------------------- tidy keyframes
@@ -986,6 +1028,14 @@ for o in bpy.data.objects:
                 kps[k].interpolation = 'CONSTANT'; kps[k].handle_left_type = 'VECTOR'
                 kps[k + 1].handle_right_type = 'VECTOR'
         fc.update()
+SNAP = ('_mouth', '_brow', '_eye')
+for o in bpy.data.objects:
+    if any(k in o.name for k in SNAP) or o.name == 'sun':
+        for fc in fcurves_of(o):
+            for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+for idb in (sun.data, w.node_tree):
+    for fc in fcurves_of(idb):
+        for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
 
 # ---------------------------------------------------------------- catch: keep the kid on the palm
 sc.frame_set(CATCH)
@@ -1040,15 +1090,18 @@ if '--' in sys.argv:
     os.makedirs(outdir, exist_ok=True)
     r.resolution_x = W; r.resolution_y = W * 16 // 9; r.resolution_percentage = 100
     frames = [int(x) for x in os.environ['FRAMES'].split(',')] if os.environ.get('FRAMES') else list(range(f0, f1 + 1, step))
+    FPS_OUT = int(os.environ.get('FPS_OUT', '30')); sc.render.fps = FPS_OUT
     starts = [(F(t), set(sets.split()) | {'sky', 'cam'}) for t, n, sets, d in SHOTS]
     def visible(f): return [v for s0, v in starts if s0 <= f][-1]
     cur = None
-    for f in frames:
+    for n in frames:
+        tf = 1 + (n - 1) * FPS / FPS_OUT       # output frame n -> animation time
+        f, sub = int(tf), tf - int(tf)
         vis = visible(f)
         if vis != cur:
             cur = vis
             for o in bpy.data.objects:
                 if o.type != 'CAMERA': o.hide_render = o.get('set', 'town') not in vis
-        p = f'{outdir}/f_{f:04d}.png'
+        p = f'{outdir}/f_{n:04d}.png'
         if os.path.exists(p): continue
-        sc.frame_set(f); r.filepath = p; t = time.time(); bpy.ops.render.render(write_still=True); print('FRAME', f, round(time.time() - t, 1), flush=True)
+        sc.frame_set(f, subframe=sub); r.filepath = p; t = time.time(); bpy.ops.render.render(write_still=True); print('FRAME', f, round(time.time() - t, 1), flush=True)
