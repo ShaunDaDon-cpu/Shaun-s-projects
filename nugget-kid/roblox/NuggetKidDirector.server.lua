@@ -26,7 +26,7 @@ Players.CharacterAutoLoads = false -- the viewer has no avatar; the camera scrip
 local focus = Instance.new("Part"); focus.Name = "NuggetKidFocus"; focus.Anchored = true; focus.CanCollide = false; focus.Transparency = 1; focus.Position = Vector3.new(0, 5, 0); focus.Parent = workspace
 local function setFocus(plr) plr.ReplicationFocus = focus end
 Players.PlayerAdded:Connect(setFocus); for _, plr in ipairs(Players:GetPlayers()) do setFocus(plr) end
-if workspace.StreamingEnabled then warn("[NuggetKid] Tip: turn off Workspace.StreamingEnabled so every set loads for the camera.") end
+pcall(function() if workspace.StreamingEnabled then warn("[NuggetKid] Tip: turn off Workspace.StreamingEnabled so every set loads for the camera.") end end)
 
 local PREROLL = 3
 local PI = math.pi
