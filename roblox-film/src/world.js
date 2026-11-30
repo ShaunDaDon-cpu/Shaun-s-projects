@@ -101,7 +101,7 @@ export function buildWorld(scene, A) {
   // shops & apartments from Kenney City Kit (CC0), tinted bright
   const tints = ['#ffa3b1', '#94d8ff', '#ffd978', '#aef0a4', '#d2b6ff', '#ffbf94', '#93f2df', '#fff1a8'];
   const blds = ['building_a', 'building_b', 'building_c', 'building_d', 'building_e', 'building_f', 'building_g', 'building_h'];
-  [-104, -89, -74, -59, -46, -6, 9, 24, 39, 54, 69, 84, 99, 114].forEach((x, i) => {
+  [-104, -89, -74, -59, -6, 9, 24, 39, 54, 69, 84, 99, 114].forEach((x, i) => {
     const b = kenney(A, blds[(i * 3) % 8], 14, tints[i % 8]); b.position.set(x, 0, 19 + (i % 3)); b.rotation.y = Math.PI; scene.add(b);
   });
   [-106, -91, -76, -61, -46, -32, 31, 100, 115].forEach((x, i) => {

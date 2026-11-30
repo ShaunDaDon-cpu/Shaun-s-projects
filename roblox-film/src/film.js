@@ -491,8 +491,8 @@ export async function init(timing) {
     mood('sunset');
     porchDad('sad');
     const k = seg(u, 0, d * 0.7);
-    const l = put(C.leo, V(lerp(-22, -27.5, k), 0.8, lerp(17.5, 18.5, k)), lerp(-1.39, -1.17, seg(u, d * 0.55, d * 0.75))); l.walk = T * 8; l.walkAmt = 1 - seg(u, d * 0.6, d * 0.72); l.expr = 'sad';
-    camLerp([V(-26.5, 8, 0.5), V(-29, 3.8, 19.5), 46], [V(-27, 7, 5), V(-29, 3.8, 19.5), 44], ease(u / d));
+    const l = put(C.leo, V(lerp(-40, -34.0, k), 0.8, lerp(18.2, 18.8, k)), lerp(1.47, 1.17, seg(u, d * 0.55, d * 0.75))); l.walk = T * 8; l.walkAmt = 1 - seg(u, d * 0.6, d * 0.72); l.expr = 'sad';
+    camLerp([V(-32.6, 4.6, 6.0), V(-32.6, 3.6, 19.5), 56], [V(-32.6, 4.5, 7.5), V(-32.6, 3.7, 19.5), 54], ease(u / d));
   };
   SH[34] = (u, d, S) => {
     const t2 = w(S, 'took'), t3 = w(S, 'cost');
