@@ -6,10 +6,7 @@ cd "$(dirname "$0")"
 TOTAL=4189; BLOCK=600
 done_frames=$(ls frames 2>/dev/null | grep -c '^f_.*\.png$')
 echo "frames done: $done_frames / $TOTAL"
-if ! pgrep -f "scene.py -- 1080 1 $TOTAL" >/dev/null && [ "$done_frames" -lt "$TOTAL" ]; then
-    echo "render not running: restarting (finished frames are skipped)"
-    FPS_OUT=60 setsid nohup python3 scene.py -- 1080 1 $TOTAL 16 1 frames >> render.log 2>&1 < /dev/null &
-fi
+pgrep -f "scene.py -- 1080 1 $TOTAL" >/dev/null && echo "render running" || echo "render not running"
 mkdir -p segments
 nblocks=$(( (TOTAL + BLOCK - 1) / BLOCK ))
 new=0
