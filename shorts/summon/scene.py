@@ -331,48 +331,87 @@ def beast(name, s):
             cyl(name + '_claw', 0.7, 3, (i * 2.6, -3.5, -28.5), mat('claw', (0.85, 0.82, 0.7), 0.4), a, rot=(0.4, 0, 0), r2=0, segs=6)
     return B
 
+def marble(name, color, vein, bump=0.5):
+    m = stone(name, color, bump)
+    nt = m.node_tree; b = bsdf(m)
+    tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 10
+    try: nz.inputs['Distortion'].default_value = 2.5
+    except Exception: pass
+    rp = nt.nodes.new('ShaderNodeValToRGB'); e = rp.color_ramp.elements
+    e[0].position = 0.495; e[0].color = (*color, 1); e[1].position = 0.515; e[1].color = (*color, 1)
+    e2 = e.new(0.505); e2.color = (*vein, 1)
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector']); nt.links.new(nz.outputs['Fac'], rp.inputs[0])
+    nt.links.new(rp.outputs[0], b.inputs['Base Color'])
+    return m
+
 def guardian(name, ghost=False):
     root = empty(name); G = {'root': root}
     if ghost:
         ST = mat('ghost', (0.35, 0.45, 0.6), 0.6, (0.4, 0.55, 0.8), 0.25, alpha=0.0)
         CR = mat('ghostcrk', (1, 0.4, 0.1), 0.4, (1.0, 0.35, 0.05), 2.0, alpha=0.0)
         EY = mat('ghosteye', (1, 0.3, 0.05), 0.3, (1.0, 0.3, 0.04), 12, alpha=0.0)
+        CL = BD = CLAW = TEETH = SOCK = ST
     else:
-        ST = stone('stone', (0.30, 0.285, 0.27), 0.7)
+        ST = marble('marble', (0.78, 0.76, 0.73), (0.3, 0.28, 0.27), 0.5)
         CR = mat('crack', (1, 0.4, 0.1), 0.4, (1.0, 0.35, 0.05), 3.0)
         EY = mat('coal', (1, 0.3, 0.05), 0.3, (1.0, 0.28, 0.03), 6)
+        CL = mat('robe', (0.035, 0.035, 0.05), 0.95)
+        BD = mat('bandage', (0.42, 0.4, 0.37), 0.95)
+        CLAW = mat('blackclaw', (0.01, 0.01, 0.012), 0.25)
+        TEETH = mat('teeth', (0.85, 0.82, 0.74), 0.5)
+        SOCK = mat('sock', (0.01, 0.01, 0.01), 0.9)
     G['mats'] = (ST, CR, EY)
     def cracks(parent, n, w, h, y, zc=0):
         for i in range(n):
             box(name + '_crk', (random.uniform(1.2, 3.5), 0.25, 0.25), (random.uniform(-w, w), y, zc + random.uniform(-h, h)), CR, 0.04, parent, rot=(0, random.uniform(-1.3, 1.3), 0))
     for sx, n in ((-1, 'legL'), (1, 'legR')):
         G[n] = box(name + n, (7, 7, 16), (sx * 5, 0, 16), ST, 0.7, root, off=(0, 0, -8))
-        cracks(G[n], 3, 2.5, 6, -3.55, -8)
     t = box(name + '_t', (18, 11, 19), (0, 0, 25.5), ST, 1.0, root); G['torso'] = t
-    box(name + '_belt', (18.6, 11.6, 2.5), (0, 0, -8), ST, 0.4, t)
     box(name + '_chest', (14, 1.0, 7), (0, -5.6, 4), ST, 0.5, t)
     cracks(t, 10, 7, 7, -5.58)
+    # dark sash, knot, hanging tails and a long robe over the legs
+    box(name + '_sash', (19.2, 12.2, 4.2), (0, 0, -8.2), CL, 0.5, t)
+    box(name + '_knot', (3.2, 1.6, 3.0), (-3.5, -6.4, -8.4), CL, 0.5, t, rot=(0, 0.3, 0))
+    for k, x in enumerate((-4.6, -2.4)):
+        box(name + '_tail', (1.9, 0.5, 9 + 2 * k), (x, -6.5, -14.5 - k), CL, 0.2, t, rot=(0, 0.12 * (k - 0.5), 0))
+    robe = cyl(name + '_robe', 10.6, 15, (0, 0, -17.5), CL, t, r2=10.0, segs=10)
+    robe.scale = (1.0, 0.68, 1.0)
+    # head: carved grin, jagged crown, glowing seam
     neck = empty(name + '_neck', (0, -0.5, 9.5), t); G['head'] = neck
     h = box(name + '_h', (8, 8.5, 8), (0, -0.3, 4.2), ST, 0.8, neck)
     box(name + '_brow', (8.6, 2.0, 1.8), (0, -3.9, 1.6), ST, 0.4, h)
-    box(name + '_jaw', (6.8, 7.2, 2.6), (0, -0.7, -3.6), ST, 0.5, h)
+    box(name + '_mouth', (6.2, 0.5, 2.0), (0, -4.15, -2.4), SOCK, 0.2, h)
+    for k in range(9):
+        x = -2.8 + k * 0.7; lift = 0.22 * abs(x) ** 1.3
+        box(name + '_toothU', (0.55, 0.5, 0.95), (x, -4.32, -1.85 + lift), TEETH, 0.08, h)
+        box(name + '_toothL', (0.55, 0.5, 0.85), (x, -4.32, -2.95 + lift), TEETH, 0.08, h)
     for sx in (-1, 1):
-        box(name + '_sock', (2.4, 0.5, 1.4), (sx * 1.9, -4.12, 0.2), mat('sock', (0.01, 0.01, 0.01), 0.9) if not ghost else ST, 0.1, h)
+        box(name + '_sock', (2.4, 0.5, 1.4), (sx * 1.9, -4.12, 0.2), SOCK, 0.1, h)
         G.setdefault('eyes', []).append(sphere(name + '_eye', 0.75, (sx * 1.9, -4.32, 0.2), EY, h, scale=(1.25, 0.45, 0.75)))
-        cyl(name + '_horn', 1.3, 3.4, (sx * 3.0, 0, 4.4), ST, h, rot=(0, sx * 0.45, 0), r2=0.55, segs=8)
-    box(name + '_hcrk', (0.25, 0.25, 3), (1.2, -4.27, 2.6), CR, 0.04, h, rot=(0, 0.4, 0))
+    for k in range(8):
+        a = 2 * pi * k / 8 + 0.2; hgt = random.uniform(2.2, 5.0)
+        cyl(name + '_spike', random.uniform(0.7, 1.0), hgt, (3.4 * math.sin(a), 3.4 * math.cos(a), 4.0 + hgt / 2),
+            ST, h, rot=(-0.35 * math.cos(a), 0.35 * math.sin(a), 0), r2=random.uniform(0.1, 0.35), segs=5)
+    for (x, z, ln, rt) in ((0.0, 3.4, 1.6, 0.25), (0.3, 2.1, 1.3, -0.35)):
+        box(name + '_seam', (0.22, 0.25, ln), (x, -4.28, z), CR, 0.03, h, rot=(0, rt, 0))
     G['eyelight'] = light(name + '_el', 'POINT', (0, -7, 0.3), 0 if ghost else 900, (1, 0.35, 0.08), parent=h, soft=1.5)
-    # four arms: upper and lower, each with a hand that has four curling fingers
+    # four arms: upper and lower, each with a hand of four black-clawed fingers
     for lvl, z in (('U', 7.0), ('D', -1.5)):
         for sx, side in ((-1, 'L'), (1, 'R')):
             n = 'arm' + lvl + side
             a = box(name + n, (5, 5, 15), (sx * (11.5 if lvl == 'U' else 10.8), 0, z), ST, 0.6, t, off=(0, 0, -7.5))
             cracks(a, 3, 1.5, 5, -2.55, -7.5)
+            if n == 'armDR':
+                box(name + '_band', (5.5, 5.5, 8.0), (0, 0, -10.5), BD, 0.4, a)
+                for k in range(4):
+                    box(name + '_bandr', (5.7, 5.7, 0.35), (0, 0, -7.2 - k * 2.1), BD, 0.12, a, rot=(0, 0.12 * (1 if k % 2 else -1), 0))
             palm = box(name + n + 'p', (5.5, 1.8, 6), (0, 0, -17.5), ST, 0.5, a)
             fingers = []
             for i, fx in enumerate((-2.0, -0.65, 0.7, 2.05)):
                 fp = empty(name + '_fp', (fx, 0, -3.0), palm)
-                box(name + '_fing', (1.2, 1.3, 3.6), (0, 0, -1.8), ST, 0.3, fp)
+                box(name + '_fing', (1.1, 1.2, 3.4), (0, 0, -1.7), ST, 0.3, fp)
+                cyl(name + '_claw', 0.02, 2.2, (0, -0.15, -4.4), CLAW, fp, r2=0.5, segs=8)
                 fingers.append(fp)
             G[n] = a; G[n + 'p'] = palm; G[n + 'f'] = fingers
     return G
