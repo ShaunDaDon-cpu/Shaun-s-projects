@@ -122,10 +122,7 @@ end
 ------------------------------------------------------------------------------------------------
 -- LIGHTING (Future) + moods
 ------------------------------------------------------------------------------------------------
-pcall(function() Lighting.Technology = Enum.Technology.Future end)
-if Lighting.Technology ~= Enum.Technology.Future then
-	warn("[NuggetKid] Set Lighting.Technology to Future in the Properties window for the intended look.")
-end
+-- Lighting.Technology can't be read or written by scripts: set it to Future in the Properties window.
 Lighting.GlobalShadows = true
 Lighting.EnvironmentDiffuseScale = 1; Lighting.EnvironmentSpecularScale = 0.6
 Lighting.ShadowSoftness = 0.25
