@@ -173,7 +173,14 @@ export async function init(timing) {
     }
   };
   const plazaCrowd = (n0, n1) => {
-    for (let i = n0; i < n1; i++) { const c = npcs[i]; const a = rnd(i * 3) * Math.PI * 2; const r = 6 + rnd(i * 5) * 10; const p = V(Math.cos(a) * r - 2, 0.3, -12 + Math.sin(a) * 4); const s = put(c, p, a + T * 0.2 * (i % 2 ? 1 : -1)); s.walk = T * 8 + i; s.walkAmt = 0.8; }
+    for (let i = n0; i < n1; i++) {
+      // stroll in loops around the plaza: position advances with the walk cycle, body faces travel direction
+      const c = npcs[i]; const dir = i % 2 ? 1 : -1; const rx = 5 + rnd(i * 5) * 7, rz = 2.2 + rnd(i * 7) * 1.3;
+      const sp3 = 3.2 + rnd(i * 11) * 1.2; const a = rnd(i * 3) * Math.PI * 2 + dir * sp3 * T / rx;
+      const p = V(3 + Math.cos(a) * rx, 0.3, -14 + Math.sin(a) * rz);
+      const s = put(c, p, Math.atan2(-Math.sin(a) * rx * dir, Math.cos(a) * rz * dir));
+      s.walk = T * 8 + i; s.walkAmt = 0.8;
+    }
   };
 
   const traffic = (xr = [-130, 130]) => W.traffic.forEach((c, i) => {
