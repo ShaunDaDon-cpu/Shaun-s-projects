@@ -913,10 +913,10 @@ pose(fk, s16a, armL=(-2.6, -0.5, 0), armR=(-2.6, 0.5, 0), legL=(-0.3, 0, 0), leg
 pose(fk, s16b, armL=(-2.8, -0.4, 0), armR=(-2.8, 0.4, 0), head=(-0.3, 0, 0))
 flail(fk, s17a, CATCH - 6, 0.5, 0.8)
 # the crack opens behind him
-CRF = F(46.1)
+CRF = F(46.1); CATCH = F(49.1)
 interp('BEZIER')
-key(crack, s16a, scale=0.01); key(crack, CRF - 2, scale=0.05); key(crack, CRF + 10, scale=1.0); key(crack, s19b + 22, scale=1.15)
-kmat(CRM, CRF - 3, 'Emission Strength', 0); kmat(CRM, CRF + 2, 'Emission Strength', 7); kmat(CRM, CRF + 25, 'Emission Strength', 3.5)
+key(crack, s16a, scale=0.01); key(crack, CRF - 2, scale=0.05); key(crack, CRF + 10, scale=1.0); key(crack, CATCH - 6, scale=1.1); key(crack, CATCH + 14, scale=0.01)
+kmat(CRM, CRF - 3, 'Emission Strength', 0); kmat(CRM, CRF + 2, 'Emission Strength', 7); kmat(CRM, CRF + 25, 'Emission Strength', 3.5); kmat(CRM, CATCH - 4, 'Emission Strength', 3.5); kmat(CRM, CATCH + 14, 'Emission Strength', 0)
 kl(crl, s16a, 0); kl(crl, s16a + 30, 2500); kl(crl, CRF, 4000); kl(crl, CRF + 3, 60000); kl(crl, CRF + 30, 15000); kl(crl, s18b, 6000)
 # the guardian reaches out and catches him
 LA = 'armDL'
