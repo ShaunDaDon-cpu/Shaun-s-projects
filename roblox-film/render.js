@@ -35,6 +35,13 @@ const launch = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enab
     }
     await browser.close(); srv.close(); return;
   }
+  if (mode === 'range') { // node render.js range <fps> <f0:f1> <out.mp4> [rs]
+    const fps = +a, [f0, f1] = b.split(':').map(Number);
+    const browser = await launch(); const pg = await page(browser, port, d || 0.75);
+    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'fast', '-crf', '17', '-pix_fmt', 'yuv420p', c], { stdio: ['pipe', 'inherit', 'inherit'] });
+    for (let f = f0; f < f1; f++) { const url = await pg.evaluate((tt) => window.frameJPEG(tt, 0.93), f / fps); if (!ff.stdin.write(Buffer.from(url.split(',')[1], 'base64'))) await new Promise((r) => ff.stdin.once('drain', r)); }
+    ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await browser.close(); srv.close(); return;
+  }
   // video: split frames across workers, each encodes its own segment
   const fps = +a, workers = +b, out = c, rs = d || 0.75;
   const browser0 = await launch(); const p0 = await page(browser0, port, rs); const total = await p0.evaluate(() => window.TOTAL); await browser0.close();
