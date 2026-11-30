@@ -199,7 +199,7 @@ export class Char {
     this.armL = new THREE.Group(); this.armL.position.set(-1.5, 1.9, 0);
     this.armR = new THREE.Group(); this.armR.position.set(1.5, 1.9, 0);
     this.armL.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1)); this.armR.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1));
-    if (o.sleeves === 'short') { this.armL.add(box(1.0, 0.8, 1.02, shirtM, 0, -0.3, 0, 0.1)); this.armR.add(box(1.0, 0.8, 1.02, shirtM, 0, -0.3, 0, 0.1)); this.armL.children[0].material = skinM; this.armR.children[0].material = skinM; }
+    if (o.sleeves === 'short') { this.armL.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armR.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armL.children[0].material = skinM; this.armR.children[0].material = skinM; }
     this.upper.add(this.armL, this.armR);
     this.handR = new THREE.Group(); this.handR.position.set(0, -1.85, 0.1); this.armR.add(this.handR);
     this.handL = new THREE.Group(); this.handL.position.set(0, -1.85, 0.1); this.armL.add(this.handL);

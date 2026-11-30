@@ -31,7 +31,7 @@ export async function init(timing) {
   // ---------- cast ----------
   const C = {
     leo: new Char({ skin: '#f1c27d', shirt: '#ff8a1f', decal: 'hoodie', pants: '#3a5fa8', hair: 'messy', hairColor: '#5a3418', shoes: '#f4f4f4', expr: 'smile' }),
-    dad: new Char({ skin: '#e0ac69', shirt: '#2f6fdc', decal: 'polo', sleeves: 'short', pants: '#40404a', hair: 'side', hairColor: '#3a2a1a', shoes: '#5a3a22', glasses: true, cap: '#d62f2f', old: 1, expr: 'smile' }),
+    dad: new Char({ skin: '#e0ac69', shirt: '#2f6fdc', decal: 'polo', pants: '#40404a', hair: 'side', hairColor: '#3a2a1a', shoes: '#5a3a22', glasses: true, cap: '#d62f2f', old: 1, expr: 'smile' }),
     mom: new Char({ skin: '#c68642', shirt: '#ff5c9a', decal: 'heart', pants: '#2d2d5a', hair: 'long', hairColor: '#2b1a10', shoes: '#ffffff', expr: 'smile' }),
     gran: new Char({ skin: '#f3d1b5', shirt: '#8e5bd6', decal: 'cardigan', pants: '#5a4a6a', hair: 'bun', hairColor: '#d0d0d0', shoes: '#3a2a4a', glasses: true, old: 0.6, beardWhenOld: false, expr: 'smile' }),
     tyler: new Char({ skin: '#f5d0a9', shirt: '#ffffff', decal: 'dollar', sleeves: 'short', pants: '#1f1f1f', hair: 'buzz', hairColor: '#e8c34a', shoes: '#ff3b6b', chain: true, cap: '#111111', capBack: true, backpack: '#e63946', expr: 'smug' }),
