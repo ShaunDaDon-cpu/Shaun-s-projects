@@ -22,6 +22,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 
 Players.CharacterAutoLoads = false -- the viewer has no avatar; the camera script films the scene
+-- with StreamingEnabled, stream around the plaza instead of a (missing) avatar
+local focus = Instance.new("Part"); focus.Name = "NuggetKidFocus"; focus.Anchored = true; focus.CanCollide = false; focus.Transparency = 1; focus.Position = Vector3.new(0, 5, 0); focus.Parent = workspace
+local function setFocus(plr) plr.ReplicationFocus = focus end
+Players.PlayerAdded:Connect(setFocus); for _, plr in ipairs(Players:GetPlayers()) do setFocus(plr) end
+if workspace.StreamingEnabled then warn("[NuggetKid] Tip: turn off Workspace.StreamingEnabled so every set loads for the camera.") end
 
 local PREROLL = 3
 local PI = math.pi
@@ -78,7 +83,9 @@ local function part(props)
 	p.Parent = props.Parent
 	return p
 end
-local function model(name, parent) local m = Instance.new("Model"); m.Name = name; m.Parent = parent or root; return m end
+-- Persistent = always sent to the viewer, even with StreamingEnabled and no avatar
+local function persist(m) pcall(function() m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent end) end
+local function model(name, parent) local m = Instance.new("Model"); m.Name = name; persist(m); m.Parent = parent or root; return m end
 local function block(parent, sx, sy, sz, x, y, z, color, mat) return part({ Size = V3(sx, sy, sz), CFrame = CF(x, y, z), Color = color, Material = mat, Parent = parent }) end
 local function cylY(parent, r, h, x, y, z, color, mat) -- upright cylinder
 	return part({ Shape = Enum.PartType.Cylinder, Size = V3(h, r * 2, r * 2), CFrame = CF(x, y, z) * ANG(0, 0, PI / 2), Color = color, Material = mat, Parent = parent })
@@ -421,7 +428,7 @@ local function conv(x, y, z, rx, ry, rz) -- film space (char faces +Z, +X = char
 end
 
 local function buildRig(name)
-	local m = Instance.new("Model"); m.Name = name
+	local m = Instance.new("Model"); m.Name = name; persist(m)
 	local function P(n, size) local p = part({ Name = n, Size = size, Anchored = false, Parent = m }); return p end
 	local hrp = P("HumanoidRootPart", V3(2, 2, 1)); hrp.Transparency = 1; hrp.Anchored = true
 	local torso, head = P("Torso", V3(2, 2, 1)), P("Head", V3(1.2, 1.2, 1.2))
@@ -556,7 +563,7 @@ end
 ------------------------------------------------------------------------------------------------
 -- PROPS, POOLS, FX
 ------------------------------------------------------------------------------------------------
-local fx = Instance.new("Folder"); fx.Name = "FX"; fx.Parent = root
+local fx = Instance.new("Model"); fx.Name = "FX"; persist(fx); fx.Parent = root
 local function sandwichModel(parent, s)
 	local g = model("Sandwich", parent); s = s or 1
 	cylY(g, .62 * s, .2 * s, 0, 0, 0, C(231, 180, 106)); cylY(g, .7 * s, .06 * s, 0, .13 * s, 0, C(95, 194, 74))
