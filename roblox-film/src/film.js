@@ -2,6 +2,15 @@
 import * as THREE from 'three';
 import { Char, box, cyl, sphere, mat, canvasTex, plane, makeClock, setClockHands, makeCar, makeReceiptMesh, roundRect, clamp, lerp, ease, easeOut, easeBack, seg, rnd, signTex } from './kit.js';
 import { buildWorld, TM_IN, HOME, SHOP } from './world.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const CC0 = ['building_a', 'building_b', 'building_c', 'building_d', 'building_e', 'building_f', 'building_g', 'building_h', 'skyscraper_a', 'skyscraper_b', 'skyscraper_c', 'sedan', 'sedan_sports', 'suv', 'taxi', 'van', 'hatchback_sports', 'delivery_van', 'police_car', 'bush_large', 'fence'];
+async function loadCC0() {
+  const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+  const A = {}; await Promise.all(CC0.map(async (n) => { A[n] = (await L.loadAsync(`assets/cc0/${n}.glb`)).scene; }));
+  return A;
+}
 
 const W_OUT = 1080, H_OUT = 1920;
 const params = new URLSearchParams(location.search);
@@ -26,7 +35,7 @@ export async function init(timing) {
   const sun = new THREE.DirectionalLight('#fff4e0', 2.6); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
-  const W = buildWorld(scene);
+  const W = buildWorld(scene, await loadCC0());
 
   // ---------- cast ----------
   const C = {
@@ -77,7 +86,7 @@ export async function init(timing) {
   P.stalls = new THREE.Group(); scene.add(P.stalls);
   const stallSpots = [];
   for (let i = 0; i < 18; i++) { const x = -96 + i * 11.5 + (i > 8 ? 10 : 0), z = i % 2 ? 13 : -13.5; stallSpots.push([x, z]); const t = new THREE.Group(); t.add(box(4.5, 0.3, 2.4, ['#ff8fa3', '#7fd0ff', '#ffd36e', '#9cf09c'][i % 4], 0, 2.9, 0, 0.08), box(0.3, 2.8, 0.3, '#8a5a32', -2, 1.4, -1), box(0.3, 2.8, 0.3, '#8a5a32', 2, 1.4, -1), box(0.3, 2.8, 0.3, '#8a5a32', -2, 1.4, 1), box(0.3, 2.8, 0.3, '#8a5a32', 2, 1.4, 1)); t.add(i % 3 === 0 ? box(1.4, 0.7, 0.9, '#d99a4e', 0, 3.4, 0, 0.3) : i % 3 === 1 ? box(1.6, 0.1, 1.2, '#ff7ab8', 0, 3.1, 0, 0.02) : box(1.2, 1.0, 1.0, '#9aa3ad', 0, 3.55, 0, 0.1)); t.position.set(x, 0.3, z); P.stalls.add(t); }
-  const dynamic = [P.car, P.soda, P.cart, P.tumble, P.mess, P.stalls, ...P.clocks, ...P.receipts, ...P.puffs];
+  const dynamic = [...W.traffic, P.car, P.soda, P.cart, P.tumble, P.mess, P.stalls, ...P.clocks, ...P.receipts, ...P.puffs];
 
   // ---------- helpers ----------
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -167,6 +176,13 @@ export async function init(timing) {
     for (let i = n0; i < n1; i++) { const c = npcs[i]; const a = rnd(i * 3) * Math.PI * 2; const r = 6 + rnd(i * 5) * 10; const p = V(Math.cos(a) * r - 2, 0.3, -12 + Math.sin(a) * 4); const s = put(c, p, a + T * 0.2 * (i % 2 ? 1 : -1)); s.walk = T * 8 + i; s.walkAmt = 0.8; }
   };
 
+  const traffic = (xr = [-130, 130]) => W.traffic.forEach((c, i) => {
+    const dir = i % 2 ? 1 : -1, sp3 = 9 + rnd(i + 40) * 5;
+    const x = ((rnd(i + 50) * 260 + dir * sp3 * T) % 260 + 260) % 260 - 130;
+    if (x < xr[0] || x > xr[1]) return;
+    c.visible = true; c.position.set(x, 0.12, dir > 0 ? 2.6 : -2.6); c.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+  });
+
   // ---------- lighting moods ----------
   const mood = (m) => {
     if (m === 'sunset') { scene.background = W.skySunset; sun.color.set('#ffb878'); sun.intensity = 2.8; hemi.color.set('#ffdcc0'); hemi.groundColor.set('#b08a6a'); hemi.intensity = 1.75; scene.fog.color.set('#ffc9a0'); }
@@ -179,7 +195,7 @@ export async function init(timing) {
   const SH = {};
   SH[1] = (u, d, S) => {
     // wide aerial over the whole town -> zoom into the giant clock (the rule)
-    crowdWalk(0, 24); plazaCrowd(24, 30);
+    crowdWalk(0, 24); plazaCrowd(24, 30); traffic();
     const ang = 0.6 - u * 0.1;
     const A = [V(Math.sin(ang) * 150, 105, Math.cos(ang) * 150 - 20), V(0, 4, -18), 46];
     const B = [V(0, 24, -4), V(0, 22.6, -23.5), 44];
@@ -350,7 +366,7 @@ export async function init(timing) {
     camLerp([hm(-4.6, 6.2, 1.2), hm(-12.6, 4.2, -10.2), 44], [hm(-5.4, 6.0, -0.2), hm(-12.6, 4.3, -10.2), 40], ease(u / d));
   };
   SH[21] = (u, d, S) => {
-    mood('morning');
+    mood('morning'); traffic([40, 130]);
     const k = u / d;
     const p = V(lerp(16, 5, k), 0.32, lerp(-5, -15, k));
     const s = put(C.dad, p, -Math.PI * 0.75 + 0.15); s.old = 1; s.walk = T * 5; s.walkAmt = 0.45; s.expr = 'smile'; s.armL = [-1.1, 0]; s.armR = [-1.1, 0];
@@ -429,7 +445,7 @@ export async function init(timing) {
     if (u > tc) { tint('#ff0018', 0.16 * (Math.floor(u * 6) % 2)); bigText('ERROR!', W_OUT / 2, 420, seg(u, tc, tc + 0.3), '#ff3b3b', 150, 0.04); }
   };
   SH[28] = (u, d, S) => {
-    P.stalls.visible = true;
+    P.stalls.visible = true; if (u > w(S, 'whole')) traffic();
     const tw2 = w(S, 'whole');
     stallSpots.forEach(([x, z], i) => { if (i >= 30) return; const c = npcs[i % 30]; const s = put(c, V(x, 0.3, z + (z > 0 ? 2.2 : -2.2)), z > 0 ? Math.PI : 0); s.expr = 'happy'; s.armL = [-1.2 + Math.sin(T * 12 + i) * 0.3, 0]; s.armR = [-1.2 - Math.sin(T * 12 + i) * 0.3, 0]; });
     for (let i = 18; i < 30; i++) { const c = npcs[i]; const s = put(c, V(-40 + (i - 18) * 7, 0.32, -15 + (i % 2) * 2), Math.PI * (i % 2)); s.expr = 'happy'; s.armL = [-1.2, 0]; s.armR = [-1.2 + Math.sin(T * 10 + i) * 0.4, 0]; }

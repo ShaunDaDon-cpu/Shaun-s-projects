@@ -33,7 +33,24 @@ function building(w, h, d, wall, roof, opts = {}) {
   return g;
 }
 
-export function buildWorld(scene) {
+// Kenney CC0 model instance (City Kit Commercial / Car Kit), tinted into the bright palette
+function kenney(A, name, scale, tint, flat = false) {
+  const g = A[name].clone(true);
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    o.material = o.material.clone();
+    if (flat) { o.material.map = null; o.material.color.set(tint); o.material.flatShading = true; }
+    else if (tint) o.material.color.set(tint).multiplyScalar(1.45);
+    o.material.roughness = 0.7; o.material.metalness = 0;
+  });
+  g.scale.setScalar(scale);
+  const b = new THREE.Box3().setFromObject(g);
+  const wrap = new THREE.Group(); g.position.y = -b.min.y; wrap.add(g);
+  return wrap;
+}
+
+export function buildWorld(scene, A) {
   const W = {};
   // sky
   scene.background = canvasTex(16, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2f8fff'); gr.addColorStop(0.55, '#7cc4ff'); gr.addColorStop(1, '#d7f0ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
@@ -81,8 +98,25 @@ export function buildWorld(scene) {
   const roofs = ['#d94a5a', '#3577d6', '#e5962b', '#2f9e55', '#7b48c9', '#c75b26'];
   let k = 0;
   const addB = (x, z, w, h, d, face, opts = {}) => { const b = building(w, h, d, palette[k % palette.length], roofs[k % roofs.length], { door: true, awning: k % 2 ? roofs[(k + 2) % roofs.length] : null, ...opts }); b.position.set(x, 0, z); b.rotation.y = face; scene.add(b); k++; return b; };
-  for (const x of [-95, -72, -50, 30, 52, 74, 96]) addB(x, 22 + (k % 2) * 3, 16, 10 + (k % 3) * 5, 12, Math.PI);
-  for (const x of [-92, -68, -40, 40, 92]) addB(x, -28, 16, 9 + (k % 3) * 6, 14, 0);
+  // shops & apartments from Kenney City Kit (CC0), tinted bright
+  const tints = ['#ffa3b1', '#94d8ff', '#ffd978', '#aef0a4', '#d2b6ff', '#ffbf94', '#93f2df', '#fff1a8'];
+  const blds = ['building_a', 'building_b', 'building_c', 'building_d', 'building_e', 'building_f', 'building_g', 'building_h'];
+  [-104, -89, -74, -59, -46, -6, 9, 24, 39, 54, 69, 84, 99, 114].forEach((x, i) => {
+    const b = kenney(A, blds[(i * 3) % 8], 14, tints[i % 8]); b.position.set(x, 0, 19 + (i % 3)); b.rotation.y = Math.PI; scene.add(b);
+  });
+  [-106, -91, -76, -61, -46, -32, 31, 100, 115].forEach((x, i) => {
+    const b = kenney(A, blds[(i * 5 + 2) % 8], 14, tints[(i + 3) % 8]); b.position.set(x, 0, -24 - (i % 2) * 2); scene.add(b);
+  });
+  // parked cars along the curbs
+  const cars = ['sedan', 'suv', 'taxi', 'van', 'hatchback_sports', 'police_car', 'delivery_van'];
+  [[-90, 4.6], [-70, 4.6], [30, 4.6], [55, 4.6], [80, 4.6], [-80, -4.6], [-50, -4.6], [40, -4.6], [70, -4.6], [95, -4.6]].forEach(([x, z], i) => {
+    const c = kenney(A, cars[i % cars.length], 3.0); c.position.set(x, 0.12, z); c.rotation.y = z > 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(c);
+  });
+  // moving traffic (positioned per frame by the film)
+  W.traffic = ['taxi', 'sedan', 'van', 'suv', 'sedan_sports', 'police_car'].map((n) => { const c = kenney(A, n, 3.0); c.visible = false; scene.add(c); return c; });
+  // hedges and Leo's picket fence
+  for (let x = -100; x <= 110; x += 9) { if (x > -42 && x < -14) continue; const b = kenney(A, 'bush_large', 9, x % 2 ? '#58cc54' : '#6edb5f', true); b.position.set(x + 2, 0.3, 12.4); b.rotation.y = x; scene.add(b); }
+  for (let x = -39; x <= -18; x += 6) { if (Math.abs(x + 28) < 4) continue; const f = kenney(A, 'fence', 6, '#ffffff', true); f.position.set(x, 0, 11.8); scene.add(f); }
   // school
   const school = building(34, 12, 16, '#ffcf7a', '#c0392b', { door: true });
   school.position.set(68, 0, -32); scene.add(school);
@@ -115,7 +149,8 @@ export function buildWorld(scene) {
   }
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * Math.PI * 2 + 0.1, r = 150 + rnd(i * 3) * 25;
-    const b = building(14, 12 + rnd(i) * 22, 14, palette[i % palette.length], roofs[i % roofs.length], {});
+    const nm = i % 3 === 0 ? ['skyscraper_a', 'skyscraper_b', 'skyscraper_c'][i % 3 === 0 ? (i / 3) % 3 : 0] : ['building_f', 'building_g', 'building_a', 'building_e'][i % 4];
+    const b = kenney(A, nm, 16, ['#ffb3c0', '#a6dfff', '#ffe08a', '#bdf3b2', '#ddc6ff', '#ffc9a6'][i % 6]);
     b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); b.lookAt(0, 0, 0); scene.add(b);
   }
   // fountain on plaza

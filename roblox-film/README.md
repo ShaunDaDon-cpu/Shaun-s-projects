@@ -21,3 +21,9 @@ ffmpeg -i build/video.mp4 -i build/mix.wav -c:v copy -c:a aac -b:a 192k -shortes
 - `src/world.js` – town, Time Mart, home, workshop sets
 - `src/film.js` – all 35 shots (camera, acting, overlays) and caption renderer
 - `voices.py`, `music.py`, `render.js` – audio, music, frame pipeline
+
+## Third-party assets
+Town buildings, skyscrapers, cars, hedges and fences are from Kenney's **City Kit (Commercial)**,
+**Car Kit** and **Nature Kit**, released under **CC0 1.0** (no attribution required; credited anyway).
+They were taken from the `@netforge/asset-library-files` npm package, which repackages them.
+See `assets/cc0/NOTICE` and `assets/cc0/CC0-1.0.txt`. Buildings are tinted at load time in `src/world.js`.
