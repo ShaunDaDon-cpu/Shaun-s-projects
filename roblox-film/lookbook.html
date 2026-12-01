@@ -6,12 +6,12 @@ import * as THREE from 'three';
 await document.fonts.load('100px "Luckiest Guy"');
 const { Char, canvasTex, roundRect } = await import('./src/kit.js');
 const looks = [
-  { n: '1  CLASSIC', note: 'current Leo', bg: '#ffd23b', o: { skin: '#f1c27d', shirt: '#ff8a1f', decal: 'hoodie', pants: '#3a5fa8', hair: 'messy', hairColor: '#5a3418', shoes: '#f4f4f4' } },
-  { n: '2  GAMER', note: 'headphones, red hoodie', bg: '#ff6b6b', o: { skin: '#e0ac69', shirt: '#d62828', decal: 'hoodie', pants: '#222222', hair: 'spiky', hairColor: '#151515', shoes: '#ffffff', headphones: '#f4f4f4', headphonesAccent: '#d62828' } },
-  { n: '3  COOL KID', note: 'backwards cap, shades', bg: '#3bb4ff', o: { skin: '#ffdbac', shirt: '#ffffff', decal: 'star', pants: '#1f2a44', hair: 'buzz', hairColor: '#e8c34a', shoes: '#3b7bff', cap: '#1d5fd6', capBack: true, shades: true } },
-  { n: '4  CHILL', note: 'beanie, green hoodie', bg: '#7ee070', o: { skin: '#c68642', shirt: '#2f9e55', decal: 'hoodie', pants: '#4a4a5a', hair: 'side', hairColor: '#151515', shoes: '#f4f4f4', beanie: '#ffb703', beanieTop: '#ffffff' } },
-  { n: '5  BLUE HAIR', note: 'purple shirt, star', bg: '#c86bff', o: { skin: '#f5d0a9', shirt: '#7b2bd1', decal: 'star', pants: '#2d2d5a', hair: 'spiky', hairColor: '#3bb4ff', shoes: '#ffe14d' } },
-  { n: '6  SMART', note: 'glasses, ginger hair', bg: '#ffb07a', o: { skin: '#8d5524', shirt: '#ffd23b', decal: 'polo', sleeves: 'short', pants: '#5a3a22', hair: 'slick', hairColor: '#b5522a', shoes: '#333333', glasses: true } },
+  { n: 'A  FADE', note: 'deep brown, short fade', bg: '#ffd23b', o: { skin: '#5c3a21', shirt: '#ff8a1f', decal: 'hoodie', pants: '#3a5fa8', hair: 'fade', hairColor: '#120c08', shoes: '#f4f4f4' } },
+  { n: 'B  AFRO', note: 'brown, afro', bg: '#ff9f43', o: { skin: '#7a4a2a', shirt: '#ff8a1f', decal: 'hoodie', pants: '#3a5fa8', hair: 'afro', hairColor: '#1a120c', shoes: '#f4f4f4' } },
+  { n: 'C  TWISTS', note: 'deep brown, twists', bg: '#3bb4ff', o: { skin: '#4a2c18', shirt: '#ff8a1f', decal: 'hoodie', pants: '#3a5fa8', hair: 'twists', hairColor: '#120c08', shoes: '#f4f4f4' } },
+  { n: 'D  CURLS', note: 'warm brown, curly top', bg: '#7ee070', o: { skin: '#8d5524', shirt: '#ff8a1f', decal: 'hoodie', pants: '#3a5fa8', hair: 'messy', hairColor: '#120c08', shoes: '#f4f4f4' } },
+  { n: 'E  FADE + GAMER', note: 'fade, headphones, red hoodie', bg: '#ff6b6b', o: { skin: '#5c3a21', shirt: '#d62828', decal: 'hoodie', pants: '#222222', hair: 'fade', hairColor: '#120c08', shoes: '#ffffff', headphones: '#f4f4f4', headphonesAccent: '#d62828' } },
+  { n: 'F  AFRO + STAR', note: 'afro, star tee', bg: '#c86bff', o: { skin: '#4a2c18', shirt: '#ffffff', decal: 'star', pants: '#1f2a44', hair: 'afro', hairColor: '#120c08', shoes: '#3b7bff' } },
 ];
 const CW = 540, CH = 760;
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(CW, CH); r.outputColorSpace = THREE.SRGBColorSpace;

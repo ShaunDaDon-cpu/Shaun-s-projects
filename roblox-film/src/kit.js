@@ -282,6 +282,9 @@ function buildHair(g, kind, m) {
   else if (kind === 'slick') { B(1.32, 0.38, 1.32, 0, 1.25, 0); B(1.32, 0.6, 0.35, 0, 1.0, -0.5); const q = box(1.0, 0.25, 0.4, m, 0.15, 1.38, 0.35, 0.1); q.rotation.z = -0.2; g.add(q); }
   else if (kind === 'side') { B(0.3, 0.55, 1.0, -0.63, 0.85, -0.1); B(0.3, 0.55, 1.0, 0.63, 0.85, -0.1); B(1.3, 0.5, 0.3, 0, 0.85, -0.55); }
   else if (kind === 'buzz') { B(1.3, 0.22, 1.3, 0, 1.24, 0, 0.1); B(1.3, 0.5, 0.25, 0, 1.0, -0.55); }
+  else if (kind === 'fade') { B(1.28, 0.32, 1.28, 0, 1.27, 0, 0.12); B(1.24, 0.42, 0.22, 0, 1.0, -0.56, 0.08); B(0.2, 0.3, 1.0, -0.6, 1.1, 0, 0.06); B(0.2, 0.3, 1.0, 0.6, 1.1, 0, 0.06); const l = box(1.1, 0.06, 0.3, m, 0, 1.12, 0.52, 0.02); g.add(l); }
+  else if (kind === 'afro') { const a = new THREE.Mesh(new THREE.IcosahedronGeometry(0.98, 2), m); a.position.set(0, 1.5, -0.15); a.scale.set(1.08, 0.78, 1.0); a.castShadow = true; g.add(a); B(1.3, 0.3, 0.3, 0, 1.2, 0.5, 0.12); }
+  else if (kind === 'twists') { B(1.3, 0.3, 1.3, 0, 1.24, 0, 0.12); for (let i = 0; i < 14; i++) { const ang = (i / 14) * Math.PI * 2, rr = 0.42 + (i % 2) * 0.12; const t = cyl(0.1, 0.12, 0.62, m, Math.sin(ang) * rr, 1.62, Math.cos(ang) * rr - 0.05, 8); t.rotation.set(Math.cos(ang) * 0.55, 0, -Math.sin(ang) * 0.55); g.add(t); } B(0.24, 0.36, 1.0, -0.6, 1.05, -0.05, 0.08); B(0.24, 0.36, 1.0, 0.6, 1.05, -0.05, 0.08); }
 }
 
 // ---------- props ----------
