@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Character preview</title>
+<style>@font-face{font-family:"Luckiest Guy";src:url(node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+await document.fonts.load('100px "Luckiest Guy"');
+const { Char, canvasTex } = await import('./src/kit.js');
+const MARLAX = { skin: '#c98b5e', shirt: '#9c4a24', decal: 'sweater', pants: '#2a2420', hair: 'crop', hairColor: '#f1ece0', shoes: '#f4f4f4', silverCross: true, earrings: true, expr: 'grin' };
+const W = 1080, H = 1350;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W / 2, H); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.2;
+const out = document.createElement('canvas'); out.width = W; out.height = H; const X = out.getContext('2d');
+[{ cam: [0, 3.3, 15.5], look: [0, 3.4, 0], yaw: -0.3, fov: 30 }, { cam: [0, 4.9, 9.6], look: [0, 4.2, 0], yaw: -0.18, fov: 30 }].forEach((v, i) => {
+  const sc = new THREE.Scene();
+  sc.background = canvasTex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a3dd6'); gr.addColorStop(1, '#8fb2ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  sc.add(new THREE.HemisphereLight('#ffffff', '#ffd9b0', 1.6)); const d = new THREE.DirectionalLight('#fff4e0', 2.5); d.position.set(4, 8, 7); sc.add(d);
+  const c = new Char(MARLAX); c.s.expr = 'grin'; c.s.armR = [-0.15, 0.1]; c.s.armL = [0.05, 0.1]; c.apply(0); c.group.rotation.y = v.yaw; sc.add(c.group);
+  const cam = new THREE.PerspectiveCamera(v.fov, (W / 2) / H, 0.1, 100); cam.position.set(...v.cam); cam.lookAt(...v.look); r.render(sc, cam);
+  X.drawImage(r.domElement, i * W / 2, 0);
+});
+X.font = '96px "Luckiest Guy"'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 16; X.strokeStyle = '#000'; X.strokeText('MARLAX', W / 2, 110); X.fillStyle = '#ffe14d'; X.fillText('MARLAX', W / 2, 110);
+X.font = '44px "Luckiest Guy"'; X.lineWidth = 10; X.strokeText('47 WINS · 0 LOSSES', W / 2, H - 50); X.fillStyle = '#fff'; X.fillText('47 WINS · 0 LOSSES', W / 2, H - 50);
+window.png = out.toDataURL('image/png'); window.done = true;
+</script></body></html>

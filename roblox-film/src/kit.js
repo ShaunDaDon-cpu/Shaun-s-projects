@@ -170,6 +170,10 @@ export function shirtTex(kind, color) {
     } else if (kind === 'polo') {
       g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.moveTo(W * 0.3, 0); g.lineTo(W * 0.5, H * 0.18); g.lineTo(W * 0.7, 0); g.fill();
       g.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(W * 0.5, H * 0.24 + i * 26, 6, 0, 7); g.fill(); }
+    } else if (kind === 'sweater') {
+      g.fillStyle = 'rgba(0,0,0,0.12)'; for (let x = 0; x < W; x += 14) g.fillRect(x, 0, 5, H);
+      g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(W / 2, 0, W * 0.24, H * 0.1, 0, 0, Math.PI); g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.14)'; g.fillRect(0, H * 0.9, W, H * 0.1);
     } else if (kind === 'heart') {
       g.fillStyle = '#fff'; g.beginPath(); g.moveTo(W / 2, H * 0.72); g.bezierCurveTo(W * 0.1, H * 0.42, W * 0.32, H * 0.15, W / 2, H * 0.35); g.bezierCurveTo(W * 0.68, H * 0.15, W * 0.9, H * 0.42, W / 2, H * 0.72); g.fill();
     }
@@ -221,6 +225,12 @@ export class Char {
     this.acc = {};
     if (o.glasses) { const g = new THREE.Group(); const fm = mat('#222'); g.add(box(0.36, 0.26, 0.05, fm, -0.24, 0.78, 0.63, 0.02), box(0.36, 0.26, 0.05, fm, 0.24, 0.78, 0.63, 0.02), box(0.14, 0.05, 0.05, fm, 0, 0.82, 0.63, 0)); g.children.slice(0, 2).forEach((m) => { m.material = new THREE.MeshStandardMaterial({ color: '#9fd8ff', transparent: true, opacity: 0.35, metalness: 0.3 }); }); const rims = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 6, 16), fm); rims.position.set(-0.24, 0.78, 0.65); const rims2 = rims.clone(); rims2.position.x = 0.24; g.add(rims, rims2); this.neck.add(g); this.acc.glasses = g; }
     if (o.shades) { const g = new THREE.Group(); g.add(box(1.02, 0.24, 0.06, '#111', 0, 0.8, 0.62, 0.05, { metalness: 0.6, roughness: 0.2 })); this.neck.add(g); this.acc.shades = g; }
+    if (o.silverCross) {
+      const sm = mat('#e6e9ee', { metalness: 0.35, roughness: 0.25, emissive: '#8a8f96', emissiveIntensity: 0.25 });
+      const c = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 6, 30, Math.PI), sm); c.rotation.z = Math.PI; c.scale.y = 1.5; c.position.set(0, 1.98, 0.52); this.upper.add(c);
+      const cm = mat('#222428', { metalness: 0.8, roughness: 0.3 }); this.upper.add(box(0.1, 0.42, 0.05, cm, 0, 1.2, 0.54, 0.02), box(0.28, 0.09, 0.05, cm, 0, 1.3, 0.54, 0.02));
+    }
+    if (o.earrings) { const em = mat('#f4f8ff', { metalness: 0.9, roughness: 0.1, emissive: '#ffffff', emissiveIntensity: 0.25 }); for (const sx of [-1, 1]) this.neck.add(sphere(0.07, em, sx * 0.62, 0.5, 0.08)); }
     if (o.chain) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.08, 8, 30, Math.PI), mat('#ffcc22', { metalness: 0.9, roughness: 0.25 })); c.rotation.z = Math.PI; c.position.set(0, 1.95, 0.52); this.upper.add(c); const p = box(0.32, 0.38, 0.08, mat('#ffcc22', { metalness: 0.9, roughness: 0.25 }), 0, 1.3, 0.56, 0.05); this.upper.add(p); }
     if (o.tophat) { const h = new THREE.Group(); h.add(cyl(0.95, 0.95, 0.08, '#1a1a22', 0, 1.3, 0), cyl(0.6, 0.6, 1.05, '#1a1a22', 0, 1.85, 0), cyl(0.61, 0.61, 0.18, '#7b2bd1', 0, 1.42, 0)); this.neck.add(h); this.acc.tophat = h; }
     if (o.cap) { const h = new THREE.Group(); const cm = mat(o.cap); h.add(new THREE.Mesh(new THREE.SphereGeometry(0.66, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), cm)); h.children[0].position.y = 1.12; h.children[0].scale.y = 0.75; h.add(box(1.0, 0.08, 0.6, cm, 0, 1.14, o.capBack ? -0.75 : 0.75, 0.03)); this.neck.add(h); this.acc.cap = h; }
@@ -282,6 +292,9 @@ function buildHair(g, kind, m) {
   else if (kind === 'slick') { B(1.32, 0.38, 1.32, 0, 1.25, 0); B(1.32, 0.6, 0.35, 0, 1.0, -0.5); const q = box(1.0, 0.25, 0.4, m, 0.15, 1.38, 0.35, 0.1); q.rotation.z = -0.2; g.add(q); }
   else if (kind === 'side') { B(0.3, 0.55, 1.0, -0.63, 0.85, -0.1); B(0.3, 0.55, 1.0, 0.63, 0.85, -0.1); B(1.3, 0.5, 0.3, 0, 0.85, -0.55); }
   else if (kind === 'buzz') { B(1.3, 0.22, 1.3, 0, 1.24, 0, 0.1); B(1.3, 0.5, 0.25, 0, 1.0, -0.55); }
+  else if (kind === 'crop') { B(1.3, 0.34, 1.3, 0, 1.26, 0, 0.14); B(1.26, 0.4, 0.22, 0, 1.0, -0.56, 0.08); B(0.2, 0.34, 1.0, -0.6, 1.08, 0, 0.06); B(0.2, 0.34, 1.0, 0.6, 1.08, 0, 0.06);
+    for (let i = 0; i < 22; i++) { const x = -0.5 + (i % 6) * 0.2 + (Math.floor(i / 6) % 2) * 0.1, z = -0.45 + Math.floor(i / 6) * 0.3; const c = sphere(0.17, m, x, 1.43 + ((i * 37) % 7) * 0.012, z); c.scale.y = 0.75; g.add(c); }
+    for (let i = 0; i < 6; i++) { const c = sphere(0.15, m, -0.5 + i * 0.2, 1.17, 0.56); c.scale.set(1, 0.8, 0.7); g.add(c); } }
   else if (kind === 'fade') { B(1.28, 0.32, 1.28, 0, 1.27, 0, 0.12); B(1.24, 0.42, 0.22, 0, 1.0, -0.56, 0.08); B(0.2, 0.3, 1.0, -0.6, 1.1, 0, 0.06); B(0.2, 0.3, 1.0, 0.6, 1.1, 0, 0.06); const l = box(1.1, 0.06, 0.3, m, 0, 1.12, 0.52, 0.02); g.add(l); }
   else if (kind === 'afro') { const a = new THREE.Mesh(new THREE.IcosahedronGeometry(0.98, 2), m); a.position.set(0, 1.5, -0.15); a.scale.set(1.08, 0.78, 1.0); a.castShadow = true; g.add(a); B(1.3, 0.3, 0.3, 0, 1.2, 0.5, 0.12); }
   else if (kind === 'twists') { B(1.3, 0.3, 1.3, 0, 1.24, 0, 0.12); for (let i = 0; i < 14; i++) { const ang = (i / 14) * Math.PI * 2, rr = 0.42 + (i % 2) * 0.12; const t = cyl(0.1, 0.12, 0.62, m, Math.sin(ang) * rr, 1.62, Math.cos(ang) * rr - 0.05, 8); t.rotation.set(Math.cos(ang) * 0.55, 0, -Math.sin(ang) * 0.55); g.add(t); } B(0.24, 0.36, 1.0, -0.6, 1.05, -0.05, 0.08); B(0.24, 0.36, 1.0, 0.6, 1.05, -0.05, 0.08); }
