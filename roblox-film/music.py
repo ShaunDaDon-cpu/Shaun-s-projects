@@ -296,6 +296,22 @@ add(sfx, wt(22, "inflation"), boom(), 0.8)
 add(sfx, st(23), whoosh(0.4, 0.6), 0.8)
 add(sfx, st(25) + 0.5, twinkle(), 0.6)
 for wd, n in (("grandma", 0), ("mom", 0), ("i", 0)): add(sfx, wt(26, wd, n), whoosh(0.3, 0.35), 0.6); add(sfx, wt(26, wd, n) + 0.3, pop(), 0.5)
+def clank():
+    t = tt(0.5); s = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * dk) for f, dk in ((523, 9), (1347, 14), (2210, 18), (3480, 25)))
+    return (s * 0.25 + clap(0.06)[: len(t)].sum() * 0) * np.minimum(1, t / 0.001)
+
+
+def ratchet():
+    out = np.zeros(int(0.35 * SR))
+    for k in range(7):
+        c = clap(0.03) * 0.6; j = int(k * 0.045 * SR); out[j:j + len(c)] += c[: len(out) - j]
+    return out
+
+
+ti3 = wt(26, "i")
+add(sfx, ti3 + 0.1, clank(), 0.9, -0.2)
+add(sfx, ti3 + 0.5, ratchet(), 0.9, 0.2)
+add(sfx, ti3 + 0.95, ding(), 0.6)
 add(sfx, wt(27, "can't"), buzzer(1.2), 1.0)
 add(sfx, wt(28, "whole"), noise_sweep(1.0, 300, 3000, 0.35), 1.0)
 # tumbleweed wind

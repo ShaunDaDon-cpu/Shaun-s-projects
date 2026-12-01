@@ -261,6 +261,7 @@ export class Char {
     const hunch = s.hunch ?? old * 0.38;
     const sway = Math.sin(s.walk) * s.walkAmt;
     this.legL.rotation.x = sway * 0.75; this.legR.rotation.x = -sway * 0.75;
+    if (s.legs) { this.legL.rotation.x = s.legs[0]; this.legR.rotation.x = s.legs[1]; }
     this.upper.rotation.x = hunch;
     this.upper.rotation.z = s.tilt;
     this.armL.rotation.x = s.armL[0] - sway * 0.7; this.armL.rotation.z = -s.armL[1];

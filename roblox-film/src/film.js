@@ -433,11 +433,21 @@ export async function init(timing) {
       tint('#ffffff', 0.7 * (1 - seg(u, t2, t2 + 0.1)));
     } else {
       const k = (u - t3) / (d - t3);
-      const l = put(C.leo, sp(28.6, 0, -1.4), -1.2); l.expr = k > 0.6 ? 'happy' : 'determined'; l.armR = [-1.1 + Math.sin(u * 18) * 0.35, 0]; l.hunch = 0.35;
-      attach(P.wrench, C.leo.handR, 0, -0.3, 0.3, 1.2, 0, 0);
-      W.bike.children[0].rotation.z = W.bike.children[1].rotation.z = -u * 8 * seg(k, 0.5, 1);
-      camSet(sp(21.5, 5.4, 6.5), sp(26.6, 3.4, -2.0), 48);
-      pill('0 MIN', 780, 380, seg(u, t3 + 0.2, t3 + 0.6), '#22b04a', '#fff', 80);
+      // Leo down on one knee facing the bike, wrench in hand
+      const l = put(C.leo, sp(26.2, -1.0, -0.4), Math.PI); l.legs = [-1.2, 1.3]; l.hunch = 0.3;
+      l.expr = k > 0.65 ? 'happy' : 'determined'; l.headPitch = 0.15;
+      const twist = Math.sin(u * 22);
+      l.armR = [-1.05 + twist * 0.18, 0.15 + twist * 0.12]; l.armL = [-0.9, -0.2];
+      attach(P.wrench, C.leo.handR, 0, -0.25, 0.35, 1.3, 0, twist * 0.5);
+      W.bike.children[0].rotation.z = W.bike.children[1].rotation.z = -u * 9 * seg(k, 0.65, 1);
+      camSet(sp(35.5, 5.6, -7.1), sp(26.2, 2.0, -1.4), 66);
+      const [wx, wy] = toScreen(C.leo.handR.localToWorld(V(0, -0.6, 0.4)));
+      const at = (dt) => seg(u, t3 + dt, t3 + dt + 0.25);
+      bigText('CLANK!', 290, 620, at(0.1), '#ffe14d', 110, -0.12);
+      bigText('TWIST!', 790, 780, at(0.5), '#ff9a3b', 110, 0.1);
+      bigText('FIXED!', W_OUT / 2, 1150, at(0.95), '#4dff7a', 160, -0.05);
+      if (k > 0.6) { sparkle(wx, wy - 40, 46, T * 2); sparkle(wx + 120, wy + 60, 30, T * 2 + 1); }
+      pill('0 MIN', W_OUT / 2, 260, seg(u, t3 + 0.2, t3 + 0.6), '#22b04a', '#fff', 72);
       tint('#ffffff', 0.7 * (1 - seg(u, t3, t3 + 0.1)));
     }
   };
