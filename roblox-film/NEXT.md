@@ -1,0 +1,15 @@
+# Next up (saved for later)
+
+## Open decisions
+- **Leo's new look:** not picked yet. Options are on `leo-looks-black.png` (A Fade, B Afro, C Twists,
+  D Curls, E Fade + Gamer, F Afro + Star). All characters now have square heads.
+- **The current film (`pay-with-your-hours.mp4`) still has the old Leo and round heads.** It needs one full
+  re-render (~30 min) once the look is picked, plus matching profile pics.
+
+## Next two videos
+- You have two new "In my town…" ideas to share. Not written down yet; tell me when you're ready.
+- Plan for each: a hook in the first 2 seconds, one line per shot, side-character lines marked, and a funny or brutal twist.
+  Same pipeline as this film: script, your CapCut voice, sync, render.
+
+## How to pick this back up
+Open this repo branch (`claude/cool-carson-60ftfd`) in a new session and say "read roblox-film/NEXT.md".
