@@ -14,8 +14,8 @@ Narrator: **Jay** (13, average). Side characters are marked **[NAME]**. One line
 | 8 | Me? I've lost every mog battle I've ever had. | Jay alone on a bench, sad |
 | 9 | I lost to a kid with a mullet. | Flashback: mullet kid wins, Jay slumps |
 | 10 | I lost to a substitute teacher. | Flashback: teacher in a sweater vest wins |
-| 11 | I lost to a golden retriever. | Flashback: dog sitting proudly, crowd cheering |
-| 12 | **[CROWD]** "GOOD BOY!" | Crowd lifts the dog up |
+| 11 | I even lost to a naked cat. | Flashback: a hairless cat sitting proudly on a cushion, crowd cheering |
+| 12 | **[CROWD]** "GET MOGGED!" | Crowd points at Jay while the cat gets lifted up |
 | 13 | So I made a plan. | Jay with a notebook: "OPERATION MOG" |
 | 14 | Day one: gym. | Jay lifting a tiny dumbbell, arms shaking |
 | 15 | Day two: skincare. | Jay with cucumber slices on his eyes |
@@ -37,12 +37,12 @@ Narrator: **Jay** (13, average). Side characters are marked **[NAME]**. One line
 | 31 | I won. I'm the new mog champion. | Crowd lifts Jay up, slow motion |
 | 32 | 48 wins. Well, one. | "1–0" on screen |
 | 33 | Then my first challenger showed up. | Jay turns around, confident… |
-| 34 | It was the golden retriever. | The dog walks in with sunglasses and theme music |
-| 35 | I lost in two seconds. | Jay instantly carrying the dog's groceries |
-| 36 | **[CROWD]** "GOOD BOY!" | Crowd lifts the dog again, end on the dog winking |
+| 34 | It was the naked cat. | The hairless cat walks in with sunglasses and theme music |
+| 35 | I lost in two seconds. | Jay instantly carrying the cat's groceries |
+| 36 | **[CROWD]** "GET MOGGED!" | Crowd lifts the cat again, end on the cat winking |
 
 ## Characters
 - **Jay:** narrator, the underdog
 - **Marlax:** undefeated champion. Bleached platinum curly crop, warm tan skin, rust ribbed sweater,
   silver chain with a cross, stud earrings, big bright smile. Preview: `marlax.png`
-- **Referee, Barber, Crowd, Golden retriever**
+- **Referee, Barber, Crowd, the naked (hairless) cat**
