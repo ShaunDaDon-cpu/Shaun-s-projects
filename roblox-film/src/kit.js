@@ -205,13 +205,13 @@ export class Char {
     this.handL = new THREE.Group(); this.handL.position.set(0, -1.85, 0.1); this.armL.add(this.handL);
     // head (pivot at neck)
     this.neck = new THREE.Group(); this.neck.position.y = 2; this.upper.add(this.neck);
-    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 28), skinM);
-    head.position.y = 0.62; head.castShadow = true; this.neck.add(head);
-    const capT = new THREE.Mesh(new THREE.SphereGeometry(0.6, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2), skinM); capT.scale.y = 0.18; capT.position.y = 1.22; this.neck.add(capT);
+    // blocky head: a rounded cube with a flat face
+    const head = new THREE.Mesh(new RoundedBoxGeometry(1.22, 1.22, 1.2, 3, 0.16), skinM);
+    head.position.y = 0.64; head.castShadow = true; this.neck.add(head);
     this.faceM = new THREE.MeshBasicMaterial({ transparent: true, map: null });
     this.faceM.toneMapped = false;
-    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.607, 0.607, 1.1, 24, 1, true, -0.95, 1.9), this.faceM);
-    face.position.y = 0.6; this.neck.add(face);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.01), this.faceM);
+    face.position.set(0, 0.62, 0.603); this.neck.add(face);
     this.face = face;
     // hair
     this.hairM = new THREE.MeshStandardMaterial({ color: o.hairColor || '#4a2c17', roughness: 0.8 });
