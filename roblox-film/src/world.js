@@ -338,8 +338,20 @@ export function buildWorld(scene, A) {
   const prodColors = ['#ff4d4d', '#4dd2ff', '#ffd84d', '#7dff7a', '#ff8ad8', '#ffa54d', '#ffffff'];
   for (let sx = -18; sx <= 18; sx += 12) {
     const sh = new THREE.Group(); sh.position.set(sx, 0, -11.5);
-    sh.add(box(10, 9, 2.4, '#ffffff', 0, 4.5, 0, 0.1));
-    for (let r = 0; r < 4; r++) { sh.add(box(10, 0.25, 2.6, '#9d6bf0', 0, 1.4 + r * 2.1, 0.2, 0.04)); for (let c = 0; c < 7; c++) sh.add(box(0.9, 1.2 + rnd(r * 9 + c + sx) * 0.4, 0.9, prodColors[(r * 3 + c + sx) % 7], -4.1 + c * 1.35, 2.2 + r * 2.1, 0.6, 0.1)); }
+    // open shelving unit: back panel + sides + top, stocked with boxes, cans and bottles
+    sh.add(box(10, 9, 0.4, '#ffffff', 0, 4.5, -1.0, 0.05), box(0.35, 9, 2.6, '#ffffff', -5, 4.5, 0.1, 0.05), box(0.35, 9, 2.6, '#ffffff', 5, 4.5, 0.1, 0.05), box(10.3, 0.35, 2.6, '#9d6bf0', 0, 9.0, 0.1, 0.04));
+    for (let r = 0; r < 4; r++) {
+      sh.add(box(10, 0.25, 2.6, '#9d6bf0', 0, 1.4 + r * 2.1, 0.1, 0.04));
+      const base = 1.53 + r * 2.1;
+      for (let c = 0; c < 9; c++) {
+        const x = -4.2 + c * 1.05, col = prodColors[(r * 3 + c + sx) % 7], kind = (r + c + sx) % 3, rr = rnd(r * 9 + c + sx);
+        let m;
+        if (kind === 0) { const h = 1.3 + rr * 0.4; m = box(0.85, h, 0.55, col, x, base + h / 2, 0.2, 0.05); sh.add(m, box(0.6, 0.35, 0.02, '#ffffff', x, base + h * 0.6, 0.48, 0)); }
+        else if (kind === 1) { m = cyl(0.32, 0.32, 0.8, col, x, base + 0.4, 0.25, 12); sh.add(m, cyl(0.33, 0.33, 0.25, '#ffffff', x, base + 0.45, 0.25, 12)); }
+        else { m = cyl(0.24, 0.26, 1.3, col, x, base + 0.65, 0.25, 10); sh.add(m, cyl(0.12, 0.12, 0.3, '#ffffff', x, base + 1.45, 0.25, 8)); }
+        m.castShadow = false;
+      }
+    }
     const pt = plane(3.2, 0.8, signTex(['5 MIN', '2 HRS', '1 YEAR', '3 DAYS'][(sx + 18) / 12], '#ffe14d', '#d4202f', 512, 128));
     pt.position.set(0, 9.6, 1.25); sh.add(pt);
     I.add(sh);
