@@ -70,9 +70,64 @@ const faceCache = new Map();
 function shade(hex, k) {
   const c = new THREE.Color(hex); c.multiplyScalar(k); return '#' + c.getHexString();
 }
-export function faceTex(expr, open, old, skin) {
-  const key = [expr, open, old, skin].join('|');
+// "Chiseled" face style: sharp brows, narrow almond eyes, cheek contours, small serious mouth.
+function chiselFace(expr, open, skin, eyeColor) {
+  return canvasTex(512, 470, (g, W, H) => {
+    const cx = W / 2, ey = H * 0.43, dx = W * 0.205, my = H * 0.76;
+    const dark = new THREE.Color(skin).multiplyScalar(0.55);
+    const shadow = (a) => `rgba(${Math.round(dark.r * 255)},${Math.round(dark.g * 255)},${Math.round(dark.b * 255)},${a})`;
+    // soft cheek contours
+    for (const sd of [-1, 1]) {
+      const x0 = cx + sd * W * 0.4;
+      g.save(); g.filter = 'blur(16px)'; g.strokeStyle = shadow(0.35); g.lineWidth = 30; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0, H * 0.52); g.quadraticCurveTo(x0 + sd * 18, H * 0.72, x0 - sd * 26, H * 0.92); g.stroke(); g.restore();
+    }
+    g.save(); g.filter = 'blur(10px)'; g.fillStyle = shadow(0.25); g.beginPath(); g.ellipse(cx, my + 36, 40, 12, 0, 0, 7); g.fill(); g.restore();
+    const wide = expr === 'shock', soft = expr === 'happy' || expr === 'love', sad = ['sad', 'cry', 'worried'].includes(expr), mad = ['angry', 'determined'].includes(expr);
+    // eyes
+    for (const sd of [-1, 1]) {
+      const x = cx + sd * dx, ew = W * 0.165, eh = wide ? 40 : soft ? 14 : 24;
+      g.save(); g.beginPath();
+      g.moveTo(x - ew, ey + 2); g.bezierCurveTo(x - ew * 0.5, ey - eh * 1.25, x + ew * 0.5, ey - eh * 1.25, x + ew, ey - 2 * sd * -1);
+      g.bezierCurveTo(x + ew * 0.5, ey + eh * 0.9, x - ew * 0.5, ey + eh * 0.9, x - ew, ey + 2); g.closePath();
+      g.fillStyle = '#fbfbf7'; g.fill(); g.clip();
+      g.fillStyle = eyeColor; g.beginPath(); g.arc(x - sd * 4, ey + 1, wide ? 29 : 25, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,40,20,0.6)'; g.lineWidth = 4; g.stroke();
+      g.fillStyle = '#0c1410'; g.beginPath(); g.arc(x - sd * 4, ey + 1, wide ? 11 : 10, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x - sd * 4 + 7, ey - 6, 5, 0, 7); g.fill();
+      g.restore();
+      // heavy upper lid + thin lower lid + crease
+      g.strokeStyle = '#121212'; g.lineCap = 'round'; g.lineWidth = 13;
+      g.beginPath(); g.moveTo(x - ew - 4 * sd * -1, ey + 3); g.bezierCurveTo(x - ew * 0.5, ey - eh * 1.25, x + ew * 0.5, ey - eh * 1.25, x + ew + 6, ey - 1); g.stroke();
+      g.lineWidth = 3; g.beginPath(); g.moveTo(x - ew * 0.75, ey + eh * 0.6); g.quadraticCurveTo(x, ey + eh * 0.95, x + ew * 0.8, ey + eh * 0.45); g.stroke();
+      g.strokeStyle = shadow(0.65); g.lineWidth = 3; g.beginPath(); g.moveTo(x - ew * 0.7, ey - eh - 8); g.quadraticCurveTo(x, ey - eh * 1.6 - 6, x + ew * 0.9, ey - eh - 6); g.stroke();
+    }
+    // brows: thick, tapered, angled toward the nose
+    for (const sd of [-1, 1]) {
+      const inner = cx + sd * W * 0.07, outer = cx + sd * W * 0.37;
+      const by = H * 0.26 + (mad ? 10 : sad ? -6 : wide ? -22 : 0);
+      const tilt = mad ? 18 : sad ? -16 : 6;
+      g.fillStyle = '#141414'; g.beginPath();
+      g.moveTo(inner, by + tilt + 4); g.quadraticCurveTo((inner + outer) / 2, by - 22, outer + sd * 10, by + 10);
+      g.quadraticCurveTo((inner + outer) / 2, by + 8, inner, by + tilt + 38); g.closePath(); g.fill();
+    }
+    // mouth
+    g.strokeStyle = '#151515'; g.lineCap = 'round'; g.lineWidth = 9;
+    if (open) { g.fillStyle = '#2a1212'; g.beginPath(); g.ellipse(cx, my + 4, 34, 16, 0, 0, 7); g.fill(); g.fillStyle = '#f4f4f0'; g.fillRect(cx - 24, my - 10, 48, 8); }
+    else if (wide) { g.fillStyle = '#2a1212'; g.beginPath(); g.ellipse(cx, my + 6, 16, 20, 0, 0, 7); g.fill(); }
+    else if (expr === 'grin' || expr === 'evil' || expr === 'smug' || expr === 'smile' || soft) {
+      g.beginPath(); g.moveTo(cx - 64, my + 2); g.quadraticCurveTo(cx - 10, my + 12, cx + 30, my); g.quadraticCurveTo(cx + 52, my - 6, cx + 66, my - 16); g.stroke();
+      if (expr === 'grin' || expr === 'evil') { g.fillStyle = '#f4f4f0'; g.beginPath(); g.moveTo(cx - 40, my + 4); g.quadraticCurveTo(cx, my + 20, cx + 42, my - 3); g.quadraticCurveTo(cx, my + 6, cx - 40, my + 4); g.fill(); }
+    } else if (sad) { g.beginPath(); g.moveTo(cx - 60, my + 10); g.quadraticCurveTo(cx, my - 8, cx + 60, my + 10); g.stroke(); }
+    else { g.beginPath(); g.moveTo(cx - 66, my); g.quadraticCurveTo(cx - 30, my - 8, cx, my - 1); g.quadraticCurveTo(cx + 30, my - 8, cx + 66, my); g.stroke(); }
+    g.lineWidth = 4; g.beginPath(); g.moveTo(cx - 26, my + 26); g.quadraticCurveTo(cx, my + 32, cx + 26, my + 26); g.stroke();
+    if (expr === 'cry') { g.fillStyle = 'rgba(70,160,255,0.9)'; for (const sd of [-1, 1]) { roundRect(g, cx + sd * dx - 9, ey + 14, 18, 130, 9); g.fill(); } }
+  });
+}
+
+export function faceTex(expr, open, old, skin, style = null, eyeColor = '#2fae6a') {
+  const key = [expr, open, old, skin, style, eyeColor].join('|');
   if (faceCache.has(key)) return faceCache.get(key);
+  if (style === 'chisel') { const t = chiselFace(expr, open, skin, eyeColor); faceCache.set(key, t); return t; }
   const t = canvasTex(512, 470, (g, W, H) => {
     const cx = W / 2, ey = H * 0.43, my = H * 0.69, dx = 82;
     g.lineCap = 'round'; g.lineJoin = 'round';
@@ -263,7 +318,7 @@ export class Char {
     const old = s.old;
     const oldFlag = old > 0.55;
     const talkOpen = s.talk && (Math.sin(time * 38) > -0.2 || s.talk === 'open');
-    this.faceM.map = faceTex(s.expr, talkOpen === true || s.talk === 'open' ? 1 : 0, oldFlag ? 1 : 0, this.o.skin);
+    this.faceM.map = faceTex(s.expr, talkOpen === true || s.talk === 'open' ? 1 : 0, oldFlag ? 1 : 0, this.o.skin, this.o.faceStyle, this.o.eyeColor);
     this.faceM.needsUpdate = true;
     this.hairM.color.copy(this.baseHair).lerp(new THREE.Color('#e8e8e8'), clamp(old * 1.6));
     this.skinM.color.copy(this.baseSkin).lerp(SKIN_GREY, clamp(old - 0.4) * 0.15);
