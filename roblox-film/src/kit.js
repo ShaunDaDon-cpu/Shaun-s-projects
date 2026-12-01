@@ -205,7 +205,17 @@ export function faceTex(expr, open, old, skin, style = null, eyeColor = '#2fae6a
 // ---------- torso decals ----------
 export function shirtTex(kind, color) {
   return canvasTex(256, 256, (g, W, H) => {
-    if (kind === 'suit') {
+    if (kind.startsWith('text:')) {
+      const txt = kind.slice(5); g.font = '90px "Luckiest Guy"'; g.textAlign = 'center'; g.textBaseline = 'middle'; let sz = 90; while (g.measureText(txt).width > W * 0.86) { sz *= 0.9; g.font = `${sz}px "Luckiest Guy"`; }
+      g.lineWidth = 10; g.strokeStyle = '#000'; g.lineJoin = 'round'; g.strokeText(txt, W / 2, H * 0.48); g.fillStyle = '#ff3b3b'; g.fillText(txt, W / 2, H * 0.48);
+    } else if (kind === 'stripes') {
+      g.fillStyle = '#111'; for (let x = 8; x < W; x += 56) g.fillRect(x, 0, 26, H);
+    } else if (kind === 'vest') {
+      g.fillStyle = '#8a5a32'; g.beginPath(); g.moveTo(W * 0.08, 0); g.lineTo(W * 0.38, 0); g.lineTo(W * 0.5, H * 0.35); g.lineTo(W * 0.62, 0); g.lineTo(W * 0.92, 0); g.lineTo(W * 0.92, H); g.lineTo(W * 0.08, H); g.closePath(); g.fill();
+      g.fillStyle = '#a8743f'; for (let y = H * 0.4; y < H; y += 44) for (let x = W * 0.12; x < W * 0.9; x += 44) { g.beginPath(); g.moveTo(x + 22, y); g.lineTo(x + 44, y + 22); g.lineTo(x + 22, y + 44); g.lineTo(x, y + 22); g.fill(); }
+    } else if (kind === 'apron') {
+      g.fillStyle = '#2f2f38'; g.fillRect(W * 0.2, H * 0.18, W * 0.6, H * 0.82); g.fillStyle = '#c9c9d4'; g.fillRect(W * 0.32, H * 0.5, W * 0.14, H * 0.12); g.fillRect(W * 0.54, H * 0.5, W * 0.14, H * 0.12);
+    } else if (kind === 'suit') {
       g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(W * 0.3, 0); g.lineTo(W * 0.5, H * 0.55); g.lineTo(W * 0.7, 0); g.fill();
       g.fillStyle = '#d4202f'; g.beginPath(); g.moveTo(W * 0.46, H * 0.05); g.lineTo(W * 0.54, H * 0.05); g.lineTo(W * 0.56, H * 0.45); g.lineTo(W * 0.5, H * 0.52); g.lineTo(W * 0.44, H * 0.45); g.fill();
       g.fillStyle = '#ffd34a'; g.beginPath(); g.arc(W * 0.5, H * 0.72, 10, 0, 7); g.arc(W * 0.5, H * 0.88, 10, 0, 7); g.fill();
@@ -285,6 +295,7 @@ export class Char {
       const c = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 6, 30, Math.PI), sm); c.rotation.z = Math.PI; c.scale.y = 1.5; c.position.set(0, 1.98, 0.52); this.upper.add(c);
       const cm = mat('#222428', { metalness: 0.8, roughness: 0.3 }); this.upper.add(box(0.1, 0.42, 0.05, cm, 0, 1.2, 0.54, 0.02), box(0.28, 0.09, 0.05, cm, 0, 1.3, 0.54, 0.02));
     }
+    if (o.mustache) { this.neck.add(box(0.56, 0.12, 0.08, o.mustache, -0.0, 0.42, 0.64, 0.04)); }
     if (o.earrings) { const em = mat('#f4f8ff', { metalness: 0.9, roughness: 0.1, emissive: '#ffffff', emissiveIntensity: 0.25 }); for (const sx of [-1, 1]) this.neck.add(sphere(0.07, em, sx * 0.62, 0.5, 0.08)); }
     if (o.chain) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.08, 8, 30, Math.PI), mat('#ffcc22', { metalness: 0.9, roughness: 0.25 })); c.rotation.z = Math.PI; c.position.set(0, 1.95, 0.52); this.upper.add(c); const p = box(0.32, 0.38, 0.08, mat('#ffcc22', { metalness: 0.9, roughness: 0.25 }), 0, 1.3, 0.56, 0.05); this.upper.add(p); }
     if (o.tophat) { const h = new THREE.Group(); h.add(cyl(0.95, 0.95, 0.08, '#1a1a22', 0, 1.3, 0), cyl(0.6, 0.6, 1.05, '#1a1a22', 0, 1.85, 0), cyl(0.61, 0.61, 0.18, '#7b2bd1', 0, 1.42, 0)); this.neck.add(h); this.acc.tophat = h; }
@@ -347,6 +358,9 @@ function buildHair(g, kind, m) {
   else if (kind === 'slick') { B(1.32, 0.38, 1.32, 0, 1.25, 0); B(1.32, 0.6, 0.35, 0, 1.0, -0.5); const q = box(1.0, 0.25, 0.4, m, 0.15, 1.38, 0.35, 0.1); q.rotation.z = -0.2; g.add(q); }
   else if (kind === 'side') { B(0.3, 0.55, 1.0, -0.63, 0.85, -0.1); B(0.3, 0.55, 1.0, 0.63, 0.85, -0.1); B(1.3, 0.5, 0.3, 0, 0.85, -0.55); }
   else if (kind === 'buzz') { B(1.3, 0.22, 1.3, 0, 1.24, 0, 0.1); B(1.3, 0.5, 0.25, 0, 1.0, -0.55); }
+  else if (kind === 'mullet') { B(1.3, 0.36, 1.3, 0, 1.26, 0, 0.14); B(1.3, 0.3, 0.3, 0, 1.12, 0.52, 0.1); B(1.34, 1.7, 0.5, 0, 0.55, -0.48, 0.15); B(0.26, 0.6, 1.0, -0.62, 1.0, -0.05, 0.08); B(0.26, 0.6, 1.0, 0.62, 1.0, -0.05, 0.08); }
+  else if (kind === 'bowl') { const b = new THREE.Mesh(new THREE.SphereGeometry(0.8, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), m); b.position.y = 0.98; b.scale.set(1.0, 0.85, 1.0); b.castShadow = true; g.add(b);
+    for (let i = 0; i < 7; i++) { const h = 0.12 + ((i * 3) % 4) * 0.05; const t = box(0.17, h, 0.12, m, -0.51 + i * 0.17, 0.99 - h / 2, 0.64, 0.02); g.add(t); } B(0.22, 0.25, 0.2, 0.42, 1.62, 0.15, 0.05); }
   else if (kind === 'crop') { B(1.3, 0.34, 1.3, 0, 1.26, 0, 0.14); B(1.26, 0.4, 0.22, 0, 1.0, -0.56, 0.08); B(0.2, 0.34, 1.0, -0.6, 1.08, 0, 0.06); B(0.2, 0.34, 1.0, 0.6, 1.08, 0, 0.06);
     for (let i = 0; i < 22; i++) { const x = -0.5 + (i % 6) * 0.2 + (Math.floor(i / 6) % 2) * 0.1, z = -0.45 + Math.floor(i / 6) * 0.3; const c = sphere(0.17, m, x, 1.43 + ((i * 37) % 7) * 0.012, z); c.scale.y = 0.75; g.add(c); }
     for (let i = 0; i < 6; i++) { const c = sphere(0.15, m, -0.5 + i * 0.2, 1.17, 0.56); c.scale.set(1, 0.8, 0.7); g.add(c); } }

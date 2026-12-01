@@ -16,7 +16,7 @@ async function page(browser, port, rs) {
   const pg = await browser.newPage({ viewport: { width: 400, height: 700 } });
   pg.on('console', (m) => { if (m.type() === 'error') console.error('[page]', m.text()); });
   pg.on('pageerror', (e) => console.error('[pageerror]', e.message));
-  await pg.goto(`http://localhost:${port}/index.html?rs=${rs}`);
+  await pg.goto(`http://localhost:${port}/index.html?rs=${rs}&film=${process.env.FILM || ''}`);
   await pg.waitForFunction('window.ready === true', null, { timeout: 120000 });
   return pg;
 }
@@ -46,7 +46,7 @@ const launch = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enab
   const fps = +a, workers = +b, out = c, rs = d || 0.75;
   const browser0 = await launch(); const p0 = await page(browser0, port, rs); const total = await p0.evaluate(() => window.TOTAL); await browser0.close();
   const N = Math.ceil(total * fps); const per = Math.ceil(N / workers);
-  const segDir = path.join(ROOT, 'build', 'segs'); fs.mkdirSync(segDir, { recursive: true });
+  const segDir = path.join(ROOT, 'build', process.env.FILM || '', 'segs'); fs.mkdirSync(segDir, { recursive: true });
   const t0 = Date.now(); let done = 0;
   await Promise.all(Array.from({ length: workers }, async (_, wi) => {
     const f0 = wi * per, f1 = Math.min(N, f0 + per);

@@ -210,7 +210,7 @@ function buildCreek(scene, W) {
   const path = box(4, 0.12, 14, '#e2cc92', 0, 0.06, -80, 0); path.castShadow = false; scene.add(path);
 }
 
-export function buildWorld(scene, A) {
+export function buildWorld(scene, A, opts = {}) {
   const W = {};
   // sky
   scene.background = canvasTex(16, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2f8fff'); gr.addColorStop(0.55, '#7cc4ff'); gr.addColorStop(1, '#d7f0ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
@@ -251,13 +251,13 @@ export function buildWorld(scene, A) {
   // sliding doors
   W.tmDoorL = box(3, 7, 0.25, glass, -1.5, 3.7, 12.3, 0.05); W.tmDoorR = box(3, 7, 0.25, glass, 1.5, 3.7, 12.3, 0.05);
   tm.add(W.tmDoorL, W.tmDoorR, box(7, 0.6, 0.6, '#ffd34a', 0, 7.4, 12.3, 0.1));
-  const sign = plane(22, 4.2, signTex('TIME MART', '#7b2bd1', '#ffe14d', 1024, 196, 'Luckiest Guy', '#3a0d73'), { glow: 0.35 });
+  const sign = plane(22, 4.2, signTex(opts.storeName || 'TIME MART', '#7b2bd1', '#ffe14d', 1024, 196, 'Luckiest Guy', '#3a0d73'), { glow: 0.35 });
   sign.position.set(0, 10.4, 12.62); tm.add(sign); W.tmSign = sign;
-  const tag = plane(14, 1.6, signTex('PAY WITH YOUR LIFE • NO MONEY ACCEPTED', '#ffe14d', '#3a0d73', 1024, 120, 'Fredoka'));
+  const tag = plane(14, 1.6, signTex(opts.storeTag || 'PAY WITH YOUR LIFE • NO MONEY ACCEPTED', '#ffe14d', '#3a0d73', 1024, 120, 'Fredoka'));
   tag.position.set(0, 13.6, 12.62); tm.add(tag);
   // giant clock on the roof
-  const bigClock = makeClock(5.2); bigClock.position.set(0, 22.6, 10.5); tm.add(bigClock); W.bigClock = bigClock;
-  tm.add(box(2.4, 2.4, 2.4, '#7b2bd1', 0, 17.2, 10.5, 0.2));
+  const bigClock = makeClock(5.2); bigClock.position.set(0, 22.6, 10.5); W.bigClock = bigClock;
+  if (!opts.noClock) { tm.add(bigClock); tm.add(box(2.4, 2.4, 2.4, '#7b2bd1', 0, 17.2, 10.5, 0.2)); }
   W.timeMartFront = new THREE.Vector3(0, 0, -21.7);
 
   // ---- town buildings ----
@@ -324,7 +324,7 @@ export function buildWorld(scene, A) {
     b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); b.lookAt(0, 0, 0); scene.add(b);
   }
   // fountain on plaza
-  scene.add(cyl(4, 4.3, 1, '#d9d4c8', -15, 0.8, -14), cyl(3.4, 3.4, 0.3, '#57b8ff', -15, 1.25, -14), cyl(0.6, 0.8, 2.5, '#d9d4c8', -15, 2, -14));
+  if (!opts.noFountain) scene.add(cyl(4, 4.3, 1, '#d9d4c8', -15, 0.8, -14), cyl(3.4, 3.4, 0.3, '#57b8ff', -15, 1.25, -14), cyl(0.6, 0.8, 2.5, '#d9d4c8', -15, 2, -14));
 
   // ---- Time Mart INTERIOR ----
   const I = new THREE.Group(); I.position.copy(TM_IN); scene.add(I);

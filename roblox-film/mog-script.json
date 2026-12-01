@@ -1,0 +1,376 @@
+{
+ "voices": {
+  "N": {
+   "sid": 549,
+   "len": 0.86,
+   "fx": "asetrate=22050*1.2,aresample=22050,atempo=0.86"
+  },
+  "MARLAX": {
+   "sid": 459,
+   "len": 0.95,
+   "fx": "asetrate=22050*0.97,aresample=22050,atempo=1.03"
+  },
+  "REFEREE": {
+   "sid": 801,
+   "len": 0.9,
+   "fx": "asetrate=22050*1.02,aresample=22050,atempo=1.0"
+  },
+  "BARBER": {
+   "sid": 27,
+   "len": 1.05,
+   "fx": "asetrate=22050*0.92,aresample=22050,atempo=1.0"
+  },
+  "CROWD": {
+   "sids": [
+    0,
+    216,
+    765
+   ],
+   "len": 0.95,
+   "fx": "anull"
+  }
+ },
+ "shots": [
+  {
+   "id": 1,
+   "who": "N",
+   "text": "In my town, we don't fight. We mog.",
+   "min": 4.6,
+   "hl": [
+    "mog"
+   ],
+   "say": "In my town, we don't fight. We mawg."
+  },
+  {
+   "id": 2,
+   "who": "N",
+   "text": "Two people stand face to face. Whoever looks better wins.",
+   "hl": [
+    "better",
+    "wins"
+   ]
+  },
+  {
+   "id": 3,
+   "who": "N",
+   "text": "The loser has to do whatever the winner says.",
+   "hl": [
+    "loser"
+   ]
+  },
+  {
+   "id": 4,
+   "who": "N",
+   "text": "Lost a mog battle? You're carrying his groceries for a week.",
+   "hl": [
+    "groceries",
+    "week"
+   ],
+   "say": "Lost a mawg battle? You're carrying his groceries for a week."
+  },
+  {
+   "id": 5,
+   "who": "N",
+   "text": "And nobody... NOBODY... has ever beaten Marlax.",
+   "hl": [
+    "nobody",
+    "marlax"
+   ],
+   "pad": 0.6
+  },
+  {
+   "id": 6,
+   "who": "N",
+   "text": "47 wins. Zero losses. Smile so bright it needs sunglasses.",
+   "hl": [
+    "47",
+    "zero",
+    "sunglasses"
+   ]
+  },
+  {
+   "id": 7,
+   "who": "MARLAX",
+   "text": "Who's next?",
+   "hl": [
+    "next"
+   ],
+   "pad": 0.6
+  },
+  {
+   "id": 8,
+   "who": "N",
+   "text": "Me? I've lost every mog battle I've ever had.",
+   "hl": [
+    "lost",
+    "every"
+   ],
+   "say": "Me? I've lost every mawg battle I've ever had."
+  },
+  {
+   "id": 9,
+   "who": "N",
+   "text": "I lost to a kid with a mullet.",
+   "hl": [
+    "mullet"
+   ],
+   "pad": 0.2
+  },
+  {
+   "id": 10,
+   "who": "N",
+   "text": "I lost to a substitute teacher.",
+   "hl": [
+    "substitute",
+    "teacher"
+   ],
+   "pad": 0.2
+  },
+  {
+   "id": 11,
+   "who": "N",
+   "text": "I even lost to a naked cat.",
+   "hl": [
+    "naked",
+    "cat"
+   ],
+   "pad": 0.3
+  },
+  {
+   "id": 12,
+   "who": "CROWD",
+   "text": "GET MOGGED!",
+   "hl": [
+    "mogged"
+   ],
+   "pad": 0.5,
+   "say": "Get mawgd!"
+  },
+  {
+   "id": 13,
+   "who": "N",
+   "text": "So I made a plan.",
+   "hl": [
+    "plan"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 14,
+   "who": "N",
+   "text": "Day one: gym.",
+   "hl": [
+    "gym"
+   ],
+   "pad": 0.5
+  },
+  {
+   "id": 15,
+   "who": "N",
+   "text": "Day two: skincare.",
+   "hl": [
+    "skincare"
+   ],
+   "pad": 0.5
+  },
+  {
+   "id": 16,
+   "who": "N",
+   "text": "Day three: haircut.",
+   "hl": [
+    "haircut"
+   ],
+   "pad": 0.9
+  },
+  {
+   "id": 17,
+   "who": "BARBER",
+   "text": "No refunds.",
+   "hl": [
+    "no",
+    "refunds"
+   ],
+   "pad": 0.5
+  },
+  {
+   "id": 18,
+   "who": "N",
+   "text": "Then Marlax picked his next victim.",
+   "hl": [
+    "victim"
+   ]
+  },
+  {
+   "id": 19,
+   "who": "MARLAX",
+   "text": "You. Tomorrow. Town square.",
+   "hl": [
+    "you",
+    "tomorrow"
+   ],
+   "pad": 0.6
+  },
+  {
+   "id": 20,
+   "who": "N",
+   "text": "The whole town showed up.",
+   "hl": [
+    "whole",
+    "town"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 21,
+   "who": "N",
+   "text": "Marlax walked in with his own theme music.",
+   "hl": [
+    "theme",
+    "music"
+   ],
+   "pad": 0.5
+  },
+  {
+   "id": 22,
+   "who": "N",
+   "text": "I walked in with a haircut.",
+   "hl": [
+    "haircut"
+   ],
+   "pad": 0.9,
+   "say": "I walked in. With a haircut."
+  },
+  {
+   "id": 23,
+   "who": "REFEREE",
+   "text": "Rules: first one to look away loses.",
+   "hl": [
+    "look",
+    "away",
+    "loses"
+   ]
+  },
+  {
+   "id": 24,
+   "who": "N",
+   "text": "I knew I couldn't out-mog him.",
+   "hl": [
+    "out-mog"
+   ],
+   "say": "I knew I couldn't out-mawg him."
+  },
+  {
+   "id": 25,
+   "who": "N",
+   "text": "So I did the only thing I could.",
+   "hl": [
+    "only"
+   ]
+  },
+  {
+   "id": 26,
+   "who": "N",
+   "text": "I pulled out a mirror.",
+   "hl": [
+    "mirror"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 27,
+   "who": "MARLAX",
+   "text": "Wait... who is THAT?",
+   "hl": [
+    "that"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 28,
+   "who": "N",
+   "text": "He couldn't stop staring.",
+   "hl": [
+    "staring"
+   ],
+   "pad": 0.3
+  },
+  {
+   "id": 29,
+   "who": "N",
+   "text": "One minute. Five minutes. An hour.",
+   "hl": [
+    "hour"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 30,
+   "who": "REFEREE",
+   "text": "Marlax looked away from his opponent. Winner: JAY!",
+   "hl": [
+    "winner",
+    "jay"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 31,
+   "who": "N",
+   "text": "I won. I'm the new mog champion.",
+   "hl": [
+    "champion"
+   ],
+   "pad": 0.5,
+   "say": "I won. I'm the new mawg champion."
+  },
+  {
+   "id": 32,
+   "who": "N",
+   "text": "48 wins. Well... one.",
+   "hl": [
+    "one"
+   ],
+   "pad": 0.4,
+   "say": "Forty eight wins. Well... one."
+  },
+  {
+   "id": 33,
+   "who": "N",
+   "text": "Then my worst challenger showed up.",
+   "hl": [
+    "worst"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 34,
+   "who": "N",
+   "text": "It was the naked cat.",
+   "hl": [
+    "naked",
+    "cat"
+   ],
+   "pad": 0.7
+  },
+  {
+   "id": 35,
+   "who": "N",
+   "text": "I lost in two seconds.",
+   "hl": [
+    "two",
+    "seconds"
+   ],
+   "pad": 0.3
+  },
+  {
+   "id": 36,
+   "who": "CROWD",
+   "text": "GET MOGGED!",
+   "hl": [
+    "mogged"
+   ],
+   "pad": 2.0,
+   "say": "Get mawgd!"
+  }
+ ]
+}

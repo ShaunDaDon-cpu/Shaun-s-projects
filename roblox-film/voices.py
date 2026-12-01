@@ -9,9 +9,10 @@ from piper import PiperVoice
 from piper.config import SynthesisConfig
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BUILD = os.path.join(HERE, "build")
+FILM = os.environ.get("FILM", "")
+BUILD = os.path.join(HERE, "build", FILM) if FILM else os.path.join(HERE, "build")
 os.makedirs(os.path.join(BUILD, "vo"), exist_ok=True)
-script = json.load(open(os.path.join(HERE, "script.json")))
+script = json.load(open(os.path.join(HERE, f"{FILM}-script.json" if FILM else "script.json")))
 voice = None if "--timing-only" in sys.argv else PiperVoice.load(sys.argv[1])
 
 LEAD, TAIL, MIN = 0.12, 0.30, 1.5
@@ -36,9 +37,13 @@ for sh in ([] if TIMING_ONLY else script["shots"]):
     v = script["voices"][sh["who"]]
     raw = os.path.join(BUILD, "vo", f"raw{sh['id']:02d}.wav")
     out = os.path.join(BUILD, "vo", f"l{sh['id']:02d}.wav")
-    chunks = list(voice.synthesize(sh["text"], SynthesisConfig(speaker_id=v["sid"], length_scale=v["len"], noise_scale=0.6)))
-    a = np.concatenate([c.audio_float_array for c in chunks])
-    sr = chunks[0].sample_rate
+    sids = v.get("sids", [v.get("sid")])
+    layers = []
+    for k, sid in enumerate(sids):  # several speakers = a crowd shouting together
+        chunks = list(voice.synthesize(sh.get("say", sh["text"]), SynthesisConfig(speaker_id=sid, length_scale=v["len"] * (1 + 0.015 * (k % 3)), noise_scale=0.6)))
+        layers.append(np.concatenate([np.zeros(int(0.012 * k * 22050))] + [c.audio_float_array for c in chunks]))
+    n = max(len(l) for l in layers); a = sum(np.pad(l, (0, n - len(l))) for l in layers) / max(1, len(layers) ** 0.5)
+    sr = 22050
     with wave.open(raw, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
         w.writeframes((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes())

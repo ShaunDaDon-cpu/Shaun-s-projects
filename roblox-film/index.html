@@ -9,8 +9,9 @@ html,body{margin:0;background:#000}canvas{width:360px;height:640px;display:block
 </head><body>
 <script type="module">
 await Promise.all([document.fonts.load('100px "Luckiest Guy"'), document.fonts.load('600 40px "Fredoka"')]);
-const timing = await (await fetch('build/timing.json')).json();
-const { init } = await import('./src/film.js');
+const FILM = new URLSearchParams(location.search).get('film') || '';
+const timing = await (await fetch(FILM ? `build/${FILM}/timing.json` : 'build/timing.json')).json();
+const { init } = await import(FILM ? `./src/${FILM}.js` : './src/film.js');
 const film = await init(timing);
 window.TOTAL = timing.total;
 window.frameJPEG = async (t, q = 0.9) => { await film.renderFrame(t); return film.out.toDataURL('image/jpeg', q); };

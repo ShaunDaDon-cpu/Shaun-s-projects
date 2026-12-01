@@ -4,7 +4,7 @@ import json, os, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-B = os.path.join(HERE, "build")
+B = os.path.join(HERE, "build", os.environ["FILM"]) if os.environ.get("FILM") else os.path.join(HERE, "build")
 SR = 48000
 tm = json.load(open(os.path.join(B, "timing.json")))
 TOTAL = tm["total"] + 0.3
