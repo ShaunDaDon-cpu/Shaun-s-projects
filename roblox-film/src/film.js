@@ -330,7 +330,7 @@ export async function init(timing) {
     pill('LOOKS: 95', 760, 470, seg(u, w(S, 'ninety-five'), w(S, 'ninety-five') + 0.4), '#ff2d3d', '#fff', 80, false);
   };
   SH[14] = (u, d, S) => {
-    crowdWalk(0, 8);
+    crowdWalk(0, 8, { xr: [22, 110] });
     const k = u / d;
     const dad = put(C.dad, V(lerp(5, 1.2, k), 0.32, lerp(-11, -19.5, k)), Math.PI + 0.35); dad.old = 1; dad.cane = true; dad.walk = T * 6; dad.walkAmt = 0.5; dad.expr = 'happy';
     attach(P.bags, C.dad.handL, 0, 0, 0);

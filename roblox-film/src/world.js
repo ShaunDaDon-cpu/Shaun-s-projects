@@ -50,6 +50,66 @@ function kenney(A, name, scale, tint, flat = false) {
   return wrap;
 }
 
+// Grocery-store interior seen through Time Mart's doors and windows (local coords of the Time Mart group)
+function buildStoreInterior(tm) {
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(32, 22), new THREE.MeshStandardMaterial({ map: (() => { const t = tileTex('#ffffff', '#e9e1ff', 8); t.repeat.set(4, 3); return t; })(), roughness: 0.35 }));
+  fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0.06, 0); fl.receiveShadow = true; tm.add(fl);
+  tm.add(box(32, 0.3, 22, '#ffffff', 0, 13.85, 0, 0));
+  for (const x of [-10, 0, 10]) tm.add(box(1.4, 0.25, 16, mat('#ffffff', { emissive: '#fff6d8', emissiveIntensity: 1.2 }), x, 13.6, 0, 0.05));
+  const light = new THREE.PointLight('#fff4e0', 260, 40, 1.3); light.position.set(0, 11.5, 2); tm.add(light);
+  const light2 = new THREE.PointLight('#fff4e0', 160, 30, 1.3); light2.position.set(0, 10, -7); tm.add(light2);
+  const prod = ['#ff4d4d', '#4dd2ff', '#ffd84d', '#7dff7a', '#ff8ad8', '#ffa54d', '#ffffff', '#b06bff'];
+  // aisles running front-to-back
+  [-11, -5.5, 5.5, 11].forEach((x, ai) => {
+    const g = new THREE.Group(); g.position.set(x, 0, -2.5); tm.add(g);
+    g.add(box(1.6, 6.5, 13, '#ffffff', 0, 3.25, 0, 0.08));
+    for (let r = 0; r < 4; r++) for (const sd of [-1, 1]) {
+      g.add(box(0.5, 0.15, 13, '#9d6bf0', sd * 1.0, 1.0 + r * 1.55, 0, 0.02));
+      for (let c = 0; c < 9; c++) { const p = box(0.6, 0.9 + rnd(ai * 99 + r * 9 + c) * 0.4, 1.0, prod[(ai + r * 3 + c) % 8], sd * 1.05, 1.6 + r * 1.55, -5.6 + c * 1.4, 0.08); p.castShadow = false; g.add(p); }
+    }
+    const sg = plane(4.2, 1.1, signTex(['BREAD', 'SNACKS', 'DRINKS', 'CEREAL'][ai], '#ffe14d', '#3a0d73', 512, 128)); sg.position.set(0, 10.2, 6.6); g.add(sg);
+    g.add(box(0.08, 3, 0.08, '#888', 0, 12.2, 6.6, 0));
+  });
+  // produce stand + sign at the back of the centre aisle
+  tm.add(box(9, 2.4, 3, '#3aa655', 0, 1.2, -8.6, 0.15), box(9.4, 0.3, 3.4, '#c98d55', 0, 2.5, -8.6, 0.05));
+  for (let i = 0; i < 18; i++) tm.add(sphere(0.42, ['#e8302a', '#ff9a2b', '#ffe03b', '#7ad94a'][i % 4], -3.6 + (i % 9) * 0.9, 3.0 + Math.floor(i / 9) * 0.5, -9.2 + Math.floor(i / 9) * 0.9));
+  const ps = plane(10, 2, signTex('FRESH PRODUCE', '#3aa655', '#ffffff', 1024, 200)); ps.position.set(0, 7.5, -10.95); tm.add(ps);
+  // glowing fridges along the back wall
+  for (const x of [-11, 11]) { tm.add(box(8, 8, 2, mat('#e8f6ff', { emissive: '#7fc8ff', emissiveIntensity: 0.35 }), x, 4, -9.9, 0.1)); for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) tm.add(cyl(0.3, 0.3, 1.0, ['#e52b2b', '#2b7be5', '#2bbd4b'][(r + c) % 3], x - 2.8 + c * 1.1, 2.0 + r * 2.2, -8.8, 10)); }
+  // checkout lanes near the windows
+  for (const x of [-11, 11]) { tm.add(box(5, 2.8, 1.8, '#7b2bd1', x, 1.4, 7.6, 0.1), box(5.2, 0.25, 2, '#ffd34a', x, 2.9, 7.6, 0.05), box(1.4, 1.2, 1.2, '#2d2d38', x + 1.4, 3.6, 7.6, 0.1)); }
+  tm.add(box(1.0, 1.4, 1.5, '#ff4d4d', -3, 0.7, 8, 0.15), box(1.0, 1.4, 1.5, '#ff4d4d', -3, 2.1, 8, 0.15)); // basket stack
+}
+
+// Garage walls and clutter around the bike (local coords of the SHOP strip)
+function buildGarage(S) {
+  const blockT = canvasTex(256, 256, (g, W) => { g.fillStyle = '#a9b8c6'; g.fillRect(0, 0, W, W); g.strokeStyle = '#8e9dab'; g.lineWidth = 4; for (let r = 0; r < 8; r++) { g.beginPath(); g.moveTo(0, r * 32); g.lineTo(W, r * 32); g.stroke(); for (let c = 0; c < 4; c++) { const x = c * 64 + (r % 2) * 32; g.beginPath(); g.moveTo(x, r * 32); g.lineTo(x, r * 32 + 32); g.stroke(); } } });
+  blockT.wrapS = blockT.wrapT = THREE.RepeatWrapping; blockT.repeat.set(4, 3);
+  const wallM = new THREE.MeshStandardMaterial({ map: blockT, roughness: 0.9 });
+  S.add(box(1, 12, 18, wallM, 17.5, 6, 0.5, 0), box(21, 12, 1, wallM, 27.5, 6, 9.0, 0), box(21, 12, 1, wallM, 27.5, 6, -7.6, 0));
+  S.add(box(21, 0.2, 17, '#8f949c', 27.5, 0.12, 0.5, 0));
+  const oil = new THREE.Mesh(new THREE.CircleGeometry(1.6, 20), new THREE.MeshStandardMaterial({ color: '#3d4048', transparent: true, opacity: 0.5 })); oil.rotation.x = -Math.PI / 2; oil.position.set(23, 0.25, 3); S.add(oil);
+  // roll-up garage door
+  const doorT = canvasTex(256, 256, (g, W) => { g.fillStyle = '#e8e8ea'; g.fillRect(0, 0, W, W); g.fillStyle = '#c9cbd0'; for (let y = 0; y < W; y += 32) g.fillRect(0, y, W, 6); });
+  doorT.wrapT = THREE.RepeatWrapping; doorT.repeat.set(1, 3);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(11, 8.5), new THREE.MeshStandardMaterial({ map: doorT, roughness: 0.6 })); door.rotation.y = Math.PI; door.position.set(28, 4.4, 8.45); S.add(door);
+  S.add(box(11.6, 0.5, 0.4, '#555a63', 28, 8.9, 8.3, 0.05), box(1.2, 0.5, 0.3, '#333', 28, 0.9, 8.3, 0.1));
+  // workbench + pegboard with tools on the side wall
+  S.add(box(2.8, 0.4, 8, '#a0612e', 19.4, 3.4, 1.5, 0.05), box(2.4, 3.2, 0.3, '#6b3f1f', 19.4, 1.6, -2.2, 0), box(2.4, 3.2, 0.3, '#6b3f1f', 19.4, 1.6, 5.2, 0));
+  const pegT = canvasTex(512, 256, (g, W, H) => { g.fillStyle = '#c99b62'; g.fillRect(0, 0, W, H); g.fillStyle = '#a57a45'; for (let x = 12; x < W; x += 24) for (let y = 12; y < H; y += 24) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+    g.fillStyle = '#5b6470'; g.fillRect(40, 40, 18, 150); g.fillRect(24, 40, 50, 22); g.fillStyle = '#e63946'; g.fillRect(120, 60, 70, 26); g.fillStyle = '#5b6470'; g.fillRect(185, 66, 90, 14);
+    g.fillStyle = '#ffb703'; g.fillRect(310, 50, 22, 120); g.fillStyle = '#5b6470'; g.fillRect(300, 40, 42, 20); g.fillRect(390, 40, 14, 170); g.beginPath(); g.arc(397, 40, 26, 0, 7); g.fill(); g.fillStyle = '#c99b62'; g.beginPath(); g.arc(397, 32, 12, 0, 7); g.fill(); });
+  const peg = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshStandardMaterial({ map: pegT })); peg.rotation.y = Math.PI / 2; peg.position.set(18.05, 6.6, 1.5); S.add(peg);
+  S.add(box(1.4, 0.8, 0.9, '#e63946', 19.4, 4.0, 3.5, 0.1), cyl(0.35, 0.35, 0.8, '#3a86ff', 19.2, 4.0, -0.5, 12), cyl(0.35, 0.35, 0.8, '#ffbe0b', 19.6, 4.0, 0.4, 12));
+  // tyre stack, toolbox, shelf with paint cans
+  for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.42, 10, 22), mat('#1c1c1c')); t.rotation.x = Math.PI / 2; t.position.set(21, 0.55 + i * 0.85, 7); t.castShadow = true; S.add(t); }
+  S.add(box(2.2, 2.6, 1.4, '#d62828', 34, 1.3, 7.4, 0.12), box(2.3, 0.15, 1.5, '#9aa3ad', 34, 1.9, 7.4, 0.02), box(2.3, 0.15, 1.5, '#9aa3ad', 34, 1.0, 7.4, 0.02));
+  S.add(box(6, 0.3, 1.4, '#8a5a32', 22.5, 6.5, 8.0, 0.04));
+  for (let i = 0; i < 5; i++) S.add(cyl(0.45, 0.45, 1.0, ['#ff006e', '#3a86ff', '#8338ec', '#fb5607', '#06d6a0'][i], 20.4 + i * 1.05, 7.15, 8.0, 12));
+  // hanging work light
+  S.add(box(0.06, 2.2, 0.06, '#333', 26, 10.9, 0.5, 0), box(3.2, 0.3, 0.8, mat('#ffffff', { emissive: '#fff6d8', emissiveIntensity: 1.0 }), 26, 9.7, 0.5, 0.05));
+}
+
 export function buildWorld(scene, A) {
   const W = {};
   // sky
@@ -75,12 +135,19 @@ export function buildWorld(scene, A) {
 
   // ---- TIME MART exterior (front at z=-22) ----
   const tm = new THREE.Group(); tm.position.set(0, 0, -34); scene.add(tm);
-  tm.add(box(34, 15, 24, '#f6f1ff', 0, 7.5, 0, 0.3));
+  // hollow shell so the doors and windows look into a real store
+  const shellM = mat('#f6f1ff');
+  tm.add(box(34, 15, 1, shellM, 0, 7.5, -11.5, 0.1), box(1, 15, 24, shellM, -16.5, 7.5, 0, 0.1), box(1, 15, 24, shellM, 16.5, 7.5, 0, 0.1), box(34, 1, 24, shellM, 0, 14.5, 0, 0.1));
+  tm.add(box(34, 5.8, 1, shellM, 0, 12.1, 11.5, 0.1), box(6, 2.0, 1, shellM, 0, 8.2, 11.5, 0.05));
+  for (const [x0, x1] of [[-17, -13.75], [-8.25, -3], [3, 8.25], [13.75, 17]]) tm.add(box(x1 - x0, 9.2, 1, shellM, (x0 + x1) / 2, 4.6, 11.5, 0.05));
+  for (const x of [-11, 11]) tm.add(box(5.5, 2.2, 1, shellM, x, 1.1, 11.5, 0.05));
+  buildStoreInterior(tm);
   tm.add(box(35, 1.2, 25, '#7b2bd1', 0, 15.6, 0, 0.2));
-  tm.add(box(34.4, 2.2, 1, '#7b2bd1', 0, 1.1, 12.1, 0.1));
+  tm.add(box(14.2, 2.2, 1, '#7b2bd1', -10.1, 1.1, 12.1, 0.1), box(14.2, 2.2, 1, '#7b2bd1', 10.1, 1.1, 12.1, 0.1));
   for (const x of [-14, -8, 8, 14]) tm.add(box(1.3, 13, 1.3, '#ffd34a', x, 6.5, 12.3, 0.2, { metalness: 0.5, roughness: 0.3 }));
   const glass = new THREE.MeshStandardMaterial({ color: '#a8e2ff', metalness: 0.4, roughness: 0.1, emissive: '#2a5570' });
-  tm.add(box(5.5, 7, 0.2, glass, -11, 5.7, 12.2, 0.05), box(5.5, 7, 0.2, glass, 11, 5.7, 12.2, 0.05));
+  const winGlass = new THREE.MeshStandardMaterial({ color: '#cfeeff', metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.28 });
+  tm.add(box(5.5, 7, 0.2, winGlass, -11, 5.7, 12.2, 0.05), box(5.5, 7, 0.2, winGlass, 11, 5.7, 12.2, 0.05));
   // sliding doors
   W.tmDoorL = box(3, 7, 0.25, glass, -1.5, 3.7, 12.3, 0.05); W.tmDoorR = box(3, 7, 0.25, glass, 1.5, 3.7, 12.3, 0.05);
   tm.add(W.tmDoorL, W.tmDoorR, box(7, 0.6, 0.6, '#ffd34a', 0, 7.4, 12.3, 0.1));
@@ -263,7 +330,7 @@ export function buildWorld(scene, A) {
   bar(-1.6, 1.1, 0, 1.1); bar(0, 1.1, 1.0, 2.3); bar(-1.6, 1.1, -0.6, 2.3); bar(-0.6, 2.3, 1.0, 2.3); bar(1.6, 1.1, 1.0, 2.3); bar(1.0, 2.3, 1.2, 2.9);
   W.bike.add(box(0.8, 0.15, 0.5, '#111', -0.6, 2.45, 0, 0.06), box(0.12, 0.12, 1.4, '#111', 1.2, 2.95, 0, 0.04));
   S.add(W.bike);
-  S.add(box(4, 6, 0.4, '#e0c090', 32, 4, -7.5, 0.05));
+  buildGarage(S);
 
   return W;
 }
