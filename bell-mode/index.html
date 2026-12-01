@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bell Mode</title>
+<style>
+  :root {
+    --bg: #0d0d12;
+    --fg: #f2f2f5;
+    --muted: #8a8a99;
+    --gold: #f5c542;
+    --twiz: #b026ff;
+    --twiz2: #ff2e63;
+    --ice: #bfefff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.3s;
+  }
+  body.twizzy {
+    background: radial-gradient(circle at 50% 45%, #3a0a52 0%, #12001c 60%, #000 100%);
+  }
+  .app {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  header { text-align: center; }
+  h1 {
+    margin: 4px 0 2px;
+    font-size: 28px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .hud {
+    display: flex; gap: 18px; justify-content: center;
+    margin-top: 10px; font-size: 14px; color: var(--muted);
+  }
+  .hud b { color: var(--fg); font-size: 18px; }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bell {
+    position: absolute;
+    top: 6%;
+    font-size: 56px;
+    transform-origin: 50% 10%;
+    filter: drop-shadow(0 0 0 var(--gold));
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+  .bell.ring {
+    animation: ring 0.9s ease-out;
+    filter: drop-shadow(0 0 18px var(--gold));
+  }
+  @keyframes ring {
+    0% { transform: rotate(0); }
+    10% { transform: rotate(28deg); }
+    25% { transform: rotate(-24deg); }
+    40% { transform: rotate(18deg); }
+    55% { transform: rotate(-12deg); }
+    70% { transform: rotate(7deg); }
+    85% { transform: rotate(-3deg); }
+    100% { transform: rotate(0); }
+  }
+
+  svg.guy { width: min(70vw, 300px); height: auto; overflow: visible; }
+  .twz { opacity: 0; transform: translateY(-8px); transition: opacity 0.15s, transform 0.15s; }
+  body.twizzy .twz { opacity: 1; transform: none; }
+  body.twizzy .plain { opacity: 0; }
+  .plain { transition: opacity 0.15s; }
+  body.twizzy svg.guy { animation: bounce 0.42s ease-in-out infinite alternate; }
+  @keyframes bounce {
+    from { transform: translateY(0) scale(1); }
+    to   { transform: translateY(-6px) scale(1.03); }
+  }
+  .chain-glint { animation: glint 1.2s linear infinite; }
+  @keyframes glint { 0%,100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+  .word {
+    position: absolute;
+    bottom: 8%;
+    font-size: clamp(40px, 14vw, 84px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    font-style: italic;
+    color: transparent;
+    background: linear-gradient(90deg, var(--twiz), var(--twiz2), var(--ice), var(--twiz));
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+    pointer-events: none;
+  }
+  body.twizzy .word {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+    transition: transform 0.25s cubic-bezier(.2,1.8,.4,1), opacity 0.1s;
+    animation: shimmer 1.5s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 300% 0; } }
+
+  .flash {
+    position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none;
+  }
+  .flash.go { animation: flash 0.35s ease-out; }
+  @keyframes flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-8px, 4px); }
+    40% { transform: translate(7px, -5px); }
+    60% { transform: translate(-5px, -3px); }
+    80% { transform: translate(4px, 5px); }
+  }
+
+  .msg {
+    min-height: 22px; font-size: 15px; text-align: center; color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .msg.good { color: var(--gold); }
+  .msg.bad { color: var(--twiz2); }
+  .controls { display: flex; gap: 10px; width: 100%; }
+  button {
+    flex: 1;
+    font: inherit;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 14px 10px;
+    border-radius: 14px;
+    border: 2px solid #2a2a36;
+    background: #1a1a23;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  button:active { transform: scale(0.97); }
+  button.primary { background: var(--twiz); border-color: var(--twiz); }
+  button.on { background: var(--twiz2); border-color: var(--twiz2); }
+  .hint { color: var(--muted); font-size: 12px; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <h1>Bell Mode</h1>
+    <p class="sub">Every time the bell rings… we turn twizzy.</p>
+    <div class="hud">
+      <span>Streak <b id="streak">0</b></span>
+      <span>Best <b id="best">0</b></span>
+      <span>Twizzy'd <b id="count">0</b></span>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="bell" id="bell" title="Ring it">🔔</div>
+
+    <svg class="guy" viewBox="0 0 200 260" aria-label="character">
+      <defs>
+        <linearGradient id="ice" x1="0" x2="1">
+          <stop offset="0" stop-color="#e8fbff"/>
+          <stop offset="0.5" stop-color="#9fdcff"/>
+          <stop offset="1" stop-color="#ffffff"/>
+        </linearGradient>
+        <radialGradient id="aura">
+          <stop offset="0" stop-color="#b026ff" stop-opacity="0.7"/>
+          <stop offset="1" stop-color="#b026ff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- aura -->
+      <circle class="twz" cx="100" cy="130" r="125" fill="url(#aura)"/>
+
+      <!-- body -->
+      <path d="M40 260 C40 190 60 170 100 170 C140 170 160 190 160 260 Z" class="plain" fill="#4a6fa5"/>
+      <path d="M40 260 C40 190 60 170 100 170 C140 170 160 190 160 260 Z" class="twz" fill="#111"/>
+      <!-- puffer lines when twizzy -->
+      <g class="twz" stroke="#2a2a2a" stroke-width="3" fill="none">
+        <path d="M48 210 Q100 222 152 210"/>
+        <path d="M44 236 Q100 250 156 236"/>
+      </g>
+
+      <!-- neck -->
+      <rect x="88" y="148" width="24" height="26" fill="#c98e6a"/>
+
+      <!-- head -->
+      <ellipse cx="100" cy="105" rx="48" ry="54" fill="#d9a07a"/>
+
+      <!-- plain face -->
+      <g class="plain">
+        <circle cx="82" cy="100" r="5" fill="#222"/>
+        <circle cx="118" cy="100" r="5" fill="#222"/>
+        <path d="M84 130 Q100 140 116 130" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M54 80 Q100 30 146 80 Q140 52 100 48 Q60 52 54 80 Z" fill="#3b2a20"/>
+      </g>
+
+      <!-- twizzy face -->
+      <g class="twz">
+        <!-- beanie -->
+        <path d="M50 92 Q50 38 100 36 Q150 38 150 92 Z" fill="#b026ff"/>
+        <rect x="48" y="78" width="104" height="18" rx="6" fill="#7a10b8"/>
+        <circle cx="100" cy="32" r="10" fill="#ff2e63"/>
+        <!-- shades -->
+        <rect x="58" y="96" width="36" height="18" rx="6" fill="#0a0a0a"/>
+        <rect x="106" y="96" width="36" height="18" rx="6" fill="#0a0a0a"/>
+        <rect x="92" y="101" width="16" height="4" fill="#0a0a0a"/>
+        <path d="M63 100 L75 100" stroke="#ff2e63" stroke-width="2" stroke-linecap="round"/>
+        <path d="M111 100 L123 100" stroke="#ff2e63" stroke-width="2" stroke-linecap="round"/>
+        <!-- grill smile -->
+        <path d="M80 128 Q100 146 120 128 Z" fill="#222"/>
+        <path d="M84 130 Q100 142 116 130 L116 133 Q100 141 84 133 Z" fill="url(#ice)"/>
+        <!-- face tat -->
+        <text x="128" y="132" font-size="10" fill="#333" font-weight="700">ϟ</text>
+      </g>
+
+      <!-- chain -->
+      <g class="twz">
+        <path d="M66 172 Q100 225 134 172" stroke="url(#ice)" stroke-width="6" fill="none" stroke-dasharray="5 2"/>
+        <circle cx="100" cy="208" r="15" fill="url(#ice)" stroke="#9fdcff" stroke-width="2"/>
+        <text x="100" y="214" text-anchor="middle" font-size="16" font-weight="900" fill="#b026ff">T</text>
+        <circle class="chain-glint" cx="94" cy="202" r="3" fill="#fff"/>
+      </g>
+    </svg>
+
+    <div class="word" id="word">TWIZZY</div>
+  </div>
+
+  <div style="width:100%">
+    <div class="msg" id="msg">Tap the bell, or start Bell Hunt and catch it when it rings.</div>
+    <div class="controls">
+      <button class="primary" id="ringBtn">🔔 Ring it</button>
+      <button id="huntBtn">Start Bell Hunt</button>
+    </div>
+    <div class="hint">Bell Hunt: the bell rings at random. Tap anywhere (or Space) within 1 second to turn. Tap too early and you lose your streak.</div>
+  </div>
+</div>
+<div class="flash" id="flash"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const body = document.body, app = $("app"), bell = $("bell"), flash = $("flash"), msg = $("msg");
+  const huntBtn = $("huntBtn");
+
+  // ---------- audio ----------
+  let ctx;
+  function audio() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  function playBell() {
+    const a = audio(), t = a.currentTime;
+    const base = 880;
+    const partials = [[0.5, 0.25, 2.6], [1, 0.5, 2.2], [2.0, 0.3, 1.6], [2.76, 0.22, 1.2], [5.4, 0.12, 0.7], [8.93, 0.06, 0.4]];
+    const out = a.createGain(); out.gain.value = 0.35; out.connect(a.destination);
+    for (const [ratio, amp, dur] of partials) {
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = "sine"; o.frequency.value = base * ratio;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(amp, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(out);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+  }
+
+  function play808() {
+    const a = audio(), t = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain();
+    const shaper = a.createWaveShaper();
+    const curve = new Float32Array(256);
+    for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 3); }
+    shaper.curve = curve;
+    o.type = "sine";
+    o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.25);
+    g.gain.setValueAtTime(0.9, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+    o.connect(shaper).connect(g).connect(a.destination);
+    o.start(t); o.stop(t + 1.9);
+  }
+
+  function playFail() {
+    const a = audio(), t = a.currentTime;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = "square";
+    o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(80, t + 0.3);
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + 0.4);
+  }
+
+  // ---------- visuals ----------
+  function retrigger(el, cls) {
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  }
+  function ringVisual() { retrigger(bell, "ring"); }
+
+  let twizTimer;
+  let count = 0;
+  function turnTwizzy() {
+    play808();
+    retrigger(flash, "go");
+    retrigger(app, "shake");
+    body.classList.add("twizzy");
+    count++; $("count").textContent = count;
+    if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+    clearTimeout(twizTimer);
+    twizTimer = setTimeout(() => body.classList.remove("twizzy"), 3000);
+  }
+
+  // ---------- free play ----------
+  function freeRing() {
+    playBell();
+    ringVisual();
+    setTimeout(turnTwizzy, 140);
+  }
+  bell.addEventListener("click", (e) => { e.stopPropagation(); if (!hunting) freeRing(); });
+  $("ringBtn").addEventListener("click", (e) => { e.stopPropagation(); if (!hunting) freeRing(); });
+
+  // ---------- Bell Hunt ----------
+  let hunting = false, armed = false, ringTimer, missTimer, ringAt = 0;
+  let streak = 0, best = 0;
+  try { best = +localStorage.getItem("bellmode-best") || 0; } catch (_) {}
+  $("best").textContent = best;
+
+  function setMsg(text, cls = "") { msg.textContent = text; msg.className = "msg " + cls; }
+  function setStreak(n) {
+    streak = n; $("streak").textContent = n;
+    if (n > best) {
+      best = n; $("best").textContent = best;
+      try { localStorage.setItem("bellmode-best", best); } catch (_) {}
+    }
+  }
+
+  function scheduleRing() {
+    clearTimeout(ringTimer);
+    const wait = 1500 + Math.random() * 4500;
+    ringTimer = setTimeout(() => {
+      armed = true; ringAt = performance.now();
+      playBell(); ringVisual();
+      setMsg("🔔 NOW!", "good");
+      // window shrinks as your streak grows
+      const windowMs = Math.max(450, 1000 - streak * 35);
+      missTimer = setTimeout(() => {
+        if (!armed) return;
+        armed = false;
+        playFail();
+        setMsg(`Too slow… streak was ${streak}.`, "bad");
+        setStreak(0);
+        scheduleRing();
+      }, windowMs);
+    }, wait);
+  }
+
+  function huntTap() {
+    if (!hunting) return;
+    audio();
+    if (armed) {
+      armed = false; clearTimeout(missTimer);
+      const ms = Math.round(performance.now() - ringAt);
+      turnTwizzy();
+      setStreak(streak + 1);
+      setMsg(`Twizzy in ${ms}ms 🔥`, "good");
+      scheduleRing();
+    } else {
+      playFail();
+      if (streak > 0) setMsg(`Jumped the bell! Streak was ${streak}.`, "bad");
+      else setMsg("Wait for the bell…", "bad");
+      setStreak(0);
+      scheduleRing(); // reset the wait so spamming doesn't help
+    }
+  }
+
+  function toggleHunt() {
+    audio();
+    hunting = !hunting;
+    huntBtn.textContent = hunting ? "Stop Bell Hunt" : "Start Bell Hunt";
+    huntBtn.classList.toggle("on", hunting);
+    $("ringBtn").disabled = hunting;
+    clearTimeout(ringTimer); clearTimeout(missTimer); armed = false;
+    if (hunting) { setStreak(0); setMsg("Listen for the bell…"); scheduleRing(); }
+    else setMsg("Tap the bell, or start Bell Hunt and catch it when it rings.");
+  }
+
+  huntBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleHunt(); });
+  $("stage").addEventListener("pointerdown", huntTap);
+  window.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat) return;
+    e.preventDefault();
+    hunting ? huntTap() : freeRing();
+  });
+})();
+</script>
+</body>
+</html>
