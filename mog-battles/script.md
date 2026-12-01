@@ -36,7 +36,7 @@ Narrator: **Jay** (13, average). Side characters are marked **[NAME]**. One line
 | 30 | **[REFEREE]** "Marlax looked away from his opponent. Winner: JAY!" | Whistle, confetti |
 | 31 | I won. I'm the new mog champion. | Crowd lifts Jay up, slow motion |
 | 32 | 48 wins. Well, one. | "1–0" on screen |
-| 33 | Then my first challenger showed up. | Jay turns around, confident… |
+| 33 | Then my worst challenger showed up. | Jay turns around, confident… |
 | 34 | It was the naked cat. | The hairless cat walks in with sunglasses and theme music |
 | 35 | I lost in two seconds. | Jay instantly carrying the cat's groceries |
 | 36 | **[CROWD]** "GET MOGGED!" | Crowd lifts the cat again, end on the cat winking |
