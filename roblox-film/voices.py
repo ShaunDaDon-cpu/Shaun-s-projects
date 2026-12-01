@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
 os.makedirs(os.path.join(BUILD, "vo"), exist_ok=True)
 script = json.load(open(os.path.join(HERE, "script.json")))
-voice = PiperVoice.load(sys.argv[1])
+voice = None if "--timing-only" in sys.argv else PiperVoice.load(sys.argv[1])
 
 LEAD, TAIL, MIN = 0.12, 0.30, 1.5
 
@@ -30,8 +30,9 @@ def trim(a, sr, thr=0.02):
     return a[s:e]
 
 
-# 1) synthesize + FX
-for sh in script["shots"]:
+# 1) synthesize + FX (skipped with --timing-only, e.g. after import_vo.py dropped in recorded lines)
+TIMING_ONLY = "--timing-only" in sys.argv
+for sh in ([] if TIMING_ONLY else script["shots"]):
     v = script["voices"][sh["who"]]
     raw = os.path.join(BUILD, "vo", f"raw{sh['id']:02d}.wav")
     out = os.path.join(BUILD, "vo", f"l{sh['id']:02d}.wav")
