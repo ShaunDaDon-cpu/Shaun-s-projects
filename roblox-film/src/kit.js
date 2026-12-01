@@ -225,6 +225,8 @@ export class Char {
     if (o.tophat) { const h = new THREE.Group(); h.add(cyl(0.95, 0.95, 0.08, '#1a1a22', 0, 1.3, 0), cyl(0.6, 0.6, 1.05, '#1a1a22', 0, 1.85, 0), cyl(0.61, 0.61, 0.18, '#7b2bd1', 0, 1.42, 0)); this.neck.add(h); this.acc.tophat = h; }
     if (o.cap) { const h = new THREE.Group(); const cm = mat(o.cap); h.add(new THREE.Mesh(new THREE.SphereGeometry(0.66, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), cm)); h.children[0].position.y = 1.12; h.children[0].scale.y = 0.75; h.add(box(1.0, 0.08, 0.6, cm, 0, 1.14, o.capBack ? -0.75 : 0.75, 0.03)); this.neck.add(h); this.acc.cap = h; }
     if (o.backpack) { this.upper.add(box(1.6, 1.6, 0.6, o.backpack, 0, 1.0, -0.8, 0.15)); }
+    if (o.headphones) { const h = new THREE.Group(); const hm = mat(o.headphones, { roughness: 0.4 }); const band = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.09, 8, 24, Math.PI), hm); band.position.y = 0.75; h.add(band); for (const sx of [-1, 1]) { const cup = cyl(0.32, 0.32, 0.28, hm, sx * 0.7, 0.7, 0, 20); cup.rotation.z = Math.PI / 2; h.add(cup, cyl(0.22, 0.22, 0.3, o.headphonesAccent || '#222', sx * 0.74, 0.7, 0, 16)); h.children[h.children.length - 1].rotation.z = Math.PI / 2; } this.neck.add(h); this.acc.headphones = h; }
+    if (o.beanie) { const h = new THREE.Group(); const bm = mat(o.beanie, { roughness: 0.95 }); const dome = new THREE.Mesh(new THREE.SphereGeometry(0.7, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), bm); dome.position.y = 1.08; dome.scale.y = 0.95; h.add(dome, cyl(0.71, 0.71, 0.32, bm, 0, 1.1, 0, 22), sphere(0.2, o.beanieTop || '#ffffff', 0, 1.78, 0)); this.neck.add(h); this.acc.beanie = h; }
     // beard (shown when old)
     this.beard = new THREE.Group();
     const bm = mat('#f2f2f2');
