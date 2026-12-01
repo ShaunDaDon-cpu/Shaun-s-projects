@@ -547,7 +547,7 @@ export async function init(timing) {
       attach(P.cone2, C.leo.handR, 0, -0.4, 0.2, -Math.PI + 1.6, 0, 0);
       camSet(V(-31, 6.0, 9.5), V(-32, 4.0, 19.2), 46);
       const [x, y] = toScreen(V(-29.3, 5.2, 18.6));
-      pill('-0 MIN', clamp(x, 250, 830), y - 140, seg(u, t3 + 0.1, t3 + 0.5), '#22b04a', '#fff', 84);
+      pill('-0 MIN', W_OUT / 2, 330, seg(u, t3 + 0.1, t3 + 0.5), '#22b04a', '#fff', 84);
     }
   };
   SH[35] = (u, d, S) => {

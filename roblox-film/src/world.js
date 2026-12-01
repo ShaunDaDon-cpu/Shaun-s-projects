@@ -297,8 +297,8 @@ export function buildWorld(scene, A) {
   const house = building(18, 11, 14, '#9fd8ff', '#3b5fc4', { door: true, doorColor: '#c0392b' });
   house.position.set(-28, 0, 30); house.rotation.y = Math.PI; scene.add(house);
   const porch = box(18, 0.8, 6, '#c98d55', -28, 0.4, 20, 0.05); scene.add(porch);
-  for (const x of [-36, -20]) scene.add(box(0.6, 5.5, 0.6, '#ffffff', x, 3.5, 17.5, 0.1));
-  scene.add(box(19, 0.5, 7, '#3b5fc4', -28, 6.4, 20.3, 0.1));
+  for (const x of [-36, -20]) scene.add(box(0.6, 8.4, 0.6, '#ffffff', x, 5.0, 17.5, 0.1));
+  scene.add(box(19, 0.5, 7, '#3b5fc4', -28, 9.4, 20.3, 0.1));
   // rocking chair
   W.chair = new THREE.Group(); W.chair.add(box(2.4, 0.3, 2.2, '#8a5a32', 0, 1.6, 0, 0.08), box(2.4, 2.8, 0.3, '#8a5a32', 0, 3.0, -1.0, 0.08), box(0.25, 1.5, 0.25, '#8a5a32', -1.0, 0.85, 0.8, 0.04), box(0.25, 1.5, 0.25, '#8a5a32', 1.0, 0.85, 0.8, 0.04), box(0.25, 1.5, 0.25, '#8a5a32', -1.0, 0.85, -0.8, 0.04), box(0.25, 1.5, 0.25, '#8a5a32', 1.0, 0.85, -0.8, 0.04));
   W.chair.position.set(-31, 0.8, 20.5); W.chair.rotation.y = Math.PI; scene.add(W.chair);
