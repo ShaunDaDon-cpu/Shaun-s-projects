@@ -85,7 +85,7 @@ export async function init(timing) {
   P.chairL.position.set(HOME.x - 6, 0, -4.9); P.chairL.rotation.y = Math.PI; scene.add(P.chairL);
   P.stalls = new THREE.Group(); scene.add(P.stalls);
   const stallSpots = [];
-  for (let i = 0; i < 18; i++) { const x = -96 + i * 11.5 + (i > 8 ? 10 : 0), z = i % 2 ? 13 : -13.5; stallSpots.push([x, z]); const t = new THREE.Group(); t.add(box(4.5, 0.3, 2.4, ['#ff8fa3', '#7fd0ff', '#ffd36e', '#9cf09c'][i % 4], 0, 2.9, 0, 0.08), box(0.3, 2.8, 0.3, '#8a5a32', -2, 1.4, -1), box(0.3, 2.8, 0.3, '#8a5a32', 2, 1.4, -1), box(0.3, 2.8, 0.3, '#8a5a32', -2, 1.4, 1), box(0.3, 2.8, 0.3, '#8a5a32', 2, 1.4, 1)); t.add(i % 3 === 0 ? box(1.4, 0.7, 0.9, '#d99a4e', 0, 3.4, 0, 0.3) : i % 3 === 1 ? box(1.6, 0.1, 1.2, '#ff7ab8', 0, 3.1, 0, 0.02) : box(1.2, 1.0, 1.0, '#9aa3ad', 0, 3.55, 0, 0.1)); t.position.set(x, 0.3, z); P.stalls.add(t); }
+  for (let i = 0; i < 18; i++) { const x = -96 + i * 11.5 + (i > 8 ? 10 : 0), z = i % 2 ? 8.2 : -13.5; stallSpots.push([x, z]); const t = new THREE.Group(); t.add(box(4.5, 0.3, 2.4, ['#ff8fa3', '#7fd0ff', '#ffd36e', '#9cf09c'][i % 4], 0, 2.9, 0, 0.08), box(0.3, 2.8, 0.3, '#8a5a32', -2, 1.4, -1), box(0.3, 2.8, 0.3, '#8a5a32', 2, 1.4, -1), box(0.3, 2.8, 0.3, '#8a5a32', -2, 1.4, 1), box(0.3, 2.8, 0.3, '#8a5a32', 2, 1.4, 1)); t.add(i % 3 === 0 ? box(1.4, 0.7, 0.9, '#d99a4e', 0, 3.4, 0, 0.3) : i % 3 === 1 ? box(1.6, 0.1, 1.2, '#ff7ab8', 0, 3.1, 0, 0.02) : box(1.2, 1.0, 1.0, '#9aa3ad', 0, 3.55, 0, 0.1)); t.position.set(x, 0.3, z); P.stalls.add(t); }
   const dynamic = [...W.traffic, P.car, P.soda, P.cart, P.tumble, P.mess, P.stalls, ...P.clocks, ...P.receipts, ...P.puffs];
 
   // ---------- helpers ----------
@@ -477,11 +477,11 @@ export async function init(timing) {
   SH[28] = (u, d, S) => {
     P.stalls.visible = true; if (u > w(S, 'whole')) { traffic(); parkLife(); }
     const tw2 = w(S, 'whole');
-    stallSpots.forEach(([x, z], i) => { if (i >= 30) return; const c = npcs[i % 30]; const s = put(c, V(x, 0.3, z + (z > 0 ? 2.2 : -2.2)), z > 0 ? Math.PI : 0); s.expr = 'happy'; s.armL = [-1.2 + Math.sin(T * 12 + i) * 0.3, 0]; s.armR = [-1.2 - Math.sin(T * 12 + i) * 0.3, 0]; });
+    stallSpots.forEach(([x, z], i) => { if (i >= 30) return; const c = npcs[i % 30]; const s = put(c, V(x, 0.3, z + (z > 0 ? 2.0 : -2.2)), z > 0 ? Math.PI : 0); s.expr = 'happy'; s.armL = [-1.2 + Math.sin(T * 12 + i) * 0.3, 0]; s.armR = [-1.2 - Math.sin(T * 12 + i) * 0.3, 0]; });
     for (let i = 18; i < 30; i++) { const c = npcs[i]; const s = put(c, V(-40 + (i - 18) * 7, 0.32, -15 + (i % 2) * 2), Math.PI * (i % 2)); s.expr = 'happy'; s.armL = [-1.2, 0]; s.armR = [-1.2 + Math.sin(T * 10 + i) * 0.4, 0]; }
     const l = put(C.leo, V(-7, 0.32, -4.5), 0.4); l.expr = 'happy'; l.armR = [-2.8, 0.3];
-    if (u < tw2) camLerp([V(-2.5, 4.2, 4), V(-12, 3, 11), 50], [V(-1, 4.6, 3.5), V(-14, 3, 12), 48], ease(u / tw2));
-    else camLerp([V(-1, 4.6, 3.5), V(-14, 3, 12), 48], [V(40, 85, 70), V(-5, 0, -5), 50], ease(seg(u, tw2, d)));
+    if (u < tw2) camLerp([V(-4, 4.4, 2.0), V(-18, 3.2, 9.5), 48], [V(-5.5, 4.6, 2.2), V(-20, 3.2, 9.5), 46], ease(u / tw2));
+    else camLerp([V(-5.5, 4.6, 2.2), V(-20, 3.2, 9.5), 46], [V(40, 85, 70), V(-5, 0, -5), 50], ease(seg(u, tw2, d)));
   };
   SH[29] = (u, d, S) => {
     const m = put(C.mayor, V(0, 0.32, -18), 0); m.expr = 'worried'; m.armR = [-0.7, 0.2]; m.armL = [-0.7, 0.2]; m.headPitch = 0.3;
