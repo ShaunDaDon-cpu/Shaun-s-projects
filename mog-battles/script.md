@@ -21,7 +21,7 @@ Narrator: **Jay** (13, average). Side characters are marked **[NAME]**. One line
 | 15 | Day two: skincare. | Jay with cucumber slices on his eyes |
 | 16 | Day three: haircut. | Barber spins the chair: the haircut is terrible |
 | 17 | **[BARBER]** "No refunds." | Barber points at a sign |
-| 18 | Then Marlax picked his next victim. | Marlax points across the cafeteria… |
+| 18 | Then the next day, Marlax picked his next victim. | Marlax points across the cafeteria… |
 | 19 | **[MARLAX]** "You. Tomorrow. Town square." | …straight at Jay. Record scratch |
 | 20 | The whole town showed up. | Huge crowd, popcorn, a kid selling tickets |
 | 21 | Marlax walked in with his own theme music. | A guy behind him carries a boombox |
