@@ -163,6 +163,53 @@ function buildPark(scene, A, W, cx, cz, w, d, full) {
   return P;
 }
 
+// Winding creek behind Time Mart: flowing water ribbon, sandy banks, rocks, reeds, bridges, trees
+function ribbon(pts, width, y) {
+  const pos = [], uv = [], idx = [];
+  let len = 0;
+  pts.forEach((p, i) => {
+    const q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)];
+    const dx = q.x - o.x, dz = q.z - o.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+    if (i) len += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z);
+    pos.push(p.x + nx * width / 2, y, p.z + nz * width / 2, p.x - nx * width / 2, y, p.z - nz * width / 2);
+    uv.push(len / 12, 0, len / 12, 1);
+    if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+function buildCreek(scene, W) {
+  const zc = (x) => -96 + 9 * Math.sin(x / 26) + 4 * Math.sin(x / 9.5 + 1);
+  const pts = []; for (let x = -175; x <= 175; x += 2) pts.push({ x, z: zc(x) });
+  const bank = new THREE.Mesh(ribbon(pts, 17, 0.07), mat('#e2cc92')); bank.receiveShadow = true; scene.add(bank);
+  const bank2 = new THREE.Mesh(ribbon(pts, 13, 0.09), mat('#c9b07a')); bank2.receiveShadow = true; scene.add(bank2);
+  const waterT = canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#3c9ff0'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + rnd(i) * 0.3})`; const x = rnd(i + 1) * w, y = rnd(i + 2) * h; g.fillRect(x, y, 18 + rnd(i + 3) * 40, 3); } g.fillStyle = 'rgba(20,90,170,0.35)'; g.fillRect(0, h * 0.42, w, h * 0.16); });
+  waterT.wrapS = waterT.wrapT = THREE.RepeatWrapping; W.creekTex = waterT;
+  const water = new THREE.Mesh(ribbon(pts, 9.5, 0.14), new THREE.MeshStandardMaterial({ map: waterT, roughness: 0.12, metalness: 0.15, emissive: '#1a5a9a', emissiveIntensity: 0.25 }));
+  water.receiveShadow = true; scene.add(water);
+  // rocks, reeds and trees along both banks
+  const rockM = mat('#9aa0a8', { flatShading: true }), reedM = mat('#3f9e3a'), catM = mat('#6b3f1f');
+  for (let i = 0; i < 70; i++) {
+    const x = -170 + i * 5 + rnd(i) * 3, side = i % 2 ? 1 : -1, z = zc(x) + side * (5.2 + rnd(i + 5) * 2.2);
+    if (i % 3 === 0) { const r = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7 + rnd(i + 9) * 0.9, 0), rockM); r.position.set(x, 0.35, z); r.rotation.set(rnd(i) * 3, rnd(i + 1) * 3, 0); r.castShadow = true; scene.add(r); }
+    else { for (let k = 0; k < 4; k++) { const h = 1.6 + rnd(i * 4 + k) * 1.4; const rd = box(0.14, h, 0.14, reedM, x + (k - 1.5) * 0.35, h / 2, z + rnd(i + k) * 0.6, 0); rd.rotation.z = (rnd(i + k * 3) - 0.5) * 0.4; scene.add(rd); if (k % 2) scene.add(box(0.28, 0.7, 0.28, catM, rd.position.x, h, rd.position.z, 0.1)); } }
+  }
+  for (let i = 0; i < 24; i++) { const x = -165 + i * 14 + rnd(i + 40) * 6, side = i % 2 ? 1 : -1; if (Math.abs(x) < 8 || Math.abs(x + 60) < 8) continue; scene.add(makeTree(x, zc(x) + side * (11 + rnd(i + 2) * 5), 1.0 + rnd(i + 3) * 0.4, i)); }
+  // lily pads + stepping stones
+  for (let i = 0; i < 16; i++) { const x = -120 + i * 15 + rnd(i) * 6; const lp = cyl(0.7, 0.7, 0.05, '#3fae4a', x, 0.2, zc(x) + (rnd(i + 3) - 0.5) * 5, 12); lp.castShadow = false; scene.add(lp); }
+  for (let i = 0; i < 5; i++) { const st = cyl(0.9, 1.0, 0.4, '#b9bec6', 34, 0.25, zc(34) - 3.6 + i * 1.8, 10); scene.add(st); }
+  // wooden arch bridges
+  for (const bx of [0, -60]) {
+    const bz = zc(bx), ang = Math.atan2(zc(bx + 1) - zc(bx - 1), 2);
+    const br = new THREE.Group(); br.position.set(bx, 0, bz); br.rotation.y = -ang; scene.add(br);
+    for (let i = 0; i < 9; i++) { const zz = -8 + i * 2, y = 0.4 + Math.sin((i / 8) * Math.PI) * 1.6; const pl = box(5, 0.35, 2.1, '#a0612e', 0, y, zz, 0.05); pl.rotation.x = -Math.cos((i / 8) * Math.PI) * 0.35; br.add(pl); }
+    for (const sx of [-2.6, 2.6]) for (let i = 0; i <= 8; i += 2) { const y = 0.4 + Math.sin((i / 8) * Math.PI) * 1.6; br.add(box(0.3, 1.8, 0.3, '#7a4a25', sx, y + 0.9, -8 + i * 2, 0.04)); }
+    for (const sx of [-2.6, 2.6]) for (let i = 0; i < 8; i++) { const y = 0.4 + Math.sin(((i + 0.5) / 8) * Math.PI) * 1.6; const rl = box(0.22, 0.22, 2.1, '#7a4a25', sx, y + 1.75, -7 + i * 2, 0.04); rl.rotation.x = -Math.cos(((i + 0.5) / 8) * Math.PI) * 0.35; br.add(rl); }
+  }
+  // dirt path from the back park down to the near bridge
+  const path = box(4, 0.12, 14, '#e2cc92', 0, 0.06, -80, 0); path.castShadow = false; scene.add(path);
+}
+
 export function buildWorld(scene, A) {
   const W = {};
   // sky
@@ -262,6 +309,7 @@ export function buildWorld(scene, A) {
   treeSpots.filter(([x, z]) => !(x > -6 && x < 52 && z > 32 && z < 64) && !(x > -28 && x < 28 && z < -44 && z > -76)).forEach(([x, z], i) => scene.add(makeTree(x, z, 0.9 + rnd(i) * 0.4, i)));
   buildPark(scene, A, W, 23, 48, 54, 30, true);
   buildPark(scene, A, W, 0, -60, 52, 26, false);
+  buildCreek(scene, W);
   for (let x = -100; x <= 100; x += 25) { const l = new THREE.Group(); l.add(cyl(0.2, 0.25, 7, '#2d2d38', 0, 3.5, 0), box(1.2, 0.6, 1.2, '#fff6c2', 0, 7.2, 0, 0.2, { emissive: '#ffe9a0', emissiveIntensity: 0.4 })); l.position.set(x + 3, 0, 10.5); scene.add(l); }
   // hills + far buildings
   for (let i = 0; i < 22; i++) {

@@ -613,7 +613,7 @@ export async function init(timing) {
     used.clear(); allChars.forEach((c) => { c.group.visible = false; c.reset(); c.group.rotation.set(0, 0, 0); c.legL.visible = c.legR.visible = true; });
     dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => { o.visible = false; });
     W.drawer.position.z = 0.2; W.bread.scale.setScalar(1); W.shirtMade.scale.setScalar(1); W.tmDoorL.position.x = -1.5; W.tmDoorR.position.x = 1.5; W.chair.rotation.x = 0;
-    W.setScreen('READY'); ticking(t); mood('day');
+    W.setScreen('READY'); ticking(t); mood('day'); W.creekTex.offset.x = -t * 0.12;
     SH[S.id](u, S.dur, S);
     // lip flap for side characters
     const sp2 = SPEAKER[S.who];
