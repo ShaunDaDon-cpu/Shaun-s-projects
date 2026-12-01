@@ -52,7 +52,7 @@ export async function init(timing) {
   const hairs = ['messy', 'spiky', 'long', 'slick', 'buzz', 'bun'];
   const hairCols = ['#2b1a10', '#5a3418', '#e8c34a', '#151515', '#b5522a', '#7a4a25'];
   const npcs = [];
-  for (let i = 0; i < 30; i++) npcs.push(new Char({ skin: skins[i % 6], shirt: shirts[i % 10], pants: pants[i % 5], hair: hairs[(i * 7) % 6], hairColor: hairCols[(i * 5) % 6], shoes: '#222', decal: i % 3 === 0 ? 'star' : null, expr: ['smile', 'happy', 'smile', 'grin'][i % 4] }));
+  for (let i = 0; i < 40; i++) npcs.push(new Char({ skin: skins[i % 6], shirt: shirts[i % 10], pants: pants[i % 5], hair: hairs[(i * 7) % 6], hairColor: hairCols[(i * 5) % 6], shoes: '#222', decal: i % 3 === 0 ? 'star' : null, expr: ['smile', 'happy', 'smile', 'grin'][i % 4] }));
   const allChars = [...Object.values(C), ...npcs];
   allChars.forEach((c) => scene.add(c.group));
 
@@ -190,6 +190,19 @@ export async function init(timing) {
     c.visible = true; c.position.set(x, 0.12, dir > 0 ? 2.6 : -2.6); c.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
   });
 
+  // people enjoying the park (npcs 30-39) + playground motion
+  const parkLife = () => {
+    W.swings.forEach((sw, i) => { sw.rotation.x = Math.sin(T * 2.6 + i * 1.7) * 0.55; });
+    W.merry.rotation.y = T * 1.6; W.seesaw.rotation.z = Math.sin(T * 2.2) * 0.2;
+    W.fountainJets.forEach((j, i) => { j.scale.y = 1 + Math.sin(T * 9 + i) * 0.15; });
+    for (let i = 30; i < 40; i++) {
+      const c = npcs[i]; const dir = i % 2 ? 1 : -1; const r = 7.5 + (i % 3) * 1.6;
+      const a = rnd(i * 13) * 6.28 + dir * 3.4 * T / r;
+      const s = put(c, V(23 + Math.cos(a) * r, 0.2, 48 + Math.sin(a) * r * 0.75), Math.atan2(-Math.sin(a) * dir, Math.cos(a) * 0.75 * dir));
+      s.walk = T * 8 + i; s.walkAmt = 0.8; s.expr = 'happy';
+    }
+  };
+
   // ---------- lighting moods ----------
   const mood = (m) => {
     if (m === 'sunset') { scene.background = W.skySunset; sun.color.set('#ffb878'); sun.intensity = 2.8; hemi.color.set('#ffdcc0'); hemi.groundColor.set('#b08a6a'); hemi.intensity = 1.75; scene.fog.color.set('#ffc9a0'); }
@@ -202,7 +215,7 @@ export async function init(timing) {
   const SH = {};
   SH[1] = (u, d, S) => {
     // wide aerial over the whole town -> zoom into the giant clock (the rule)
-    crowdWalk(0, 24); plazaCrowd(24, 30); traffic();
+    crowdWalk(0, 24); plazaCrowd(24, 30); traffic(); parkLife();
     const ang = 0.6 - u * 0.1;
     const A = [V(Math.sin(ang) * 150, 105, Math.cos(ang) * 150 - 20), V(0, 4, -18), 46];
     const B = [V(0, 24, -4), V(0, 22.6, -23.5), 44];
@@ -462,7 +475,7 @@ export async function init(timing) {
     if (u > tc) { tint('#ff0018', 0.16 * (Math.floor(u * 6) % 2)); bigText('ERROR!', W_OUT / 2, 420, seg(u, tc, tc + 0.3), '#ff3b3b', 150, 0.04); }
   };
   SH[28] = (u, d, S) => {
-    P.stalls.visible = true; if (u > w(S, 'whole')) traffic();
+    P.stalls.visible = true; if (u > w(S, 'whole')) { traffic(); parkLife(); }
     const tw2 = w(S, 'whole');
     stallSpots.forEach(([x, z], i) => { if (i >= 30) return; const c = npcs[i % 30]; const s = put(c, V(x, 0.3, z + (z > 0 ? 2.2 : -2.2)), z > 0 ? Math.PI : 0); s.expr = 'happy'; s.armL = [-1.2 + Math.sin(T * 12 + i) * 0.3, 0]; s.armR = [-1.2 - Math.sin(T * 12 + i) * 0.3, 0]; });
     for (let i = 18; i < 30; i++) { const c = npcs[i]; const s = put(c, V(-40 + (i - 18) * 7, 0.32, -15 + (i % 2) * 2), Math.PI * (i % 2)); s.expr = 'happy'; s.armL = [-1.2, 0]; s.armR = [-1.2 + Math.sin(T * 10 + i) * 0.4, 0]; }

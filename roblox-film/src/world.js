@@ -110,6 +110,59 @@ function buildGarage(S) {
   S.add(box(0.06, 2.2, 0.06, '#333', 26, 10.9, 0.5, 0), box(3.2, 0.3, 0.8, mat('#ffffff', { emissive: '#fff6d8', emissiveIntensity: 1.0 }), 26, 9.7, 0.5, 0.05));
 }
 
+// Town park: paths, fountain, pond, playground, benches, flowers, trees
+function buildPark(scene, A, W, cx, cz, w, d, full) {
+  const P = new THREE.Group(); P.position.set(cx, 0, cz); scene.add(P);
+  const lawn = box(w, 0.1, d, '#7ee070', 0, 0.05, 0, 0); lawn.castShadow = false; P.add(lawn);
+  const pathM = mat('#f2d9a6');
+  const path = (pw, pd, x, z, ry = 0) => { const m = box(pw, 0.14, pd, pathM, x, 0.1, z, 0); m.rotation.y = ry; m.castShadow = false; P.add(m); };
+  path(w, 3, 0, 0); path(3, d, 0, 0); path(Math.hypot(w, d) * 0.45, 2.4, -w * 0.2, -d * 0.2, Math.atan2(d, w));
+  // central fountain plaza
+  P.add(cyl(6, 6, 0.16, '#efe6d2', 0, 0.12, 0, 32), cyl(3.4, 3.6, 1.0, '#d9d4c8', 0, 0.6, 0, 24), cyl(3.0, 3.0, 0.2, '#57b8ff', 0, 1.05, 0, 24), cyl(0.5, 0.7, 2.6, '#d9d4c8', 0, 2.2, 0, 12), cyl(1.2, 0.6, 0.4, '#d9d4c8', 0, 3.4, 0, 16));
+  W.fountainJets = W.fountainJets || [];
+  const jet = cyl(0.25, 0.4, 1.4, new THREE.MeshStandardMaterial({ color: '#bfe8ff', transparent: true, opacity: 0.7, emissive: '#5ab0e0', emissiveIntensity: 0.3 }), 0, 4.2, 0, 10); P.add(jet); W.fountainJets.push(jet);
+  // pond with lily pads + ducks
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshStandardMaterial({ color: '#46a8f0', roughness: 0.15, metalness: 0.1 }));
+  pond.rotation.x = -Math.PI / 2; pond.scale.set(full ? 7 : 9, full ? 4.5 : 5.5, 1); pond.position.set(-w * 0.28, 0.13, d * 0.22); P.add(pond);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.06, 6, 40), mat('#cfc6b0')); rim.rotation.x = -Math.PI / 2; rim.scale.copy(pond.scale); rim.position.copy(pond.position); P.add(rim);
+  for (let i = 0; i < 5; i++) { const lp = cyl(0.6, 0.6, 0.05, '#3fae4a', pond.position.x + (rnd(i + 3) - 0.5) * 9, 0.18, pond.position.z + (rnd(i + 7) - 0.5) * 5, 12); lp.castShadow = false; P.add(lp); }
+  for (let i = 0; i < 3; i++) { const dk = new THREE.Group(); dk.add(box(0.9, 0.5, 0.6, '#ffe14d', 0, 0.35, 0, 0.2), box(0.45, 0.45, 0.45, '#ffe14d', 0.45, 0.75, 0, 0.18), box(0.3, 0.12, 0.25, '#ff8a1f', 0.8, 0.72, 0, 0.04)); dk.position.set(pond.position.x - 2 + i * 1.8, 0.1, pond.position.z + (i - 1) * 0.9); dk.rotation.y = i; P.add(dk); }
+  // flower beds
+  const fcols = ['#ff4d6d', '#ffd23b', '#c86bff', '#ff8a1f', '#ffffff'];
+  for (const [fx, fz] of [[-w * 0.12, -4.5], [w * 0.12, -4.5], [-w * 0.12, 4.5], [w * 0.12, 4.5]]) { P.add(box(5, 0.5, 2.2, '#7a4a25', fx, 0.25, fz, 0.1)); for (let i = 0; i < 10; i++) P.add(sphere(0.32, fcols[i % 5], fx - 2 + (i % 5), 0.75, fz - 0.5 + Math.floor(i / 5))); }
+  // benches + lamps along the paths
+  const bench = (x, z, ry) => { const b = new THREE.Group(); b.add(box(3.2, 0.25, 1.1, '#a0612e', 0, 1.1, 0, 0.05), box(3.2, 1.0, 0.2, '#a0612e', 0, 1.7, -0.5, 0.05), box(0.2, 1.0, 1.0, '#333', -1.4, 0.55, 0, 0), box(0.2, 1.0, 1.0, '#333', 1.4, 0.55, 0, 0)); b.position.set(x, 0.1, z); b.rotation.y = ry; P.add(b); };
+  bench(-w * 0.3, -2.6, 0); bench(w * 0.3, -2.6, 0); bench(-w * 0.3, 2.6, Math.PI); bench(w * 0.3, 2.6, Math.PI); bench(2.6, -d * 0.3, -Math.PI / 2);
+  for (const [lx, lz] of [[-w * 0.42, 2.2], [w * 0.42, 2.2], [-w * 0.15, -2.2], [w * 0.15, 2.2], [2.2, d * 0.35]]) P.add(cyl(0.15, 0.2, 5, '#2d2d38', lx, 2.5, lz), box(0.9, 0.5, 0.9, '#fff6c2', lx, 5.2, lz, 0.15, { emissive: '#ffe9a0', emissiveIntensity: 0.4 }));
+  // trees + hedge border
+  const tspots = full ? [[-w * 0.42, -d * 0.36], [-w * 0.1, -d * 0.4], [w * 0.2, -d * 0.4], [w * 0.44, -d * 0.1], [w * 0.4, d * 0.4], [w * 0.05, d * 0.38], [-w * 0.44, d * 0.05], [-w * 0.05, d * 0.15]] : [[-w * 0.42, -d * 0.3], [w * 0.3, -d * 0.35], [w * 0.42, d * 0.3], [w * 0.1, d * 0.4], [-w * 0.05, -d * 0.38]];
+  tspots.forEach(([x, z], i) => P.add(makeTree(x, z, 0.9 + rnd(i + 11) * 0.5, i)));
+  for (let x = -w / 2 + 2; x < w / 2; x += 4.5) for (const z of [-d / 2, d / 2]) { if (Math.abs(x) < 3) continue; const b = kenney(A, 'bush_large', 7, '#4fc24c', true); b.position.set(x, 0, z); b.rotation.y = x; P.add(b); }
+  for (let z = -d / 2 + 4; z < d / 2; z += 4.5) for (const x of [-w / 2, w / 2]) { if (Math.abs(z) < 3) continue; const b = kenney(A, 'bush_large', 7, '#4fc24c', true); b.position.set(x, 0, z); b.rotation.y = z; P.add(b); }
+  if (!full) return P;
+  // playground on sand
+  const pg = new THREE.Group(); pg.position.set(w * 0.27, 0, d * 0.22); P.add(pg);
+  const sand = box(16, 0.12, 11, '#f3dc9a', 0, 0.08, 0, 0); sand.castShadow = false; pg.add(sand);
+  // slide
+  pg.add(box(2.4, 4.2, 2.4, '#ff4d6d', -5, 2.1, -2.5, 0.2), box(2.8, 0.3, 2.8, '#ffd23b', -5, 4.35, -2.5, 0.05));
+  const sl = box(1.8, 0.25, 6.2, '#3bb4ff', -5, 2.3, 0.9, 0.1); sl.rotation.x = 0.62; pg.add(sl);
+  for (let i = 0; i < 5; i++) pg.add(box(1.6, 0.15, 0.15, '#666', -5, 0.6 + i * 0.75, -3.9, 0));
+  // swing set
+  const sf = mat('#e63946'); pg.add(box(7, 0.35, 0.35, sf, 2.6, 5, -3, 0.1));
+  for (const x of [-0.8, 6]) for (const z of [-4.2, -1.8]) { const l = box(0.3, 5.3, 0.3, sf, x, 2.5, z, 0.05); l.rotation.x = z < -3 ? 0.22 : -0.22; pg.add(l); }
+  W.swings = W.swings || [];
+  for (const x of [1.3, 3.9]) { const sw = new THREE.Group(); sw.position.set(x, 5, -3); sw.add(box(0.06, 3.6, 0.06, '#444', -0.6, -1.8, 0, 0), box(0.06, 3.6, 0.06, '#444', 0.6, -1.8, 0, 0), box(1.5, 0.2, 0.7, '#ffd23b', 0, -3.65, 0, 0.05)); pg.add(sw); W.swings.push(sw); }
+  // merry-go-round + see-saw
+  const mgr = new THREE.Group(); mgr.position.set(4, 0, 3); mgr.add(cyl(2.4, 2.4, 0.35, '#7b2bd1', 0, 0.6, 0, 24), cyl(0.2, 0.2, 1.6, '#ffd23b', 0, 1.4, 0, 8)); for (let i = 0; i < 4; i++) { const h = box(0.12, 0.9, 0.12, '#ffd23b', Math.cos(i * Math.PI / 2) * 1.8, 1.2, Math.sin(i * Math.PI / 2) * 1.8, 0); mgr.add(h); } pg.add(mgr); W.merry = mgr;
+  pg.add(box(0.6, 0.9, 0.6, '#555', -2, 0.45, 3.5, 0.05)); const ss = box(6, 0.25, 0.8, '#20c9b0', -2, 1.0, 3.5, 0.08); ss.rotation.z = 0.18; pg.add(ss); W.seesaw = ss;
+  // picnic tables
+  for (const [x, z] of [[-w * 0.3, -d * 0.25], [-w * 0.16, -d * 0.3]]) { const t = new THREE.Group(); t.add(box(4, 0.25, 2.2, '#c98d55', 0, 2.2, 0, 0.05), box(4, 0.2, 0.7, '#c98d55', 0, 1.2, 1.6, 0.05), box(4, 0.2, 0.7, '#c98d55', 0, 1.2, -1.6, 0.05), box(0.25, 2.2, 3.6, '#8a5a32', -1.5, 1.1, 0, 0), box(0.25, 2.2, 3.6, '#8a5a32', 1.5, 1.1, 0, 0)); t.position.set(x, 0.1, z); P.add(t); }
+  // park sign at the entrance facing the street
+  const sg = new THREE.Group(); sg.add(box(0.4, 4, 0.4, '#6b3f1f', -3.2, 2, 0, 0), box(0.4, 4, 0.4, '#6b3f1f', 3.2, 2, 0, 0)); const sp = plane(7, 1.8, signTex('TOWN PARK', '#2f9e55', '#ffffff', 1024, 256)); sp.position.set(0, 4.3, 0.25); sg.add(sp, box(7.2, 2, 0.3, '#2f9e55', 0, 4.3, 0, 0.05));
+  sg.position.set(0, 0, -d / 2 - 0.5); sg.rotation.y = Math.PI; P.add(sg);
+  return P;
+}
+
 export function buildWorld(scene, A) {
   const W = {};
   // sky
@@ -206,7 +259,9 @@ export function buildWorld(scene, A) {
 
   // trees & lamps
   const treeSpots = [[-60, 12], [-20, 12], [16, 12], [44, 13], [86, 13], [-84, -14], [-56, -14], [-26, -15], [22, -15], [52, -14], [84, -15], [-120, 30], [120, 30], [-120, -40], [130, -30], [-6, 14], [-45, 40], [-10, 42], [20, 40], [60, 45]];
-  treeSpots.forEach(([x, z], i) => scene.add(makeTree(x, z, 0.9 + rnd(i) * 0.4, i)));
+  treeSpots.filter(([x, z]) => !(x > -6 && x < 52 && z > 32 && z < 64) && !(x > -28 && x < 28 && z < -44 && z > -76)).forEach(([x, z], i) => scene.add(makeTree(x, z, 0.9 + rnd(i) * 0.4, i)));
+  buildPark(scene, A, W, 23, 48, 54, 30, true);
+  buildPark(scene, A, W, 0, -60, 52, 26, false);
   for (let x = -100; x <= 100; x += 25) { const l = new THREE.Group(); l.add(cyl(0.2, 0.25, 7, '#2d2d38', 0, 3.5, 0), box(1.2, 0.6, 1.2, '#fff6c2', 0, 7.2, 0, 0.2, { emissive: '#ffe9a0', emissiveIntensity: 0.4 })); l.position.set(x + 3, 0, 10.5); scene.add(l); }
   // hills + far buildings
   for (let i = 0; i < 22; i++) {
