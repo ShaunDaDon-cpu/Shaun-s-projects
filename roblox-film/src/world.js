@@ -223,7 +223,7 @@ export function buildWorld(scene, A) {
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), mat('#5cc85a'));
   grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; scene.add(grass);
   const road = (w, d, x, z) => { const m = box(w, 0.12, d, '#4a4d57', x, 0.06, z, 0); m.castShadow = false; scene.add(m); };
-  const walk = (w, d, x, z) => { const m = box(w, 0.3, d, '#e7e3da', x, 0.15, z, 0.05); m.castShadow = false; scene.add(m); };
+  const walk = (w, d, x, z) => { const m = box(w, 0.3, d, '#dcc08f', x, 0.15, z, 0.05); m.castShadow = false; scene.add(m); };
   road(260, 12, 0, 0); road(12, 200, -110, 0); road(12, 200, 110, 0);
   walk(260, 4, 0, -8); walk(260, 4, 0, 8);
   for (let x = -125; x < 130; x += 8) { const m = box(3, 0.13, 0.4, '#ffd84a', x, 0.07, 0, 0); m.castShadow = false; scene.add(m); }
