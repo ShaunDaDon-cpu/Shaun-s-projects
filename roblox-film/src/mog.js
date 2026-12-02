@@ -47,7 +47,7 @@ export async function init(timing) {
     marlax: new Char({ skin: '#c98b5e', shirt: '#9c4a24', decal: 'sweater', pants: '#2a2420', hair: 'crop', hairColor: '#f1ece0', shoes: '#f4f4f4', silverCross: true, earrings: true, faceStyle: 'chisel', eyeColor: '#2fae6a', expr: 'neutral' }),
     marlaxShades: new Char({ skin: '#c98b5e', shirt: '#9c4a24', decal: 'sweater', pants: '#2a2420', hair: 'crop', hairColor: '#f1ece0', shoes: '#f4f4f4', silverCross: true, earrings: true, faceStyle: 'chisel', eyeColor: '#2fae6a', roundShades: true, expr: 'grin' }),
     duelA: new Char({ skin: '#f6d2b8', shirt: '#1a1a1e', pants: '#2a2a30', hair: 'wavy', hairColor: '#241812', shoes: '#f4f4f4', faceStyle: 'chisel', eyeColor: '#6fa8dc', faceExtras: 'stubble', expr: 'neutral' }),
-    duelB: new Char({ skin: '#d6a06e', shirt: '#9a8270', pants: '#2a2420', hair: 'crop', hairColor: '#e2c27a', shoes: '#f4f4f4', faceStyle: 'chisel', eyeColor: '#a07a3a', faceExtras: 'freckles,goatee', earrings: true, goldChain: true, expr: 'neutral' }),
+    duelB: new Char({ skin: '#82522f', shirt: '#f4f4f4', pants: '#2a2a30', hair: 'lineup', hairColor: '#0f0a07', shoes: '#f4f4f4', faceStyle: 'chisel', eyeColor: '#b47a2c', expr: 'neutral' }),
     ref: new Char({ skin: '#f1c27d', shirt: '#ffffff', decal: 'stripes', pants: '#111111', hair: 'buzz', hairColor: '#3a2a1a', shoes: '#111', cap: '#111111', expr: 'determined' }),
     barber: new Char({ skin: '#e0ac69', shirt: '#ffffff', decal: 'apron', pants: '#2f2f38', hair: 'slick', hairColor: '#151515', shoes: '#111', mustache: '#151515', expr: 'smug' }),
     mullet: new Char({ skin: '#ffdbac', shirt: '#ff4fa0', decal: 'star', pants: '#2d3a6a', hair: 'mullet', hairColor: '#e8c34a', shoes: '#fff', expr: 'smug' }),
