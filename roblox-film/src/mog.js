@@ -84,7 +84,23 @@ export async function init(timing) {
     g.strokeStyle = '#3a2020'; g.lineWidth = 5; g.beginPath(); g.moveTo(w * 0.5, h * 0.7); g.quadraticCurveTo(w * 0.44, h * 0.8, w * 0.38, h * 0.74); g.moveTo(w * 0.5, h * 0.7); g.quadraticCurveTo(w * 0.56, h * 0.8, w * 0.62, h * 0.74); g.stroke();
     g.strokeStyle = 'rgba(60,40,40,0.7)'; g.lineWidth = 3; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(w * 0.5 + s * 40, h * 0.7 + i * 6); g.lineTo(w * 0.5 + s * 110, h * 0.64 + i * 14); g.stroke(); }
   });
-  const CAT_FACES = { neutral: catFace('neutral'), smug: catFace('smug'), wink: catFace('wink') };
+  // cougar-style glare for the ending: heavy slanted lids, narrowed yellow eyes, furrowed brow, white muzzle
+  const menaceFace = () => canvasTex(256, 220, (g, w, h) => {
+    const mz = g.createRadialGradient(w * 0.5, h * 0.8, 8, w * 0.5, h * 0.8, 80); mz.addColorStop(0, 'rgba(255,255,255,0.95)'); mz.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = mz; g.beginPath(); g.ellipse(w * 0.5, h * 0.8, 78, 46, 0, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(70,40,30,0.75)'; g.lineCap = 'round'; g.lineWidth = 6; g.beginPath(); g.moveTo(w * 0.47, h * 0.06); g.quadraticCurveTo(w * 0.44, h * 0.22, w * 0.46, h * 0.33); g.moveTo(w * 0.53, h * 0.06); g.quadraticCurveTo(w * 0.56, h * 0.22, w * 0.54, h * 0.33); g.stroke();
+    for (const sd of [-1, 1]) {
+      const x = w * 0.5 + sd * w * 0.2, y = h * 0.44;
+      g.save(); g.beginPath(); g.moveTo(x - sd * 34, y + 6); g.quadraticCurveTo(x, y - 10, x + sd * 34, y - 8); g.quadraticCurveTo(x, y + 18, x - sd * 34, y + 6); g.closePath(); g.fillStyle = '#e6e46a'; g.fill(); g.clip();
+      g.fillStyle = '#c2b83a'; g.beginPath(); g.arc(x, y + 4, 14, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.ellipse(x, y + 3, 4, 10, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 5, y - 1, 3, 0, 7); g.fill(); g.restore();
+      g.strokeStyle = '#1b1210'; g.lineWidth = 9; g.beginPath(); g.moveTo(x - sd * 40, y + 10); g.quadraticCurveTo(x, y - 12, x + sd * 38, y - 10); g.stroke();
+      g.lineWidth = 4; g.beginPath(); g.moveTo(x - sd * 30, y + 12); g.quadraticCurveTo(x, y + 20, x + sd * 30, y + 2); g.stroke();
+      g.strokeStyle = 'rgba(60,35,25,0.8)'; g.lineWidth = 8; g.beginPath(); g.moveTo(x - sd * 38, y - 4); g.lineTo(x + sd * 36, y - 26); g.stroke();
+    }
+    g.fillStyle = '#e8828a'; g.strokeStyle = '#5a2a2a'; g.lineWidth = 4; g.beginPath(); g.moveTo(w * 0.42, h * 0.62); g.lineTo(w * 0.58, h * 0.62); g.lineTo(w * 0.5, h * 0.73); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = '#3a2020'; g.lineWidth = 4; g.beginPath(); g.moveTo(w * 0.5, h * 0.73); g.lineTo(w * 0.5, h * 0.8); g.moveTo(w * 0.42, h * 0.84); g.quadraticCurveTo(w * 0.5, h * 0.8, w * 0.58, h * 0.84); g.stroke();
+    g.strokeStyle = 'rgba(245,245,245,0.9)'; g.lineWidth = 2.5; for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(w * 0.5 + sd * 34, h * 0.76 + i * 5); g.lineTo(w * 0.5 + sd * 128, h * 0.66 + i * 16); g.stroke(); }
+  });
+  const CAT_FACES = { neutral: catFace('neutral'), smug: catFace('smug'), wink: catFace('wink'), menace: menaceFace() };
   function makeCat() {
     const g = new THREE.Group(); const skin = mat('#e8b4a4', { roughness: 0.55 }), pink = mat('#f0a0a8');
     g.add(box(1.0, 0.95, 1.9, skin, 0, 1.15, 0, 0.35));
@@ -94,7 +110,15 @@ export async function init(timing) {
     for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.75, 4), skin); e.position.set(s * 0.38, 0.78, -0.05); e.rotation.set(0, Math.PI / 4, s * -0.25); head.add(e); const ei = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.5, 4), pink); ei.position.set(s * 0.38, 0.74, 0.07); ei.rotation.set(0, Math.PI / 4, s * -0.25); head.add(ei); }
     const fm = new THREE.MeshBasicMaterial({ map: CAT_FACES.smug, transparent: true }); fm.toneMapped = false;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.99), fm); face.position.z = 0.505; head.add(face);
-    const shades = new THREE.Group(); shades.add(box(1.2, 0.3, 0.08, '#111', 0, 0.06, 0.55, 0.06, { metalness: 0.6, roughness: 0.2 }), box(0.2, 0.08, 0.06, '#111', 0, 0.1, 0.58, 0)); head.add(shades);
+    const shades = new THREE.Group();
+    { const lensT = canvasTex(128, 96, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a2f45'); gr.addColorStop(0.55, '#07080c'); gr.addColorStop(1, '#1a2238'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.moveTo(w * 0.12, h * 0.15); g.lineTo(w * 0.42, h * 0.15); g.lineTo(w * 0.22, h * 0.7); g.lineTo(w * 0.06, h * 0.7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(w * 0.5, h * 0.2, w * 0.08, h * 0.4); });
+      const lensShape = new THREE.Shape(); lensShape.moveTo(-0.3, 0.17); lensShape.lineTo(0.3, 0.17); lensShape.quadraticCurveTo(0.33, -0.05, 0.18, -0.19); lensShape.quadraticCurveTo(0, -0.24, -0.2, -0.17); lensShape.quadraticCurveTo(-0.33, -0.05, -0.3, 0.17);
+      const lensGeo = new THREE.ShapeGeometry(lensShape); const uv = lensGeo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (uv.getX(k) + 0.33) / 0.66, (uv.getY(k) + 0.24) / 0.41);
+      const frameM = mat('#111111', { metalness: 0.5, roughness: 0.25 });
+      for (const sx of [-0.31, 0.31]) { const L = new THREE.Mesh(lensGeo, new THREE.MeshStandardMaterial({ map: lensT, metalness: 0.7, roughness: 0.08 })); L.position.set(sx, 0.08, 0.56); shades.add(L); const rim = new THREE.Mesh(new THREE.ShapeGeometry(lensShape), frameM); rim.scale.set(1.12, 1.15, 1); rim.position.set(sx, 0.08, 0.552); shades.add(rim); }
+      shades.add(box(1.32, 0.08, 0.06, frameM, 0, 0.24, 0.56, 0.02), box(0.16, 0.05, 0.05, frameM, 0, 0.15, 0.57, 0.01));
+      for (const sx of [-1, 1]) shades.add(box(0.05, 0.06, 0.7, frameM, sx * 0.64, 0.2, 0.22, 0.01)); }
+    head.add(shades);
     const tail = new THREE.Group(); tail.position.set(0, 1.35, -0.95); const t1 = cyl(0.09, 0.12, 1.0, skin, 0, 0.45, -0.1, 8); t1.rotation.x = -0.5; tail.add(t1); const t2 = cyl(0.06, 0.09, 0.8, skin, 0, 1.05, -0.05, 8); t2.rotation.x = 0.5; tail.add(t2); g.add(tail);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     scene.add(g);
@@ -105,7 +129,7 @@ export async function init(timing) {
     cat.g.visible = true; cat.g.position.copy(p); cat.g.rotation.set(0, yaw, 0); cat.g.scale.setScalar(opts.scale || 1.25);
     const wph = opts.walk || 0, wa = opts.walkAmt || 0; cat.legs.forEach((l, i) => { l.rotation.x = Math.sin(wph + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI : 0)) * 0.6 * wa; });
     cat.head.rotation.set(opts.pitch || -0.05, opts.headYaw || 0, 0); cat.tail.rotation.z = Math.sin(T * 3) * 0.3;
-    cat.fm.map = CAT_FACES[opts.face || 'smug']; cat.shades.visible = !!opts.shades;
+    cat.fm.map = CAT_FACES[opts.face || 'smug']; cat.shades.visible = !!opts.shades; cat.shades.position.set(0, 0, 0); cat.shades.rotation.set(0, 0, 0);
   };
 
   // ---------------- props ----------------
@@ -615,13 +639,14 @@ export async function init(timing) {
     const lift = easeOut(seg(u, 0, 0.7));
     const h1 = onStage(npcs[2], -0.75, 0, 0); h1.armL = [-3.0, 0]; h1.armR = [-3.0, 0]; h1.expr = 'grin';
     const h2 = onStage(npcs[3], 0.75, 0, 0); h2.armL = [-3.0, 0]; h2.armR = [-3.0, 0]; h2.expr = 'grin';
-    const wink = u > d * 0.55 && u < d * 0.75;
-    catPose(ar(0, 0.62 + lerp(0.5, 5.8, lift), 0), 0, { shades: u < d * 0.45, face: wink ? 'wink' : 'smug', pitch: -0.05 });
-    const zoom = ease(seg(u, d * 0.35, d * 0.6));
-    camSet(ar(0, lerp(6.5, 9.4, zoom), lerp(12, 5.2, zoom)), ar(0, lerp(6, 8.4, zoom), 0), lerp(50, 34, zoom));
-    confetti(u / d);
-    if (wink) { const [x, y] = toScreen(cat.head.localToWorld(V(0.3, 0.1, 0.6))); sparkle(x, y, 60, T * 3); }
-    tint('#000000', seg(u, d - 0.9, d - 0.1));
+    const off = seg(u, d * 0.42, d * 0.62);
+    catPose(ar(0, 0.62 + lerp(0.5, 5.8, lift), 0), 0, { shades: off < 1, face: off > 0.5 ? 'menace' : 'smug', pitch: lerp(-0.05, 0.12, off) });
+    cat.shades.position.y = -off * 0.9; cat.shades.rotation.x = off * 0.5;
+    const zoom = ease(seg(u, d * 0.35, d * 0.75));
+    camSet(ar(0, lerp(6.5, 9.1, zoom), lerp(12, 6.6, zoom)), ar(0, lerp(6, 8.9, zoom), 0), lerp(50, 34, zoom));
+    if (zoom < 0.5) confetti(u / d);
+    if (off >= 1) { ov(() => { const g = X.createRadialGradient(W_OUT / 2, H_OUT / 2, H_OUT * 0.18, W_OUT / 2, H_OUT / 2, H_OUT * 0.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); X.fillStyle = g; X.fillRect(0, 0, W_OUT, H_OUT); }); }
+    tint('#000000', seg(u, d - 0.7, d - 0.05));
   };
 
   // ---------------- captions ----------------
