@@ -46,6 +46,8 @@ export async function init(timing) {
     jayCut: new Char({ ...jayLook, hair: 'bowl', backpack: '#ffb703' }),
     marlax: new Char({ skin: '#c98b5e', shirt: '#9c4a24', decal: 'sweater', pants: '#2a2420', hair: 'crop', hairColor: '#f1ece0', shoes: '#f4f4f4', silverCross: true, earrings: true, faceStyle: 'chisel', eyeColor: '#2fae6a', expr: 'neutral' }),
     marlaxShades: new Char({ skin: '#c98b5e', shirt: '#9c4a24', decal: 'sweater', pants: '#2a2420', hair: 'crop', hairColor: '#f1ece0', shoes: '#f4f4f4', silverCross: true, earrings: true, faceStyle: 'chisel', eyeColor: '#2fae6a', roundShades: true, expr: 'grin' }),
+    duelA: new Char({ skin: '#f6d2b8', shirt: '#1a1a1e', pants: '#2a2a30', hair: 'wavy', hairColor: '#241812', shoes: '#f4f4f4', faceStyle: 'chisel', eyeColor: '#6fa8dc', faceExtras: 'stubble', expr: 'neutral' }),
+    duelB: new Char({ skin: '#d6a06e', shirt: '#9a8270', pants: '#2a2420', hair: 'crop', hairColor: '#e2c27a', shoes: '#f4f4f4', faceStyle: 'chisel', eyeColor: '#a07a3a', faceExtras: 'freckles,goatee', earrings: true, goldChain: true, expr: 'neutral' }),
     ref: new Char({ skin: '#f1c27d', shirt: '#ffffff', decal: 'stripes', pants: '#111111', hair: 'buzz', hairColor: '#3a2a1a', shoes: '#111', cap: '#111111', expr: 'determined' }),
     barber: new Char({ skin: '#e0ac69', shirt: '#ffffff', decal: 'apron', pants: '#2f2f38', hair: 'slick', hairColor: '#151515', shoes: '#111', mustache: '#151515', expr: 'smug' }),
     mullet: new Char({ skin: '#ffdbac', shirt: '#ff4fa0', decal: 'star', pants: '#2d3a6a', hair: 'mullet', hairColor: '#e8c34a', shoes: '#fff', expr: 'smug' }),
@@ -280,7 +282,7 @@ export async function init(timing) {
   const SH = {};
   SH[1] = (u, d, S) => {
     P.arena.visible = true; crowd(); crowdWalk(0, 6, [-110, -30]);
-    const a = onStage(npcs[0], -1.0, 0, Math.PI / 2); a.expr = 'determined'; const b = onStage(npcs[1], 1.0, 0, -Math.PI / 2); b.expr = 'determined';
+    const a = onStage(C.duelA, -1.6, 0, Math.PI / 2 - 0.45); a.expr = 'determined'; const b = onStage(C.duelB, 1.6, 0, -Math.PI / 2 + 0.45); b.expr = 'determined';
     const ang = 0.7 - u * 0.08;
     const A = [V(Math.sin(ang) * 140, 95, Math.cos(ang) * 140 - 14), V(0, 2, -14), 46];
     const B = [V(4, 9, 8), V(0, 3, -14), 46];
@@ -289,9 +291,9 @@ export async function init(timing) {
   };
   SH[2] = (u, d, S) => {
     P.arena.visible = true; crowd();
-    const a = onStage(npcs[0], -0.9, 0, Math.PI / 2); a.expr = 'determined'; a.headPitch = Math.sin(T * 3) * 0.05; const b = onStage(npcs[1], 0.9, 0, -Math.PI / 2); b.expr = 'angry';
+    const a = onStage(C.duelA, -1.35, 0, Math.PI / 2 - 0.5); a.expr = 'determined'; a.headPitch = Math.sin(T * 3) * 0.04; a.headYaw = -0.15; const b = onStage(C.duelB, 1.35, 0, -Math.PI / 2 + 0.5); b.expr = 'angry'; b.headYaw = 0.15;
     const tb = w(S, 'whoever'); if (u > tb) { a.expr = 'smug'; b.expr = 'shock'; }
-    camLerp([ar(0.3, 5.6, 12.5), ar(0, 3.8, 0), 46], [ar(0.2, 5.4, 11.0), ar(0, 3.9, 0), 44], ease(u / d));
+    camLerp([ar(0, 5.4, 14.5), ar(0, 4.2, 0), 42], [ar(0, 5.4, 13.6), ar(0, 4.3, 0), 41], ease(u / d));
     bigText('VS', W_OUT / 2, 640, seg(u, 0.1, 0.4), '#ff3b6b', 150, 0);
     pill('WINNER!', 380, 420, seg(u, tb + 0.6, tb + 1.0), '#22b04a', '#fff', 70);
   };
