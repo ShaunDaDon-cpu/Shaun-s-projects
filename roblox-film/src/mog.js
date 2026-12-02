@@ -391,8 +391,7 @@ export async function init(timing) {
     const startJ = ar(1.45, 0.62, 0.2), startC = ar(-1.5, 1.25, 0);
     const j = put(C.jay, startJ.clone().lerp(sunPos, fly), -Math.PI / 2 + 0.8); j.expr = u < tl ? 'cry' : 'shock'; j.hunch = 0; j.headYaw = 0.2;
     if (u > tl) { j.armL = [-3.0, 0.4]; j.armR = [-3.0, 0.4]; j.legs = [0.4, -0.4]; C.jay.group.rotation.order = 'YXZ'; C.jay.group.rotation.z = (u - tl) * 9; C.jay.group.rotation.x = (u - tl) * 4; }
-    catPose(startC.clone().lerp(sunPos.clone().add(V(3, 2, 0)), fly), Math.PI / 2 - 0.5 + (u > tl ? (u - tl) * 8 : 0), { face: 'smug', pitch: -0.15 });
-    if (u > tl) cat.g.rotation.x = (u - tl) * 7;
+    catPose(startC, Math.PI / 2 - 0.5, { face: 'smug', pitch: u > tl ? -0.6 : -0.15 });
     P.sunReal.visible = true; P.sunReal.position.copy(sunPos);
     const look = easeOut(seg(u, tl - 0.1, tl + 0.5));
     camSet(ar(0, lerp(5.0, 3.0, look), lerp(15.0, 17.0, look)), ar(lerp(0, -3, look), lerp(3.9, 40, look), lerp(0, -40, look)), lerp(44, 52, look));
@@ -402,11 +401,8 @@ export async function init(timing) {
   // cushion for the cat
   const cushion = new THREE.Group(); cushion.add(box(2.4, 0.6, 2.4, '#c1121f', 0, 0, 0, 0.25)); for (const [x, z] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) cushion.add(sphere(0.18, '#ffd23b', x, -0.05, z)); prop(cushion, 'cushion');
   SH[12] = (u, d, S) => {
-    // still in the flashback: the crowd points, Jay turns his back, two guys toss the cat in the air
+    // still in the flashback: the crowd points while two guys toss the cat in the air
     P.arena.visible = true; crowd({ point: true });
-    const turn = ease(seg(u, 0.05, 0.6));
-    const j = onStage(C.jay, lerp(1.45, 1.9, seg(u, 0.5, d)), lerp(0.2, -0.8, seg(u, 0.5, d)), lerp(-Math.PI / 2 + 0.8, Math.PI + 0.2, turn)); j.expr = 'cry'; j.hunch = 0;
-    j.walk = T * 6; j.walkAmt = seg(u, 0.55, 0.7);
     const toss = (u * 1.35) % 1, up = Math.sin(toss * Math.PI);
     const h1 = onStage(npcs[2], -2.3, 0, Math.PI / 2 - 0.4), h2 = onStage(npcs[3], -0.7, 0, -Math.PI / 2 + 0.4);
     for (const h of [h1, h2]) { const arm = -2.4 - (1 - up) * 0.5; h.armL = [arm, 0.15]; h.armR = [arm, 0.15]; h.expr = 'grin'; h.bob = (1 - up) * 0.15; }
