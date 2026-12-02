@@ -526,7 +526,7 @@ export async function init(timing) {
     } else {
       const j = cafeteria({ shock: true }); j.expr = 'shock'; j.headPitch = -0.05;
       const pk = easeOut(seg(u, cut, cut + 0.15));
-      camSet(cf(3.4, 3.8, lerp(-2.5, -4.6, pk)), cf(3.4, 3.6, -8.1), lerp(44, 32, pk));
+      camSet(cf(3.4, 5.0, lerp(-1.2, -3.6, pk)), cf(3.4, 4.85, -8.1), lerp(46, 36, pk));
       shake = 0.15 * (1 - seg(u, cut, cut + 0.5));
       tint('#ffffff', 0.7 * (1 - seg(u, cut, cut + 0.12)));
       bigText('*RECORD SCRATCH*', W_OUT / 2, 420, seg(u, cut, cut + 0.2), '#ffffff', 80, -0.04);
