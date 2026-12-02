@@ -359,18 +359,18 @@ export async function init(timing) {
   };
   const flashStage = (u, d, foe, foeExpr, armsFn) => {
     P.arena.visible = true; crowd();
-    const j = onStage(C.jay, 1.0, 0, -Math.PI / 2); j.expr = u > d * 0.45 ? 'cry' : 'worried'; j.hunch = lerp(0, 0.45, seg(u, d * 0.4, d * 0.7));
-    if (foe) { const f = onStage(foe, -1.0, 0, Math.PI / 2); f.expr = foeExpr; armsFn && armsFn(f); }
-    camLerp([ar(-0.8, 5.2, 12.5), ar(0, 3.6, 0), 46], [ar(-0.6, 5.0, 11.0), ar(0, 3.7, 0), 44], ease(u / d));
+    const j = onStage(C.jay, 1.35, 0, -Math.PI / 2 + 0.75); j.expr = u > d * 0.45 ? 'cry' : 'worried'; j.hunch = 0; j.headYaw = 0.2;
+    if (foe) { const f = onStage(foe, -1.35, 0, Math.PI / 2 - 0.5); f.expr = foeExpr; f.headYaw = -0.15; armsFn && armsFn(f); }
+    camLerp([ar(0, 5.4, 14.5), ar(0, 4.2, 0), 42], [ar(0, 5.4, 13.6), ar(0, 4.3, 0), 41], ease(u / d));
     flashback();
   };
   SH[9] = (u, d, S) => flashStage(u, d, C.mullet, 'smug', (f) => { const fl = Math.sin(T * 6); C.mullet.neck.rotation.z = fl * 0.15; f.headRoll = fl * 0.15; f.armR = [-2.6, 0.3]; });
   SH[10] = (u, d, S) => flashStage(u, d, C.teacher, 'smug', (f) => { f.armR = [-2.3, -0.5]; f.headPitch = -0.1; });
   SH[11] = (u, d, S) => {
     P.arena.visible = true; crowd();
-    const j = onStage(C.jay, 2.8, 1.6, -Math.PI / 2 - 0.6); j.expr = 'cry'; j.hunch = 0.5;
-    catPose(ar(-1.3, 1.25, 0), Math.PI / 2 + 0.3, { face: 'smug', pitch: -0.15 });
-    camLerp([ar(0.2, 3.4, 9.5), ar(-0.2, 2.8, 0), 46], [ar(0.1, 3.2, 8.2), ar(-0.3, 2.9, 0), 44], ease(u / d));
+    const j = onStage(C.jay, 1.45, 0.2, -Math.PI / 2 + 0.8); j.expr = 'cry'; j.hunch = 0; j.headYaw = 0.2;
+    catPose(ar(-1.5, 1.25, 0), Math.PI / 2 - 0.5, { face: 'smug', pitch: -0.15 });
+    camLerp([ar(0, 5.0, 15.0), ar(0, 3.9, 0), 44], [ar(0, 5.0, 14.2), ar(0, 4.0, 0), 43], ease(u / d));
     flashback();
   };
   // cushion for the cat
@@ -635,7 +635,7 @@ export async function init(timing) {
     dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => (o.visible = false)); cat.g.visible = false;
     mood('day'); W.beachTick && W.beachTick(t);
     SH[S.id](u, S.dur, S);
-    if (S.id === 11) { P.cushion.visible = true; P.cushion.position.copy(ar(-1.3, 0.95, 0)); }
+    if (S.id === 11) { P.cushion.visible = true; P.cushion.position.copy(ar(-1.5, 0.95, 0)); }
     const sp2 = SPEAKER[S.who];
     if (sp2 && sp2[2] && t >= S.vo_start && t < S.vo_start + S.vo_dur) { const e = S.env[Math.floor((t - S.vo_start) * 60)] || 0; sp2[2].s.talk = e > 0.22 ? 'open' : false; }
     if (S.who === 'CROWD' && t >= S.vo_start && t < S.vo_start + S.vo_dur) npcs.forEach((c) => { if (used.has(c)) c.s.talk = 'open'; });
