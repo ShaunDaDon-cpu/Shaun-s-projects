@@ -161,6 +161,15 @@ export async function init(timing) {
     gym.add(box(0.3, 7, 0.3, '#888', -7, 3.5, -2.5, 0.05), box(0.3, 7, 0.3, '#888', -7, 3.5, 2.5, 0.05), box(0.25, 0.25, 5.3, '#aaa', -7, 7, 0, 0.05));
     gym.add(box(1.6, 1.2, 4, '#222', 6.5, 0.7, 2.0, 0.1)); for (let i = 0; i < 4; i++) { const pl = cyl(0.7 - i * 0.08, 0.7 - i * 0.08, 0.25, '#e63946', 7.4, 0.8 + i * 0.3, -2.6, 16); gym.add(pl); } }
   const barbell = hold(new THREE.Group(), 'barbell'); { const bar = cyl(0.12, 0.12, 7, '#cccccc', 0, 0, 0, 10); bar.rotation.z = Math.PI / 2; barbell.add(bar); for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const pl = cyl(1.4 - i * 0.2, 1.4 - i * 0.2, 0.35, '#111', sx * (2.7 + i * 0.4), 0, 0, 20); pl.rotation.z = Math.PI / 2; barbell.add(pl); } }
+  // 3D sun: glowing ball, a spinning ring of ray spikes, and a soft halo
+  const sun3 = new THREE.Group(); prop(sun3, 'sun3');
+  { const core = new THREE.Mesh(new THREE.SphereGeometry(4.2, 32, 20), new THREE.MeshBasicMaterial({ color: '#ffe14d', fog: false })); core.material.toneMapped = false; sun3.add(core);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(4.25, 0.45, 12, 48), new THREE.MeshBasicMaterial({ color: '#ff9f1c', fog: false })); rim.material.toneMapped = false; sun3.add(rim);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 10), new THREE.MeshBasicMaterial({ color: '#fffbe0', fog: false })); shine.position.set(-1.6, 1.6, 3.4); shine.material.toneMapped = false; sun3.add(shine);
+    const rays = new THREE.Group(); sun3.add(rays); sun3.userData.rays = rays;
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, len = i % 2 ? 4.2 : 6.0; const c = new THREE.Mesh(new THREE.ConeGeometry(0.85, len, 4), new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffb703' : '#ffd23b', fog: false })); c.material.toneMapped = false; c.position.set(Math.cos(a) * (5.6 + len / 2), Math.sin(a) * (5.6 + len / 2), 0); c.rotation.z = a - Math.PI / 2; rays.add(c); }
+    const haloT = canvasTex(256, 256, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 10, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,240,160,0.9)'); gr.addColorStop(0.45, 'rgba(255,220,110,0.35)'); gr.addColorStop(1, 'rgba(255,220,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); halo.scale.set(40, 40, 1); halo.position.z = -1; sun3.add(halo); }
   const chair = new THREE.Group(); prop(chair, 'chair');
   chair.add(cyl(0.9, 1.2, 0.3, '#bbbbbb', 0, 0.15, 0, 20), cyl(0.3, 0.3, 1.4, '#cccccc', 0, 0.9, 0, 12), box(2.6, 0.5, 2.4, '#c1121f', 0, 1.85, 0, 0.2), box(2.6, 3.0, 0.5, '#c1121f', 0, 3.2, -1.0, 0.2), box(0.4, 0.4, 2.2, '#c1121f', -1.4, 2.6, 0, 0.1), box(0.4, 0.4, 2.2, '#c1121f', 1.4, 2.6, 0, 0.1), box(2.0, 0.2, 0.8, '#999', 0, 0.6, 1.6, 0.05));
 
@@ -301,7 +310,10 @@ export async function init(timing) {
     const m = put(C.marlax, ar(0, 0, lerp(14, 8.5, k)), Math.PI); m.walk = T * 3.2; m.walkAmt = 0.9; m.expr = 'smug'; m.headYaw = Math.sin(T * 1.2) * 0.15;
     camLerp([ar(0, 1.0, 4.5), ar(0, 5.2, 14), 46], [ar(0, 1.2, 3.5), ar(0, 5.4, 9.5), 44], ease(k));
     const [x, y] = toScreen(head(C.marlax, 0.9)); for (let i = 0; i < 6; i++) sparkle(x + Math.cos(i * 1.1 + T) * 230, y + Math.sin(i * 1.7 + T) * 260 + 200, 28 + (i % 3) * 10, T + i);
-    ov(() => { X.save(); X.globalAlpha = 0.16; X.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { X.save(); X.translate(W_OUT / 2, -100); X.rotate(-0.5 + i * 0.12 + Math.sin(T) * 0.03); X.fillRect(-18, 0, 36, 2400); X.restore(); } X.restore(); });
+    // 3D sun high in the sky, facing the camera, rays spinning; light beams fall from it onto Marlax
+    P.sun3.visible = true; cam.updateMatrixWorld(); P.sun3.position.copy(cam.localToWorld(V(-5, 22.5, -70))); P.sun3.lookAt(cam.position); P.sun3.userData.rays.rotation.z = T * 0.6;
+    const sunScr = toScreen(P.sun3.position);
+    ov(() => { X.save(); X.globalAlpha = 0.17; X.fillStyle = '#fffbe0'; for (let i = 0; i < 9; i++) { X.save(); X.translate(sunScr[0], sunScr[1]); X.rotate(-0.5 + i * 0.12 + Math.sin(T) * 0.03); X.fillRect(-20, 0, 40, 2400); X.restore(); } X.restore(); });
   };
   SH[6] = (u, d, S) => {
     P.arena.visible = true; crowd();
