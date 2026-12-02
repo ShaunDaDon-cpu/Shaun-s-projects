@@ -350,15 +350,15 @@ export async function init(timing) {
   SH[3] = (u, d, S) => {
     crowdWalk(10, 20, [10, 110]);
     const k = u / d;
-    const wn = put(C.winner, V(lerp(-10, -2, k), 0.3, 7.6), Math.PI / 2); wn.walk = T * 8; wn.walkAmt = 1; wn.expr = 'smug'; wn.headPitch = -0.15;
-    const ls = put(C.loser, V(lerp(-15, -7, k), 0.3, 7.6), Math.PI / 2); ls.walk = T * 8 + 1; ls.walkAmt = 0.8; ls.expr = 'sad'; ls.armL = [-1.2, -0.25]; ls.armR = [-1.2, -0.25]; ls.hunch = 0.2;
-    attach(P.pack, C.loser.upper, 0, 1.2, 1.6);
-    camSet(V(lerp(-9, -3, k), 4.4, -4.5), V(lerp(-10.5, -4.5, k), 3.2, 7.6), 48);
+    const wn = put(C.duelA, V(lerp(-10, -2, k), 0.3, 7.6), Math.PI / 2); wn.walk = T * 8; wn.walkAmt = 1; wn.expr = 'smug'; wn.headPitch = -0.15;
+    const ls = put(C.duelB, V(lerp(-15, -7, k), 0.3, 7.6), Math.PI / 2); ls.walk = T * 8 + 1; ls.walkAmt = 0.8; ls.expr = 'sad'; ls.armL = [-1.2, -0.25]; ls.armR = [-1.2, -0.25]; ls.hunch = 0.2;
+    attach(P.pack, C.duelB.upper, 0, 1.2, 1.6);
+    camSet(V(lerp(0, 5, k), 4.6, -0.5), V(lerp(-8.5, -3.5, k), 3.6, 7.6), 46);
     pill('RULE #2', W_OUT / 2, 330, seg(u, 0.2, 0.5), '#7b2bd1', '#ffe14d', 76);
   };
   SH[4] = (u, d, S) => {
-    const ls = put(C.loser, V(-4, 0.3, -6.5), 0.3); ls.expr = 'cry'; ls.armL = [-1.55, -0.3]; ls.armR = [-1.55, -0.3]; ls.walk = T * 5; ls.walkAmt = 0.4; ls.tilt = Math.sin(T * 5) * 0.08;
-    attach(P.bags, C.loser.upper, -0.9, 1.3, 1.5, 0, 0, Math.sin(T * 5) * 0.12);
+    const ls = put(C.duelB, V(-4, 0.3, -6.5), 0.3); ls.expr = 'cry'; ls.armL = [-1.55, -0.3]; ls.armR = [-1.55, -0.3]; ls.walk = T * 5; ls.walkAmt = 0.4; ls.tilt = Math.sin(T * 5) * 0.08;
+    attach(P.bags, C.duelB.upper, -0.9, 1.3, 1.5, 0, 0, Math.sin(T * 5) * 0.12);
     camLerp([V(3.5, 4.4, 2.5), V(-4, 5.2, -6.5), 46], [V(3.0, 4.6, 1.8), V(-4, 5.4, -6.5), 44], ease(u / d));
     pill('1 WEEK', 790, 380, seg(u, w(S, 'week'), w(S, 'week') + 0.4), '#e63946', '#fff', 84);
   };
