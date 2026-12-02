@@ -311,9 +311,9 @@ export async function init(timing) {
     pill('1 WEEK', 790, 380, seg(u, w(S, 'week'), w(S, 'week') + 0.4), '#e63946', '#fff', 84);
   };
   SH[5] = (u, d, S) => {
-    // selfie-style low angle: Marlax in round shades grinning, blazing sun and lens flare behind him, handheld sway
+    // selfie-style low angle: Marlax with his own face, blazing sun and lens flare behind him, handheld sway
     P.arena.visible = true; crowd({ hype: 0.6 });
-    const m = put(C.marlaxShades, ar(0, 0, 9.0), Math.PI); m.expr = 'grin'; m.headRoll = Math.sin(T * 1.6) * 0.06; m.headPitch = 0.22 + Math.sin(T * 1.1) * 0.03; m.headYaw = Math.sin(T * 0.9) * 0.08; m.bob = Math.sin(T * 2.2) * 0.05;
+    const m = put(C.marlax, ar(0, 0, 9.0), Math.PI); m.expr = 'neutral'; m.headRoll = Math.sin(T * 1.6) * 0.06; m.headPitch = 0.22 + Math.sin(T * 1.1) * 0.03; m.headYaw = Math.sin(T * 0.9) * 0.08; m.bob = Math.sin(T * 2.2) * 0.05;
     const sway = Math.sin(T * 1.3), bob = Math.sin(T * 2.1);
     const p0 = ar(0.5 + sway * 0.25, 3.2 + bob * 0.06, 5.6), tgt = ar(-0.5 + sway * 0.1, 5.0, 9.0);
     camSet(p0, tgt, 62, sway * 0.05);
@@ -331,8 +331,6 @@ export async function init(timing) {
       const cx = W_OUT / 2, cy = H_OUT / 2;
       [[0.35, 40, 'rgba(120,255,200,0.22)'], [0.6, 90, 'rgba(160,120,255,0.12)'], [0.9, 26, 'rgba(255,220,120,0.3)'], [1.25, 140, 'rgba(120,200,255,0.10)'], [1.55, 55, 'rgba(120,255,160,0.18)']].forEach(([k, r, c]) => { const gx = sx + (cx - sx) * k * 2, gy = sy + (cy - sy) * k * 2; X.fillStyle = c; X.beginPath(); for (let a = 0; a < 6; a++) X.lineTo(gx + Math.cos(a * Math.PI / 3) * r, gy + Math.sin(a * Math.PI / 3) * r); X.fill(); });
       X.restore();
-      // glint on the sunglasses
-      const [gx2, gy2] = toScreen(C.marlaxShades.neck.localToWorld(V(-0.26, 0.85, 0.7))); X.save(); X.globalCompositeOperation = 'lighter'; X.translate(gx2, gy2); X.rotate(T); X.fillStyle = 'rgba(255,255,255,0.9)'; for (let a = 0; a < 4; a++) { X.rotate(Math.PI / 2); X.beginPath(); X.moveTo(0, -4); X.lineTo(70 + Math.sin(T * 6) * 15, 0); X.lineTo(0, 4); X.fill(); } X.restore();
     });
   };
   SH[6] = (u, d, S) => {
