@@ -376,14 +376,18 @@ export async function init(timing) {
   // cushion for the cat
   const cushion = new THREE.Group(); cushion.add(box(2.4, 0.6, 2.4, '#c1121f', 0, 0, 0, 0.25)); for (const [x, z] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) cushion.add(sphere(0.18, '#ffd23b', x, -0.05, z)); prop(cushion, 'cushion');
   SH[12] = (u, d, S) => {
+    // still in the flashback: the crowd points, Jay turns his back, two guys toss the cat in the air
     P.arena.visible = true; crowd({ point: true });
-    const j = onStage(C.jay, 1.4, 1.5, Math.PI * 0.85); j.expr = 'cry'; j.hunch = 0.5;
-    const lift = easeOut(seg(u, 0, 0.6));
-    const h1 = onStage(npcs[2], -2.2, 0, Math.PI / 2); h1.armL = [-3.0, 0]; h1.armR = [-3.0, 0]; h1.expr = 'grin';
-    const h2 = onStage(npcs[3], -0.8, 0, -Math.PI / 2); h2.armL = [-3.0, 0]; h2.armR = [-3.0, 0]; h2.expr = 'grin';
-    catPose(ar(-1.5, 0.62 + lerp(0.6, 5.8, lift), 0), 0.3, { face: 'smug', pitch: -0.25 });
-    camSet(ar(0.5, 5.5, 11), ar(-0.6, 4.8, 0), 52);
-    confetti(seg(u, 0.2, d));
+    const turn = ease(seg(u, 0.05, 0.6));
+    const j = onStage(C.jay, lerp(1.45, 1.9, seg(u, 0.5, d)), lerp(0.2, -0.8, seg(u, 0.5, d)), lerp(-Math.PI / 2 + 0.8, Math.PI + 0.2, turn)); j.expr = 'cry'; j.hunch = 0;
+    j.walk = T * 6; j.walkAmt = seg(u, 0.55, 0.7);
+    const toss = (u * 1.35) % 1, up = Math.sin(toss * Math.PI);
+    const h1 = onStage(npcs[2], -2.3, 0, Math.PI / 2 - 0.4), h2 = onStage(npcs[3], -0.7, 0, -Math.PI / 2 + 0.4);
+    for (const h of [h1, h2]) { const arm = -2.4 - (1 - up) * 0.5; h.armL = [arm, 0.15]; h.armR = [arm, 0.15]; h.expr = 'grin'; h.bob = (1 - up) * 0.15; }
+    catPose(ar(-1.5, 0.62 + 5.6 + up * 5.5, 0), 0.3, { face: 'smug', pitch: -0.2 });
+    cat.g.rotation.x = toss * Math.PI * 2; cat.g.rotation.z = Math.sin(toss * Math.PI) * 0.4;
+    camSet(ar(0, 6.2, 17.5), ar(-0.3, 6.6, 0), 50);
+    flashback();
   };
   SH[13] = (u, d, S) => {
     P.room.visible = true;
