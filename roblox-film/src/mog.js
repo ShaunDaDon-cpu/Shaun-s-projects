@@ -335,8 +335,7 @@ export async function init(timing) {
     const ang = 0.7 - u * 0.08;
     const A = [V(Math.sin(ang) * 140, 95, Math.cos(ang) * 140 - 14), V(0, 2, -14), 46];
     const B = [V(4, 9, 8), V(0, 3, -14), 46];
-    const z1 = 1.6; if (u < z1) camSet(A[0], A[1], A[2]); else camLerp(A, B, ease(seg(u, z1, d - 0.3)));
-    const tm = w(S, 'mog'); bigText('WE MOG.', W_OUT / 2, 470, seg(u, tm, tm + 0.35), '#ffe14d', 170);
+    const z1 = 0.45; if (u < z1) camSet(A[0], A[1], A[2]); else camLerp(A, B, ease(seg(u, z1, d - 0.15)));
   };
   SH[2] = (u, d, S) => {
     P.arena.visible = true; crowd();
