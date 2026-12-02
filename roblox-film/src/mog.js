@@ -670,7 +670,9 @@ export async function init(timing) {
     pill('0:02', W_OUT / 2, 330, seg(u, 0.1, 0.4), '#e63946', '#fff', 110);
     meter('NAKED CAT', '#ff9ad5', 'JAY', '#3b7bff', lerp(0.5, 1.0, easeOut(seg(u, 0, 0.5))), 1);
   };
-  SH[36] = (u, d, S) => {
+  SH[36] = (u, dFull, S) => {
+    const END = 3.0, d = dFull - END;   // last 3 s are the FOLLOW & SHARE end card
+    if (u > d) { endCard(u - d, END); return; }
     mood('sunset'); P.arena.visible = true; crowd({ point: true, hype: 1 });
     const lift = easeOut(seg(u, 0, 0.7));
     const h1 = onStage(npcs[2], -0.75, 0, 0); h1.armL = [-3.0, 0]; h1.armR = [-3.0, 0]; h1.expr = 'grin';
@@ -683,6 +685,27 @@ export async function init(timing) {
     if (zoom < 0.5) confetti(u / d);
     if (off >= 1) { ov(() => { const g = X.createRadialGradient(W_OUT / 2, H_OUT / 2, H_OUT * 0.18, W_OUT / 2, H_OUT / 2, H_OUT * 0.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)'); X.fillStyle = g; X.fillRect(0, 0, W_OUT, H_OUT); }); }
     tint('#000000', seg(u, d - 0.7, d - 0.05));
+  };
+
+  const endCard = (u, D) => {
+    mood('sunset'); P.arena.visible = true; camSet(ar(0, 40, 60), ar(0, 0, 0), 50);
+    ov(() => {
+      const bg = X.createLinearGradient(0, 0, 0, H_OUT); bg.addColorStop(0, '#2a0a5e'); bg.addColorStop(1, '#7b2bd1'); X.fillStyle = bg; X.fillRect(0, 0, W_OUT, H_OUT);
+      X.save(); X.globalAlpha = 0.12; X.translate(W_OUT / 2, H_OUT * 0.42); X.rotate(u * 0.4); X.fillStyle = '#fff'; for (let i = 0; i < 12; i++) { X.rotate(Math.PI / 6); X.beginPath(); X.moveTo(0, 0); X.lineTo(-90, -1400); X.lineTo(90, -1400); X.fill(); } X.restore();
+      for (let i = 0; i < 14; i++) { const k = ((u * 0.5 + rnd(i)) % 1); X.save(); X.globalAlpha = 1 - k; X.font = 'bold 80px sans-serif'; X.textAlign = 'center'; X.fillStyle = i % 2 ? '#ff4fa0' : '#ff8fcf'; X.fillText('♥', rnd(i + 3) * W_OUT, H_OUT - k * H_OUT * 0.9); X.restore(); }
+      const pop = (t0) => easeBack(clamp((u - t0) * 3));
+      const word = (txt, y, t0, col, size, rot) => { const k = pop(t0); if (k <= 0) return; X.save(); X.translate(W_OUT / 2, y); X.scale(k, k); X.rotate(rot + Math.sin(u * 4) * 0.02); X.font = `${size}px "Luckiest Guy"`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = size * 0.2; X.strokeStyle = '#000'; X.strokeText(txt, 0, 0); X.fillStyle = col; X.fillText(txt, 0, 0); X.restore(); };
+      word('FOLLOW', H_OUT * 0.27, 0.1, '#ffe14d', 210, -0.06);
+      word('&', H_OUT * 0.36, 0.3, '#ffffff', 120, 0);
+      word('SHARE', H_OUT * 0.45, 0.45, '#7dff7a', 210, 0.05);
+      word('!!!', H_OUT * 0.545, 0.65, '#ff4fa0', 190, -0.04);
+      // follow button with a tapping hand
+      const kb = pop(0.9); if (kb > 0) { const press = u > 1.5 && u < 1.75 ? 0.92 : 1; X.save(); X.translate(W_OUT / 2 - 170, H_OUT * 0.68); X.scale(kb * press, kb * press); X.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(X, -200, -60, 400, 130, 65); X.fill(); X.fillStyle = u > 1.6 ? '#3a3a44' : '#fe2c55'; roundRect(X, -200, -70, 400, 130, 65); X.fill(); X.font = '70px "Luckiest Guy"'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillStyle = '#fff'; X.fillText(u > 1.6 ? 'FOLLOWING ✓' : '+ FOLLOW', 0, 2); X.restore(); }
+      const ks = pop(1.1); if (ks > 0) { X.save(); X.translate(W_OUT / 2 + 250, H_OUT * 0.68); X.scale(ks, ks); X.fillStyle = '#ffffff'; X.beginPath(); X.arc(0, 0, 80, 0, 7); X.fill(); X.fillStyle = '#ff8a1f'; X.beginPath(); X.moveTo(-36, 30); X.quadraticCurveTo(-30, -20, 14, -20); X.lineTo(14, -48); X.lineTo(52, -4); X.lineTo(14, 38); X.lineTo(14, 10); X.quadraticCurveTo(-14, 8, -36, 30); X.fill(); X.font = '42px "Luckiest Guy"'; X.textAlign = 'center'; X.fillStyle = '#fff'; X.lineWidth = 8; X.strokeStyle = '#000'; X.strokeText('SHARE', 0, 130); X.fillText('SHARE', 0, 130); X.restore(); }
+      if (u > 1.2) { const hx = W_OUT / 2 - 110 + Math.sin(Math.min(1, (u - 1.2) * 2) * Math.PI / 2) * -40, hy = H_OUT * 0.68 + 90 + (u > 1.5 && u < 1.75 ? -20 : 0); X.save(); X.translate(hx, hy); X.rotate(-0.35); X.fillStyle = '#ffe0c0'; X.strokeStyle = '#000'; X.lineWidth = 6; roundRect(X, -24, -90, 48, 110, 24); X.fill(); X.stroke(); roundRect(X, -44, 0, 88, 90, 30); X.fill(); X.stroke(); X.restore(); }
+      for (let i = 0; i < 6; i++) { const x = 150 + i * 160, y = H_OUT * 0.85 + Math.sin(u * 3 + i) * 30; X.save(); X.translate(x, y); X.rotate(u * 2 + i); X.fillStyle = '#ffe14d'; X.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? 8 : 30; const a = k * Math.PI / 4; X.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } X.fill(); X.restore(); }
+      X.fillStyle = '#000'; X.globalAlpha = 1 - clamp(u / 0.25); X.fillRect(0, 0, W_OUT, H_OUT); X.globalAlpha = 1;
+    });
   };
 
   // ---------------- captions ----------------

@@ -323,7 +323,10 @@ add(sfx, st(31), crowd_cheer(shots[31]['dur']), 0.7)
 add(sfx, wt(32, 'well'), pop(), 0.6)
 add(sfx, st(34), crowd_cheer(shots[34]['dur']), 0.4); add(sfx, st(34) + 0.3, meow(), 0.7)
 add(sfx, st(35) + 0.1, pop(), 0.7); add(sfx, st(35), boom(), 0.4)
-add(sfx, st(36), crowd_cheer(shots[36]['dur'] - 0.8), 0.8); add(sfx, st(36) + shots[36]['dur'] * 0.55, twinkle(), 0.9)
+d36 = shots[36]['dur'] - 3.0; e0 = st(36) + d36
+add(sfx, st(36), crowd_cheer(d36 - 0.8), 0.8); add(sfx, st(36) + d36 * 0.55, twinkle(), 0.9)
+for k, tt0 in enumerate((0.1, 0.3, 0.45, 0.65, 0.9, 1.1)): add(sfx, e0 + tt0, pop(), 0.8)
+add(sfx, e0 + 1.5, ding(), 0.6); add(sfx, e0 + 0.1, twinkle(), 0.6)
 
 # ---------- voice ----------
 for s in tm["shots"]:
