@@ -477,7 +477,7 @@ export async function init(timing) {
     camLerp([gy(1.4, 5.4, -19.5), gy(1.2, 4.6, 0), 46], [gy(1.2, 5.3, -18.0), gy(1.2, 4.7, 0), 44], ease(u / d));
     card('DAY 1', seg(u, 0, 0.3), 300, '#111', '#ffe14d', 110);
     const [x, y] = toScreen(head(C.jay, 1.0)); sweat(x, y - 60);
-    pill('0.5 KG', 300, 560, seg(u, 0.6, 0.9), '#3bb4ff', '#fff', 64); pill('500 KG', 800, 520, seg(u, 0.9, 1.2), '#e63946', '#fff', 64);
+    pill('0.5 KG', 800, 560, seg(u, 0.6, 0.9), '#3bb4ff', '#fff', 64); pill('500 KG', 290, 520, seg(u, 0.9, 1.2), '#e63946', '#fff', 64);
   };
   SH[15] = (u, d, S) => {
     P.room.visible = true;
