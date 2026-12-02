@@ -269,6 +269,29 @@ export async function init(timing) {
     X.save(); for (let i = 0; i < 260; i++) { X.fillStyle = `rgba(255,255,255,${0.04 + rnd(i + Math.floor(T * 24) * 13) * 0.08})`; X.fillRect(rnd(i * 3 + Math.floor(T * 24)) * W_OUT, rnd(i * 7 + Math.floor(T * 24)) * H_OUT, 3, 3); } X.restore();
     X.save(); X.font = '64px "Luckiest Guy"'; X.fillStyle = '#fff'; X.globalAlpha = 0.6 + 0.4 * Math.sin(T * 8); X.fillText('● FLASHBACK', 60, 140); X.restore();
   });
+  // MOG METER: tug-of-war bar; v = -1 (all right side) .. +1 (all left side)
+  const meter = (lName, lCol, rName, rCol, v, appear = 1) => ov(() => {
+    if (appear <= 0) return;
+    const k = easeBack(clamp(appear * 3)); const vv = clamp(v + Math.sin(T * 9) * 0.03 * (1 - Math.abs(v)), -1, 1);
+    const Wb = 880, Hb = 58, x0 = (W_OUT - Wb) / 2, y0 = 196;
+    X.save(); X.translate(W_OUT / 2, y0 + Hb / 2); X.scale(k, k); X.translate(-W_OUT / 2, -(y0 + Hb / 2));
+    X.fillStyle = 'rgba(0,0,0,0.45)'; roundRect(X, x0 - 10, y0 - 54, Wb + 20, Hb + 66, 26); X.fill();
+    X.font = '40px "Luckiest Guy"'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = 8; X.strokeStyle = '#000';
+    X.textAlign = 'left'; X.strokeText(lName, x0 + 6, y0 - 26); X.fillStyle = lCol; X.fillText(lName, x0 + 6, y0 - 26);
+    X.textAlign = 'right'; X.strokeText(rName, x0 + Wb - 6, y0 - 26); X.fillStyle = rCol; X.fillText(rName, x0 + Wb - 6, y0 - 26);
+    X.textAlign = 'center'; X.font = '30px "Luckiest Guy"'; X.strokeText('MOG METER', W_OUT / 2, y0 - 26); X.fillStyle = '#ffffff'; X.fillText('MOG METER', W_OUT / 2, y0 - 26);
+    const split = x0 + Wb * (0.5 + vv / 2);
+    X.save(); roundRect(X, x0, y0, Wb, Hb, Hb / 2); X.clip();
+    X.fillStyle = lCol; X.fillRect(x0, y0, split - x0, Hb); X.fillStyle = rCol; X.fillRect(split, y0, x0 + Wb - split, Hb);
+    X.fillStyle = 'rgba(255,255,255,0.25)'; X.fillRect(x0, y0 + 6, Wb, 12); X.restore();
+    X.lineWidth = 6; X.strokeStyle = '#ffffff'; roundRect(X, x0, y0, Wb, Hb, Hb / 2); X.stroke();
+    const gl = X.createRadialGradient(split, y0 + Hb / 2, 0, split, y0 + Hb / 2, 60); gl.addColorStop(0, 'rgba(255,255,255,0.9)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = gl; X.beginPath(); X.arc(split, y0 + Hb / 2, 60, 0, 7); X.fill();
+    X.fillStyle = '#ffffff'; X.strokeStyle = '#000'; X.lineWidth = 5; X.beginPath(); X.moveTo(split, y0 - 12); X.lineTo(split + 18, y0 + Hb / 2); X.lineTo(split, y0 + Hb + 12); X.lineTo(split - 18, y0 + Hb / 2); X.closePath(); X.fill(); X.stroke();
+    X.font = '34px "Luckiest Guy"'; X.lineWidth = 7; const pl = Math.round(50 + vv * 50);
+    X.textAlign = 'left'; X.strokeText(pl + '%', x0 + 20, y0 + Hb / 2 + 2); X.fillStyle = '#fff'; X.fillText(pl + '%', x0 + 20, y0 + Hb / 2 + 2);
+    X.textAlign = 'right'; X.strokeText((100 - pl) + '%', x0 + Wb - 20, y0 + Hb / 2 + 2); X.fillText((100 - pl) + '%', x0 + Wb - 20, y0 + Hb / 2 + 2);
+    X.restore();
+  });
   const confetti = (p, n = 90) => ov(() => { if (p <= 0) return; for (let i = 0; i < n; i++) { const x = rnd(i) * W_OUT + Math.sin(T * 3 + i) * 30, y = ((rnd(i + 3) * H_OUT * 0.5 + p * 1400 + i * 7) % (H_OUT + 100)) - 50; X.save(); X.translate(x, y); X.rotate(T * 4 + i); X.fillStyle = ['#ff4fa0', '#ffd23b', '#3bb4ff', '#7dff7a', '#ffffff', '#ff8a1f'][i % 6]; X.fillRect(-12, -6, 24, 12); X.restore(); } });
   const notes = (x, y) => ov(() => { X.save(); X.font = 'bold 90px sans-serif'; X.textAlign = 'center'; for (let i = 0; i < 3; i++) { const k = ((T * 0.8 + i / 3) % 1); X.globalAlpha = 1 - k; X.fillStyle = ['#ffe14d', '#ff4fa0', '#7dff7a'][i]; X.lineWidth = 8; X.strokeStyle = '#000'; const xx = x + Math.sin(k * 6 + i) * 60 + (i - 1) * 70, yy = y - k * 260; X.strokeText(i % 2 ? '♫' : '♪', xx, yy); X.fillText(i % 2 ? '♫' : '♪', xx, yy); } X.restore(); });
   const sweat = (x, y) => ov(() => { X.save(); for (let i = 0; i < 3; i++) { const k = ((T * 1.4 + i / 3) % 1); X.globalAlpha = 1 - k * 0.6; X.fillStyle = '#7fd3ff'; X.strokeStyle = '#1d5fd6'; X.lineWidth = 4; const xx = x + (i - 1) * 90, yy = y + k * 120; X.beginPath(); X.moveTo(xx, yy - 30); X.quadraticCurveTo(xx + 20, yy, xx, yy + 14); X.quadraticCurveTo(xx - 20, yy, xx, yy - 30); X.fill(); X.stroke(); } X.restore(); });
@@ -322,6 +345,7 @@ export async function init(timing) {
     camLerp([ar(0, 5.4, 14.5), ar(0, 4.2, 0), 42], [ar(0, 5.4, 13.6), ar(0, 4.3, 0), 41], ease(u / d));
     bigText('VS', W_OUT / 2, 640, seg(u, 0.1, 0.4), '#ff3b6b', 150, 0);
     pill('WINNER!', 380, 420, seg(u, tb + 0.6, tb + 1.0), '#22b04a', '#fff', 70);
+    meter('LEFT KID', '#7d8cff', 'RIGHT KID', '#ff6b6b', lerp(0, 0.85, ease(seg(u, tb, tb + 0.6))), seg(u, 0, 0.3));
   };
   SH[3] = (u, d, S) => {
     crowdWalk(10, 20, [10, 110]);
@@ -383,20 +407,21 @@ export async function init(timing) {
     tint('#3a5a9a', 0.12); pill('0 WINS', 800, 380, seg(u, w(S, 'lost'), w(S, 'lost') + 0.4), '#6b7280', '#fff', 80);
     ov(() => { for (let i = 0; i < 8; i++) { const k = ((T * 0.25 + rnd(i)) % 1); X.save(); X.translate(rnd(i + 3) * W_OUT + Math.sin(T * 2 + i) * 40, k * H_OUT); X.rotate(T + i); X.fillStyle = ['#d98a3a', '#c8662a', '#e0a040'][i % 3]; X.beginPath(); X.ellipse(0, 0, 22, 12, 0, 0, 7); X.fill(); X.restore(); } });
   };
-  const flashStage = (u, d, foe, foeExpr, armsFn, react) => {
+  const flashStage = (u, d, foe, foeExpr, armsFn, react, foeName) => {
     P.arena.visible = true; crowd();
     const j = onStage(C.jay, 1.35, 0, -Math.PI / 2 + 0.75); j.expr = u > d * 0.45 ? 'cry' : 'worried'; j.hunch = 0; j.headYaw = 0.2;
     if (foe) { const f = onStage(foe, -1.35, 0, Math.PI / 2 - 0.5); f.expr = foeExpr; f.headYaw = -0.15; armsFn && armsFn(f); }
     camLerp([ar(0, 5.4, 14.5), ar(0, 4.2, 0), 42], [ar(0, 5.4, 13.6), ar(0, 4.3, 0), 41], ease(u / d));
     react && react(j, u, d);
     flashback();
+    if (foeName) meter(foeName, '#ff9f43', 'JAY', '#3b7bff', lerp(0.1, 0.95, ease(seg(u, 0.2, d * 0.5))), seg(u, 0, 0.25));
   };
   SH[9] = (u, d, S) => flashStage(u, d, C.mullet, 'smug', (f) => { const fl = Math.sin(T * 6); f.headRoll = fl * 0.15; f.armR = [-2.6, 0.3]; }, (j, u2, d2) => {
     const tf = d2 * 0.42, land = tf + 0.32; const k = clamp((u2 - tf) / (land - tf)); const fall = k * k;
     const g = C.jay.group; g.rotation.order = 'YXZ'; let ang = -fall * 1.5; if (u2 > land) ang = -1.5 + Math.sin((u2 - land) * 26) * 0.08 * Math.exp(-(u2 - land) * 7);
     g.rotation.x = ang; j.expr = u2 < tf ? 'worried' : u2 < land ? 'shock' : 'closed'; j.armL = [0, 0.1]; j.armR = [0, 0.1];
     if (u2 > land) { bigText('BONK!', W_OUT / 2 + 150, 820, seg(u2, land, land + 0.15), '#ffffff', 120, 0.15); const [x, y] = toScreen(ar(1.35, 1.2, 1.5)); sparkle(x, y - 100, 40, T * 3); sparkle(x + 90, y - 160, 26, T * 3 + 1); }
-  });
+  }, 'MULLET KID');
   SH[10] = (u, d, S) => flashStage(u, d, C.teacher, 'smug', (f) => { f.armR = [-2.3, -0.5]; f.headPitch = -0.1; }, (j, u2, d2) => {
     const ts = d2 * 0.5;
     if (u2 > ts) {
@@ -407,7 +432,7 @@ export async function init(timing) {
       if (cr > 0) ov(() => { X.save(); X.strokeStyle = '#2a2a2a'; X.lineWidth = 7; X.lineJoin = 'miter'; X.beginPath(); const pts = [[-70, -90], [-30, -40], [-55, 0], [-5, 40], [-30, 90], [20, 150], [0, 230], [40, 320]]; const n = Math.max(2, Math.floor(pts.length * cr)); pts.slice(0, n).forEach(([px, py], k) => (k ? X.lineTo(hx + px, hy + py) : X.moveTo(hx + px, hy + py))); X.stroke(); X.restore(); });
       bigText('*CRACK*', W_OUT / 2 + 140, 780, seg(u2, ts + 0.15, ts + 0.3), '#d0d0d0', 90, 0.12);
     } else { j.expr = 'shock'; }
-  });
+  }, 'TEACHER');
   SH[11] = (u, d, S) => {
     P.arena.visible = true; crowd();
     const tl = d * 0.32, fly = easeIn2(seg(u, tl, d * 0.98));
@@ -421,6 +446,7 @@ export async function init(timing) {
     camSet(ar(0, lerp(5.0, 3.0, look), lerp(15.0, 17.0, look)), ar(lerp(0, -3, look), lerp(3.9, 40, look), lerp(0, -40, look)), lerp(44, 52, look));
     if (u > d * 0.9) { const [x, y] = toScreen(sunPos); sparkle(x + 40, y + 60, 70 * (1 - seg(u, d * 0.9, d)), T * 4); }
     flashback();
+    meter('NAKED CAT', '#ff9ad5', 'JAY', '#3b7bff', lerp(0.2, 1.0, ease(seg(u, 0.1, tl + 0.1))), seg(u, 0, 0.25));
   };
   // cushion for the cat
   const cushion = new THREE.Group(); cushion.add(box(2.4, 0.6, 2.4, '#c1121f', 0, 0, 0, 0.25)); for (const [x, z] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) cushion.add(sphere(0.18, '#ffd23b', x, -0.05, z)); prop(cushion, 'cushion');
@@ -538,17 +564,20 @@ export async function init(timing) {
     const r = onStage(C.ref, 0, -2.4, 0); r.expr = 'determined'; r.armR = [-1.3, 0.2]; attach(P.whistle, C.ref.handR, 0, -0.1, 0.25);
     camLerp([ar(0, 5.0, 10), ar(0, 4.0, -1.0), 42], [ar(0, 4.8, 8.5), ar(0, 4.2, -1.0), 40], ease(u / d));
     pill('LOOK AWAY = LOSE', W_OUT / 2, 360, seg(u, w(S, 'look'), w(S, 'look') + 0.4), '#ff2d3d', '#fff', 66);
+    meter('MARLAX', '#e0702a', 'JAY', '#3b7bff', 0.55, seg(u, 0, 0.3));
   };
   SH[24] = (u, d, S) => {
     const [j] = faceOff('worried', 'neutral'); j.headRoll = Math.sin(T * 14) * 0.02;
     camLerp(frontCam(C.jayCut, 2.6, 4.75, 0.5, 42, 4.6), frontCam(C.jayCut, 2.3, 4.75, 0.4, 38, 4.6), ease(u / d));
     const [x, y] = toScreen(head(C.jayCut, 1.0)); sweat(x, y - 40);
     ov(() => { const g = X.createRadialGradient(W_OUT / 2, H_OUT / 2, H_OUT * 0.2, W_OUT / 2, H_OUT / 2, H_OUT * 0.6); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.5)'); X.fillStyle = g; X.fillRect(0, 0, W_OUT, H_OUT); });
+    meter('MARLAX', '#e0702a', 'JAY', '#3b7bff', 0.65, 1);
   };
   SH[25] = (u, d, S) => {
     const [j, m] = faceOff('determined', 'smug');
     const r = easeOut(seg(u, 0.2, 0.8)); j.armR = [lerp(0, 0.9, r), lerp(0, -0.35, r)]; j.headYaw = lerp(0, -0.6, r); j.headPitch = 0.15 * r;
     camLerp(frontCam(C.jayCut, 4.2, 5.8, -2.4, 46, 3.8), frontCam(C.jayCut, 3.8, 5.6, -2.2, 44, 3.9), ease(u / d));
+    meter('MARLAX', '#e0702a', 'JAY', '#3b7bff', 0.7, 1);
   };
   SH[26] = (u, d, S) => {
     const [j, m] = faceOff('determined', 'smug');
@@ -556,18 +585,21 @@ export async function init(timing) {
     attach(P.mirror, C.jayCut.upper, 0, lerp(-0.6, 2.4, up), lerp(0.8, 1.25, up), 0, 0, 0);
     camLerp(frontCam(C.jayCut, 3.6, 6.6, 4.2, 50, 4.6), frontCam(C.jayCut, 3.3, 6.4, 3.8, 48, 4.7), ease(u / d));
     const tm = w(S, 'mirror'); if (u > tm) { const [x, y] = toScreen(C.jayCut.upper.localToWorld(V(0, 2.4, 2.1))); for (let i = 0; i < 4; i++) sparkle(x + Math.cos(i * 1.6 + T) * 180, y + Math.sin(i * 2.1 + T) * 220, 34, T + i); }
+    meter('MARLAX', '#e0702a', 'JAY', '#3b7bff', lerp(0.7, 0.05, ease(seg(u, w(S, 'mirror'), w(S, 'mirror') + 0.5))), 1);
   };
   SH[27] = (u, d, S) => {
     const [j, m] = faceOff('determined', 'shock'); j.armL = [-1.5, -0.3]; j.armR = [-1.5, -0.3]; attach(P.mirror, C.jayCut.upper, 0, 2.4, 1.25);
     m.headPitch = -0.05;
     camLerp(frontCam(C.marlax, 2.6, 4.75, -1.5, 42, 4.6), frontCam(C.marlax, 2.3, 4.75, -1.3, 38, 4.6), ease(u / d));
     const [x, y] = toScreen(head(C.marlax, 0.7)); for (let i = 0; i < 6; i++) sparkle(x + Math.cos(i + T * 2) * 260, y + Math.sin(i * 1.3 + T * 2) * 300, 30, T + i, i % 2 ? '#ff9ad5' : '#fff6b0');
+    meter('MARLAX', '#e0702a', 'JAY', '#3b7bff', Math.sin(T * 5) * 0.2, 1);
   };
   SH[28] = (u, d, S) => {
     const [j, m] = faceOff('worried', 'grin'); j.armL = [-1.5, -0.3]; j.armR = [-1.5, -0.3]; attach(P.mirror, C.jayCut.upper, 0, 2.4, 1.25);
     m.tilt = Math.sin(T * 1.5) * 0.04; m.headRoll = Math.sin(T * 1.5) * 0.08;
     camLerp([ar(4.5, 8.2, 5.0), ar(-2.0, 5.0, 0), 44], [ar(4.0, 7.8, 5.6), ar(-2.0, 5.0, 0), 40], ease(u / d));
     const [x, y] = toScreen(head(C.marlax, 0.9)); ov(() => { X.save(); X.font = 'bold 90px sans-serif'; X.textAlign = 'center'; for (let i = 0; i < 4; i++) { const k = ((T * 0.7 + i / 4) % 1); X.globalAlpha = 1 - k; X.fillStyle = '#ff4fa0'; X.fillText('♥', x + (i - 1.5) * 70, y - 60 - k * 260); } X.restore(); });
+    meter('MARLAX', '#e0702a', 'JAY', '#3b7bff', Math.sin(T * 3) * 0.15 - 0.05, 1);
   };
   SH[29] = (u, d, S) => {
     const t5 = w(S, 'five'), t60 = w(S, 'an');
@@ -580,6 +612,7 @@ export async function init(timing) {
     camSet(ar(0, 6.2, 12.5), ar(0, 3.6, 0), 46);
     pill(['1:00', '5:00', '1:00:00'][phase], W_OUT / 2, 360, seg(u, [0, t5, t60][phase], [0, t5, t60][phase] + 0.25), '#111', '#ffe14d', 110);
     tint('#ffffff', 0.6 * (1 - seg(u, t5, t5 + 0.1)) * (phase === 1 ? 1 : 0)); tint('#ffffff', 0.6 * (1 - seg(u, t60, t60 + 0.1)) * (phase === 2 ? 1 : 0));
+    meter('MARLAX', '#e0702a', 'JAY', '#3b7bff', lerp(-0.1, -0.7, u / d), 1);
   };
   SH[30] = (u, d, S) => {
     mood('sunset'); P.arena.visible = true; crowd({ hype: u > w(S, 'winner') ? 1.4 : 0.2 });
@@ -591,6 +624,7 @@ export async function init(timing) {
     camLerp([ar(0.5, 5.0, 9.5), ar(0.2, 4.2, 0), 44], [ar(0.6, 4.9, 8.0), ar(0.3, 4.4, 0), 40], ease(u / d));
     bigText('WINNER: JAY!', W_OUT / 2, 430, seg(u, tw + 0.2, tw + 0.5), '#ffe14d', 120);
     confetti(seg(u, tw, d));
+    meter('MARLAX', '#e0702a', 'JAY', '#3b7bff', u < w(S, 'winner') ? -0.75 : lerp(-0.75, -1, easeOut(seg(u, w(S, 'winner'), w(S, 'winner') + 0.3))), 1);
   };
   SH[31] = (u, d, S) => {
     mood('sunset'); P.arena.visible = true; crowd({ hype: 1.5 });
@@ -624,6 +658,7 @@ export async function init(timing) {
     camSet(ar(-1.6, 1.6, lerp(5.5, 3.2, k)), ar(0.2, 2.4, lerp(15, 8.5, k)), 46);
     const [x, y] = toScreen(C.boom.handR.localToWorld(V(0, 0.4, 0.3))); notes(x, y - 40);
     for (let i = 0; i < 4; i++) sparkle(200 + i * 230, 1500 + Math.sin(T * 3 + i) * 40, 26, T + i);
+    meter('NAKED CAT', '#ff9ad5', 'JAY', '#3b7bff', lerp(-0.5, 0.5, ease(u / d)), seg(u, 0, 0.3));
   };
   SH[35] = (u, d, S) => {
     crowdWalk(10, 20, [10, 110]);
@@ -633,6 +668,7 @@ export async function init(timing) {
     attach(P.bags, C.jayCut.upper, 0, 1.3, 1.5, 0, 0, Math.sin(T * 5) * 0.12);
     camSet(V(lerp(-14, -7, k), 4.0, -3.5), V(lerp(-14.5, -7.5, k), 2.8, 7.6), 56);
     pill('0:02', W_OUT / 2, 330, seg(u, 0.1, 0.4), '#e63946', '#fff', 110);
+    meter('NAKED CAT', '#ff9ad5', 'JAY', '#3b7bff', lerp(0.5, 1.0, easeOut(seg(u, 0, 0.5))), 1);
   };
   SH[36] = (u, d, S) => {
     mood('sunset'); P.arena.visible = true; crowd({ point: true, hype: 1 });
