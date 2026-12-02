@@ -1,7 +1,7 @@
 // "Mog Battles": deterministic renderer, window.renderFrame(t) draws the frame at time t.
 import * as THREE from 'three';
 import { Char, box, cyl, sphere, mat, canvasTex, plane, signTex, roundRect, clamp, lerp, ease, easeOut, easeBack, seg, rnd, faceTex } from './kit.js';
-import { buildWorld, HOME, SHOP } from './world.js';
+import { buildWorld } from './world.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
@@ -16,6 +16,8 @@ async function loadCC0() {
 const ARENA = new THREE.Vector3(0, 0.32, -14);   // stage centre on the plaza
 const CAF = new THREE.Vector3(900, 0, 0);       // school cafeteria
 const BAR = new THREE.Vector3(800, 0, 0);       // barber shop
+const ROOM = new THREE.Vector3(1000, 0, 0);     // Jay's bedroom
+const GYM = new THREE.Vector3(-100, 0.3, -2);   // Muscle Beach outdoor gym
 
 export async function init(timing) {
   const glc = document.createElement('canvas');
@@ -34,8 +36,8 @@ export async function init(timing) {
   const ar = (x, y, z) => V(ARENA.x + x, ARENA.y + y, ARENA.z + z);
   const cf = (x, y, z) => V(CAF.x + x, y, CAF.z + z);
   const bb = (x, y, z) => V(BAR.x + x, y, BAR.z + z);
-  const hm = (x, y, z) => V(HOME.x + x, y, HOME.z + z);
-  const sp = (x, y, z) => V(SHOP.x + x, y, SHOP.z + z);
+  const rm = (x, y, z) => V(ROOM.x + x, y, ROOM.z + z);
+  const gy = (x, y, z) => V(GYM.x + x, GYM.y + y, GYM.z + z);
 
   // ---------------- cast ----------------
   const jayLook = { skin: '#8d5524', shirt: '#3b7bff', decal: 'hoodie', pants: '#4a4a5a', hairColor: '#120c08', shoes: '#ff4d4d', expr: 'smile' };
@@ -49,6 +51,7 @@ export async function init(timing) {
     teacher: new Char({ skin: '#f5d0a9', shirt: '#a8d4ff', decal: 'vest', pants: '#5a4a3a', hair: 'side', hairColor: '#8a8a8a', shoes: '#5a3a22', glasses: true, expr: 'smug' }),
     loser: new Char({ skin: '#c68642', shirt: '#ffffff', decal: 'text:LOSER', pants: '#2d3a6a', hair: 'spiky', hairColor: '#2b1a10', shoes: '#222', expr: 'sad' }),
     winner: new Char({ skin: '#ffdbac', shirt: '#ffd23b', decal: 'star', pants: '#222', hair: 'slick', hairColor: '#b5522a', shoes: '#fff', shades: true, expr: 'smug' }),
+    buff: new Char({ skin: '#c68642', shirt: '#ff3b3b', sleeves: false, pants: '#1f2a44', hair: 'buzz', hairColor: '#151515', shoes: '#fff', shades: true, expr: 'grin' }),
     boom: new Char({ skin: '#5c3a21', shirt: '#20c9b0', decal: 'hoodie', pants: '#222', hair: 'fade', hairColor: '#120c08', shoes: '#fff', cap: '#ff4d4d', capBack: true, expr: 'happy' }),
   };
   const shirts = ['#2bbd4b', '#ff4fa0', '#3bb4ff', '#ffd23b', '#a35bff', '#ff6b3b', '#20c9b0', '#e8e8e8', '#ff3b3b', '#5b6bff'];
@@ -137,6 +140,27 @@ export async function init(timing) {
     const poleT = canvasTex(64, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let y = -h; y < h * 2; y += 48) { g.fillStyle = '#e63946'; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 40); g.lineTo(w, y + 56); g.lineTo(0, y + 16); g.fill(); g.fillStyle = '#1d5fd6'; g.beginPath(); g.moveTo(0, y + 24); g.lineTo(w, y + 64); g.lineTo(w, y + 76); g.lineTo(0, y + 36); g.fill(); } });
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 3.2, 20), new THREE.MeshStandardMaterial({ map: poleT })); pole.position.set(-8, 6, -6.2); bar.add(pole); W.barberPole = pole;
     for (let i = 0; i < 26; i++) { const h = box(0.25, 0.04, 0.08, '#120c08', -1.5 + rnd(i) * 3, 0.06, -1 + rnd(i + 5) * 2.4, 0); h.rotation.y = rnd(i + 9) * 3; bar.add(h); } }
+  // Jay's bedroom
+  const room = new THREE.Group(); room.position.copy(ROOM); prop(room, 'room');
+  { const fl = new THREE.Mesh(new THREE.PlaneGeometry(24, 20), new THREE.MeshStandardMaterial({ map: (() => { const t = canvasTex(128, 128, (g, w) => { g.fillStyle = '#d8a46a'; g.fillRect(0, 0, w, w); g.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < w; y += 16) g.fillRect(0, y, w, 2); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); return t; })() })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.02; fl.receiveShadow = true; room.add(fl);
+    room.add(box(24, 12, 1, '#5b8cff', 0, 6, -8, 0), box(1, 12, 20, '#5b8cff', -11, 6, 0, 0), box(1, 12, 20, '#5b8cff', 11, 6, 0, 0));
+    const rug = new THREE.Mesh(new THREE.CircleGeometry(4, 32), mat('#ffd23b')); rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.05, 0); room.add(rug);
+    const wv = plane(6, 4, canvasTex(300, 200, (g, w, h) => { g.fillStyle = '#7cc8ff'; g.fillRect(0, 0, w, h * 0.55); g.fillStyle = '#2f9be6'; g.fillRect(0, h * 0.55, w, h * 0.2); g.fillStyle = '#f3dba0'; g.fillRect(0, h * 0.75, w, h); g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(w * 0.8, h * 0.2, 20, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(w / 2 - 4, 0, 8, h); g.fillRect(0, h / 2 - 4, w, 8); }));
+    wv.position.set(-1, 7, -7.45); room.add(wv, box(6.6, 4.6, 0.2, '#ffffff', -1, 7, -7.55, 0.05));
+    const poster = (txt, bg, fg, x, y, r) => { const p2 = plane(3, 4, signTex(txt, bg, fg, 300, 400, 'Luckiest Guy')); p2.position.set(x, y, -7.45); p2.rotation.z = r; room.add(p2); };
+    poster('GOALS', '#ff4fa0', '#fff', -7.5, 7.5, 0.05); poster('#1', '#7dff7a', '#1a3a6a', 7.6, 8.2, -0.06);
+    room.add(box(6, 0.35, 2.6, '#8a5a32', 4, 3.2, -5.6, 0.05), box(0.3, 3.0, 2.4, '#6b3f1f', 1.3, 1.5, -5.6, 0), box(0.3, 3.0, 2.4, '#6b3f1f', 6.7, 1.5, -5.6, 0));
+    room.add(cyl(0.3, 0.4, 0.2, '#333', 6.0, 3.5, -6.2, 10), cyl(0.06, 0.06, 1.6, '#333', 6.0, 4.3, -6.2, 6), box(0.9, 0.5, 0.6, mat('#fff6c2', { emissive: '#ffe9a0', emissiveIntensity: 0.8 }), 6.0, 5.1, -6.0, 0.15));
+    room.add(box(2.2, 0.3, 2.2, '#e63946', 4, 2.0, -2.6, 0.05), box(2.2, 2.6, 0.3, '#e63946', 4, 3.3, -1.55, 0.05), cyl(0.15, 0.15, 1.9, '#333', 4, 0.95, -2.6, 8));
+    room.add(box(5, 1.4, 8, '#ffffff', -6.6, 0.9, -3.2, 0.1), box(5.2, 0.5, 6, '#3bb4ff', -6.6, 1.8, -2.2, 0.2), box(3.6, 0.6, 1.6, '#ffffff', -6.6, 1.9, -6.4, 0.25), box(5, 3, 0.4, '#8a5a32', -6.6, 1.5, -7.4, 0.05));
+    room.add(box(4, 0.25, 1, '#ffffff', 7.5, 4.2, -7.3, 0.03)); const ts = plane(3.6, 0.7, signTex('MY TROPHIES:', '#ffffff', '#1a3a6a', 512, 100)); ts.position.set(7.5, 4.8, -7.4); room.add(ts); }
+  // Muscle Beach outdoor gym (part of the beach, always present)
+  const gym = new THREE.Group(); gym.position.copy(GYM); scene.add(gym);
+  { gym.add(box(16, 0.12, 9, '#3a3a44', 0, 0.06, 0, 0.02));
+    const sgn = plane(10, 2, signTex('MUSCLE BEACH', '#ff3b3b', '#ffffff', 1024, 200)); sgn.position.set(0, 8.4, 4.1); sgn.rotation.y = Math.PI; gym.add(sgn, box(0.4, 9, 0.4, '#ffffff', -5.3, 4.5, 4.3, 0.05), box(0.4, 9, 0.4, '#ffffff', 5.3, 4.5, 4.3, 0.05), box(10.8, 2.4, 0.3, '#ffffff', 0, 8.4, 4.35, 0.05));
+    gym.add(box(0.3, 7, 0.3, '#888', -7, 3.5, -2.5, 0.05), box(0.3, 7, 0.3, '#888', -7, 3.5, 2.5, 0.05), box(0.25, 0.25, 5.3, '#aaa', -7, 7, 0, 0.05));
+    gym.add(box(1.6, 1.2, 4, '#222', 6.5, 0.7, 2.0, 0.1)); for (let i = 0; i < 4; i++) { const pl = cyl(0.7 - i * 0.08, 0.7 - i * 0.08, 0.25, '#e63946', 7.4, 0.8 + i * 0.3, -2.6, 16); gym.add(pl); } }
+  const barbell = hold(new THREE.Group(), 'barbell'); { const bar = cyl(0.12, 0.12, 7, '#cccccc', 0, 0, 0, 10); bar.rotation.z = Math.PI / 2; barbell.add(bar); for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const pl = cyl(1.4 - i * 0.2, 1.4 - i * 0.2, 0.35, '#111', sx * (2.7 + i * 0.4), 0, 0, 20); pl.rotation.z = Math.PI / 2; barbell.add(pl); } }
   const chair = new THREE.Group(); prop(chair, 'chair');
   chair.add(cyl(0.9, 1.2, 0.3, '#bbbbbb', 0, 0.15, 0, 20), cyl(0.3, 0.3, 1.4, '#cccccc', 0, 0.9, 0, 12), box(2.6, 0.5, 2.4, '#c1121f', 0, 1.85, 0, 0.2), box(2.6, 3.0, 0.5, '#c1121f', 0, 3.2, -1.0, 0.2), box(0.4, 0.4, 2.2, '#c1121f', -1.4, 2.6, 0, 0.1), box(0.4, 0.4, 2.2, '#c1121f', 1.4, 2.6, 0, 0.1), box(2.0, 0.2, 0.8, '#999', 0, 0.6, 1.6, 0.05));
 
@@ -328,26 +352,28 @@ export async function init(timing) {
     confetti(seg(u, 0.2, d));
   };
   SH[13] = (u, d, S) => {
-    const j = put(C.jay, hm(-6, 0.5, -4.6), 0); sit(C.jay); j.expr = 'determined'; j.armR = [-1.1 + Math.sin(T * 14) * 0.08, -0.2]; j.armL = [-0.9, 0.1]; j.headPitch = 0.35;
-    P.chairH.visible = true;
-    attach(P.notebook, scene, 0, 0, 0); P.notebook.position.copy(hm(-6, 3.45, -2.4)); attach(P.pencil, C.jay.handR, 0, -0.2, 0.3, 1.0, 0, 0);
-    camLerp([hm(-3.5, 7.0, 2.5), hm(-6, 3.6, -3.2), 46], [hm(-4.2, 6.6, 1.2), hm(-6, 3.6, -3.2), 44], ease(u / d));
+    P.room.visible = true;
+    const j = put(C.jay, rm(4, 0.5, -2.6), Math.PI); sit(C.jay); j.expr = 'determined'; j.armR = [-1.1 + Math.sin(T * 14) * 0.08, -0.2]; j.armL = [-0.9, 0.1]; j.headPitch = 0.35;
+    attach(P.notebook, scene, 0, 0, 0); P.notebook.position.copy(rm(4, 3.55, -4.6)); attach(P.pencil, C.jay.handR, 0, -0.2, 0.3, 1.0, 0, 0);
+    camLerp([rm(9.5, 7.0, 3.5), rm(4.5, 3.8, -4.2), 48], [rm(8.6, 6.6, 2.4), rm(4.5, 3.8, -4.2), 46], ease(u / d));
     notebookCard(seg(u, 0.35, 0.9));
   };
-  // chair for the desk scene
-  { const ch = new THREE.Group(); ch.add(box(2.2, 0.3, 2.2, '#8a5a32', 0, 2.0, 0, 0.05), box(2.2, 2.6, 0.3, '#8a5a32', 0, 3.3, -1.0, 0.05), box(0.3, 2, 0.3, '#8a5a32', -0.9, 1, 0.9), box(0.3, 2, 0.3, '#8a5a32', 0.9, 1, 0.9), box(0.3, 2, 0.3, '#8a5a32', -0.9, 1, -0.9), box(0.3, 2, 0.3, '#8a5a32', 0.9, 1, -0.9)); ch.position.copy(hm(-6, 0, -4.9)); ch.rotation.y = Math.PI; prop(ch, 'chairH'); }
   SH[14] = (u, d, S) => {
-    const j = put(C.jay, sp(24.5, 0, 2.5), -0.5); j.expr = 'worried'; const rep = Math.abs(Math.sin(u * 4.5)); j.armR = [-0.6 - rep * 1.9, 0.1]; j.tilt = Math.sin(T * 30) * 0.02; j.armL = [0, 0.15];
+    // Muscle Beach: Jay with a tiny dumbbell next to a guy lifting a giant barbell
+    const j = put(C.jay, gy(-1.5, 0.15, 0.5), Math.PI + 0.25); j.expr = 'worried'; const rep = Math.abs(Math.sin(u * 4.5)); j.armR = [-0.6 - rep * 1.9, 0.1]; j.tilt = Math.sin(T * 30) * 0.02; j.armL = [0, 0.15];
     attach(P.dumbbell, C.jay.handR, 0, -0.1, 0.2, 0, 0, Math.PI / 2);
-    camLerp([sp(20.5, 5.0, 9.5), sp(24.5, 3.2, 2.5), 44], [sp(21.2, 4.8, 8.4), sp(24.5, 3.4, 2.5), 42], ease(u / d));
+    const b = put(C.buff, gy(4.2, 0.15, -0.6), Math.PI - 0.2); C.buff.group.scale.setScalar(1.3); const lift = Math.abs(Math.sin(u * 2.2)); b.armL = [-2.5 - lift * 0.6, 0.35]; b.armR = [-2.5 - lift * 0.6, 0.35]; b.expr = 'grin';
+    attach(P.barbell, C.buff.upper, 0, 4.1 + lift * 0.6, 0.2);
+    camLerp([gy(1.4, 5.4, -19.5), gy(1.2, 4.6, 0), 46], [gy(1.2, 5.3, -18.0), gy(1.2, 4.7, 0), 44], ease(u / d));
     card('DAY 1', seg(u, 0, 0.3), 300, '#111', '#ffe14d', 110);
     const [x, y] = toScreen(head(C.jay, 1.0)); sweat(x, y - 60);
-    pill('0.5 KG', 820, 560, seg(u, 0.6, 0.9), '#3bb4ff', '#fff', 64);
+    pill('0.5 KG', 300, 560, seg(u, 0.6, 0.9), '#3bb4ff', '#fff', 64); pill('500 KG', 800, 520, seg(u, 0.9, 1.2), '#e63946', '#fff', 64);
   };
   SH[15] = (u, d, S) => {
-    const j = put(C.jay, hm(2, 0, -6), 0.2); j.expr = 'smile'; j.headPitch = -0.12; j.armL = [-0.3, 0.1]; j.armR = [-0.3, 0.1];
+    P.room.visible = true;
+    const j = put(C.jay, rm(-4.4, 0.75, -2.2), 0.25); sit(C.jay); j.expr = 'smile'; j.headPitch = -0.12; j.armL = [-0.3, 0.1]; j.armR = [-0.3, 0.1];
     attach(P.cukes, C.jay.neck, 0, 0, 0);
-    camLerp([hm(3.2, 5.4, 0.5), hm(2, 4.7, -6), 36], [hm(2.8, 5.2, -0.6), hm(2, 4.8, -6), 32], ease(u / d));
+    camLerp([rm(-2.6, 5.2, 4.5), rm(-4.3, 4.7, -2.2), 40], [rm(-2.9, 5.1, 3.4), rm(-4.3, 4.8, -2.2), 36], ease(u / d));
     card('DAY 2', seg(u, 0, 0.3), 300, '#111', '#ffe14d', 110);
     ov(() => { X.save(); X.font = '70px "Luckiest Guy"'; X.fillStyle = '#7cc94a'; X.lineWidth = 10; X.strokeStyle = '#000'; X.textAlign = 'center'; const tx = 'GLOW UP ' + '.'.repeat(1 + Math.floor(T * 3) % 3); X.strokeText(tx, W_OUT / 2, 520); X.fillText(tx, W_OUT / 2, 520); X.restore(); });
   };
@@ -571,7 +597,7 @@ export async function init(timing) {
     T = t; shake = 0; OV = [];
     let si = shots.findIndex((S) => t >= S.start && t < S.start + S.dur); if (si < 0) si = shots.length - 1;
     const S = shots[si]; const u = t - S.start;
-    used.clear(); allChars.forEach((c) => { c.group.visible = false; c.reset(); c.group.rotation.set(0, 0, 0); });
+    used.clear(); allChars.forEach((c) => { c.group.visible = false; c.reset(); c.group.rotation.set(0, 0, 0); c.group.scale.setScalar(1); });
     dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => (o.visible = false)); cat.g.visible = false;
     mood('day'); W.beachTick && W.beachTick(t);
     SH[S.id](u, S.dur, S);
