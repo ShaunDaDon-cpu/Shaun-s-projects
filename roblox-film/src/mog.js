@@ -29,7 +29,7 @@ export async function init(timing) {
   const cam = new THREE.PerspectiveCamera(50, W_OUT / H_OUT, 0.1, 1200);
   const hemi = new THREE.HemisphereLight('#d6ecff', '#8ccf7a', 1.5); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff4e0', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun, sun.target);
-  const W = buildWorld(scene, await loadCC0(), { storeName: 'SUPER MART', storeTag: 'FRESH FOOD • LOW PRICES • OPEN LATE', noClock: true, noFountain: true });
+  const W = buildWorld(scene, await loadCC0(), { theme: 'beach' });
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const ar = (x, y, z) => V(ARENA.x + x, ARENA.y + y, ARENA.z + z);
   const cf = (x, y, z) => V(CAF.x + x, y, CAF.z + z);
@@ -228,7 +228,7 @@ export async function init(timing) {
   const mood = (m) => {
     if (m === 'sunset') { scene.background = W.skySunset; sun.color.set('#ffb878'); sun.intensity = 2.8; hemi.color.set('#ffdcc0'); hemi.groundColor.set('#b08a6a'); hemi.intensity = 1.75; scene.fog.color.set('#ffc9a0'); }
     else if (m === 'dusk') { scene.background = W.skySunset; sun.color.set('#ff9a6a'); sun.intensity = 1.8; hemi.color.set('#c8b0ff'); hemi.groundColor.set('#6a5a7a'); hemi.intensity = 1.4; scene.fog.color.set('#c8a0c0'); }
-    else { scene.background = W.skyDay; sun.color.set('#fff4e0'); sun.intensity = 2.6; hemi.color.set('#d6ecff'); hemi.groundColor.set('#8ccf7a'); hemi.intensity = 1.5; scene.fog.color.set('#cfeaff'); }
+    else { scene.background = W.skyDay; sun.color.set('#fff4e0'); sun.intensity = 2.6; hemi.color.set('#d6ecff'); hemi.groundColor.set('#8ccf7a'); hemi.intensity = 1.5; scene.fog.color.set('#bfe6ff'); }
   };
   const onStage = (c, x, z, yaw) => put(c, ar(x, 0.62, z), yaw);
   // camera placed relative to where a character is facing: dist in front, side offset, height
@@ -573,7 +573,7 @@ export async function init(timing) {
     const S = shots[si]; const u = t - S.start;
     used.clear(); allChars.forEach((c) => { c.group.visible = false; c.reset(); c.group.rotation.set(0, 0, 0); });
     dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => (o.visible = false)); cat.g.visible = false;
-    mood('day');
+    mood('day'); W.beachTick && W.beachTick(t);
     SH[S.id](u, S.dur, S);
     if (S.id === 11) { P.cushion.visible = true; P.cushion.position.copy(ar(-1.3, 0.95, 0)); }
     const sp2 = SPEAKER[S.who];
