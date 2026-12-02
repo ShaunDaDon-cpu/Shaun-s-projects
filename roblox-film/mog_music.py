@@ -256,7 +256,6 @@ add(music, st(12), boom(), 0.6); add(music, st(12), sum(lead(mtof(n), 0.6) for n
 montage(st(13), st(18))
 drone(st(18), st(20), 0.28); add(music, st(18) + 0.1, sting(), 1.0)
 trap(st(20), st(21), bpm=140, gain=0.8)
-boomtheme(st(21), st(22))
 drone(st(22), st(26), 0.32)
 for k in range(int((st(26) - st(23)) / 0.5)): add(music, st(23) + k * 0.5, marimba(1600 if k % 2 else 1300, 0.05), 0.12)
 add(music, st(26), twinkle(), 1.0); add(music, st(26), pad([mtof(n) for n in (72, 76, 79, 83)], st(29) - st(26) + 0.3, 0.6), 0.35)
@@ -302,7 +301,6 @@ add(sfx, st(14) + 0.3, strain(), 0.8)
 add(sfx, st(16) + 0.5, noise_sweep(1.2, 300, 2400, 0.3), 1.0); add(sfx, st(16) + 0.6, snip(), 0.8); add(sfx, st(16) + shots[16]['dur'] - 0.5, sting(), 0.6)
 add(sfx, st(19) + shots[19]['dur'] * 0.62, scratch(), 1.0)
 add(sfx, st(20), crowd_cheer(shots[20]['dur']), 0.5)
-add(sfx, st(21), crowd_cheer(shots[21]['dur']), 0.4)
 add(sfx, st(22) + shots[22]['dur'] * 0.72, cough(), 0.9)
 add(sfx, st(23) + 0.1, whistle_sfx(0.5), 0.8)
 add(sfx, wt(26, 'mirror'), twinkle(), 0.9); add(sfx, wt(26, 'mirror'), whoosh(0.4, 0.4), 0.7)
@@ -342,6 +340,12 @@ if os.path.exists(_clip):
     seg_len = min(len(ca), N - j0)
     env_c = np.ones(seg_len); env_c[-fade:] = np.linspace(1, 0, fade)
     music[j0:j0 + seg_len] += ca[:seg_len] * env_c[:, None] * (0.75 / (np.abs(ca).max() + 1e-9))
+    # the same sound is Marlax's theme music when he walks in (shot 21)
+    k0 = int(st(21) * SR); k_len = min(len(ca), N - k0)
+    env_k = np.ones(k_len); env_k[-int(0.3 * SR):] = np.linspace(1, 0, int(0.3 * SR))
+    gate2 = np.ones(N); gate2[k0:k0 + k_len] = 0; gate2[max(0, k0 - fade):k0] = np.linspace(1, 0, fade)
+    music *= gate2[:, None]
+    music[k0:k0 + k_len] += ca[:k_len] * env_k[:, None] * (0.75 / (np.abs(ca).max() + 1e-9))
 mix = music * duck[:, None] + sfx * 0.55 + vo[:, None] * 0.95
 fade = np.clip((TOTAL - 0.2 - np.arange(N) / SR) / 1.2, 0, 1)
 mix *= fade[:, None]
