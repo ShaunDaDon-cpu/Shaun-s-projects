@@ -294,6 +294,18 @@ add(sfx, st(6) + 0.05, pop(), 0.6); add(sfx, wt(6, 'smile') + 0.2, twinkle(), 0.
 add(sfx, st(7), crowd_cheer(1.6), 0.7)
 for i in (9, 10, 11): add(sfx, st(i), whoosh(0.4, 0.3), 0.6); add(sfx, st(i) + shots[i]['dur'] * 0.45, crowd_cheer(1.0), 0.35)
 add(sfx, st(11) + 0.6, meow(), 0.8)
+# flashback reactions: faint (bonk), turn to stone (crack), flung into the sun (user's scream sound)
+def bonk():
+    t = tt(0.4); f = 220 * np.exp(-t * 9) + 70; return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 10) * 0.9 + clap(0.08)[:len(t)].sum() * 0
+def crack():
+    t = tt(0.6); n = rng.standard_normal(len(t)); n = np.diff(np.concatenate([[0], n])); return (n * np.exp(-t * 9) * 0.6 + np.sin(2 * np.pi * 90 * t) * np.exp(-t * 6) * 0.5)
+add(sfx, st(9) + shots[9]['dur'] * 0.42 + 0.32, bonk(), 1.4)
+add(sfx, st(10) + shots[10]['dur'] * 0.5, crack(), 1.3); add(sfx, st(10) + shots[10]['dur'] * 0.5, whoosh(0.3, 0.4), 0.8)
+_sc = os.path.join(B, "scream.wav")
+if os.path.exists(_sc):
+    sw = wave.open(_sc); sa = np.frombuffer(sw.readframes(sw.getnframes()), np.int16).astype(np.float32).reshape(-1, sw.getnchannels()) / 32768
+    sa = sa.mean(axis=1) if sa.shape[1] > 1 else sa[:, 0]
+    add(sfx, st(11) + shots[11]['dur'] * 0.32, sa / (np.abs(sa).max() + 1e-9), 1.6)
 add(sfx, st(12), crowd_cheer(1.6), 0.8)
 add(sfx, st(13) + 0.35, whoosh(0.35, 0.3), 0.6)
 for i in (14, 15, 16): add(sfx, st(i), whoosh(0.3, 0.3), 0.5); add(sfx, st(i), pop(), 0.6)

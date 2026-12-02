@@ -48,6 +48,7 @@ export async function init(timing) {
     marlaxShades: new Char({ skin: '#c98b5e', shirt: '#9c4a24', decal: 'sweater', pants: '#2a2420', hair: 'crop', hairColor: '#f1ece0', shoes: '#f4f4f4', silverCross: true, earrings: true, faceStyle: 'chisel', eyeColor: '#2fae6a', roundShades: true, expr: 'grin' }),
     duelA: new Char({ skin: '#f6d2b8', shirt: '#1a1a1e', pants: '#2a2a30', hair: 'wavy', hairColor: '#241812', shoes: '#f4f4f4', faceStyle: 'chisel', eyeColor: '#6fa8dc', faceExtras: 'stubble', expr: 'neutral' }),
     duelB: new Char({ skin: '#82522f', shirt: '#f4f4f4', pants: '#2a2a30', hair: 'lineup', hairColor: '#0f0a07', shoes: '#f4f4f4', faceStyle: 'chisel', eyeColor: '#b47a2c', expr: 'neutral' }),
+    jayStone: new Char({ skin: '#e2e2e2', shirt: '#cfcfcf', decal: 'hoodie', pants: '#bdbdbd', hair: 'messy', hairColor: '#a8a8a8', shoes: '#a8a8a8', expr: 'shock' }),
     ref: new Char({ skin: '#f1c27d', shirt: '#ffffff', decal: 'stripes', pants: '#111111', hair: 'buzz', hairColor: '#3a2a1a', shoes: '#111', cap: '#111111', expr: 'determined' }),
     barber: new Char({ skin: '#e0ac69', shirt: '#ffffff', decal: 'apron', pants: '#2f2f38', hair: 'slick', hairColor: '#151515', shoes: '#111', mustache: '#151515', expr: 'smug' }),
     mullet: new Char({ skin: '#ffdbac', shirt: '#ff4fa0', decal: 'star', pants: '#2d3a6a', hair: 'mullet', hairColor: '#e8c34a', shoes: '#fff', expr: 'smug' }),
@@ -272,6 +273,7 @@ export async function init(timing) {
     else { scene.background = W.skyDay; sun.color.set('#fff4e0'); sun.intensity = 2.6; hemi.color.set('#d6ecff'); hemi.groundColor.set('#8ccf7a'); hemi.intensity = 1.5; scene.fog.color.set('#bfe6ff'); }
   };
   const onStage = (c, x, z, yaw) => put(c, ar(x, 0.62, z), yaw);
+  const easeIn2 = (t) => t * t * t;
   // camera placed relative to where a character is facing: dist in front, side offset, height
   const frontCam = (c, dist, h, side = 0, fov = 40, lookH = 4.75) => {
     const p = c.group.position, y = c.group.rotation.y, f = V(Math.sin(y), 0, Math.cos(y)), r = V(Math.cos(y), 0, -Math.sin(y));
@@ -357,20 +359,44 @@ export async function init(timing) {
     tint('#3a5a9a', 0.12); pill('0 WINS', 800, 380, seg(u, w(S, 'lost'), w(S, 'lost') + 0.4), '#6b7280', '#fff', 80);
     ov(() => { for (let i = 0; i < 8; i++) { const k = ((T * 0.25 + rnd(i)) % 1); X.save(); X.translate(rnd(i + 3) * W_OUT + Math.sin(T * 2 + i) * 40, k * H_OUT); X.rotate(T + i); X.fillStyle = ['#d98a3a', '#c8662a', '#e0a040'][i % 3]; X.beginPath(); X.ellipse(0, 0, 22, 12, 0, 0, 7); X.fill(); X.restore(); } });
   };
-  const flashStage = (u, d, foe, foeExpr, armsFn) => {
+  const flashStage = (u, d, foe, foeExpr, armsFn, react) => {
     P.arena.visible = true; crowd();
     const j = onStage(C.jay, 1.35, 0, -Math.PI / 2 + 0.75); j.expr = u > d * 0.45 ? 'cry' : 'worried'; j.hunch = 0; j.headYaw = 0.2;
     if (foe) { const f = onStage(foe, -1.35, 0, Math.PI / 2 - 0.5); f.expr = foeExpr; f.headYaw = -0.15; armsFn && armsFn(f); }
     camLerp([ar(0, 5.4, 14.5), ar(0, 4.2, 0), 42], [ar(0, 5.4, 13.6), ar(0, 4.3, 0), 41], ease(u / d));
+    react && react(j, u, d);
     flashback();
   };
-  SH[9] = (u, d, S) => flashStage(u, d, C.mullet, 'smug', (f) => { const fl = Math.sin(T * 6); C.mullet.neck.rotation.z = fl * 0.15; f.headRoll = fl * 0.15; f.armR = [-2.6, 0.3]; });
-  SH[10] = (u, d, S) => flashStage(u, d, C.teacher, 'smug', (f) => { f.armR = [-2.3, -0.5]; f.headPitch = -0.1; });
+  SH[9] = (u, d, S) => flashStage(u, d, C.mullet, 'smug', (f) => { const fl = Math.sin(T * 6); f.headRoll = fl * 0.15; f.armR = [-2.6, 0.3]; }, (j, u2, d2) => {
+    const tf = d2 * 0.42, land = tf + 0.32; const k = clamp((u2 - tf) / (land - tf)); const fall = k * k;
+    const g = C.jay.group; g.rotation.order = 'YXZ'; let ang = -fall * 1.5; if (u2 > land) ang = -1.5 + Math.sin((u2 - land) * 26) * 0.08 * Math.exp(-(u2 - land) * 7);
+    g.rotation.x = ang; j.expr = u2 < tf ? 'worried' : u2 < land ? 'shock' : 'closed'; j.armL = [0, 0.1]; j.armR = [0, 0.1];
+    if (u2 > land) { bigText('BONK!', W_OUT / 2 + 150, 820, seg(u2, land, land + 0.15), '#ffffff', 120, 0.15); const [x, y] = toScreen(ar(1.35, 1.2, 1.5)); sparkle(x, y - 100, 40, T * 3); sparkle(x + 90, y - 160, 26, T * 3 + 1); }
+  });
+  SH[10] = (u, d, S) => flashStage(u, d, C.teacher, 'smug', (f) => { f.armR = [-2.3, -0.5]; f.headPitch = -0.1; }, (j, u2, d2) => {
+    const ts = d2 * 0.5;
+    if (u2 > ts) {
+      C.jay.group.visible = false; used.delete(C.jay);
+      const st = onStage(C.jayStone, 1.35, 0, -Math.PI / 2 + 0.75); st.expr = 'shock'; st.headYaw = 0.2; st.armL = [-0.6, 0.35]; st.armR = [-0.6, 0.35];
+      tint('#ffffff', 0.85 * (1 - seg(u2, ts, ts + 0.15))); shake = 0.12 * (1 - seg(u2, ts, ts + 0.3));
+      const [hx, hy] = toScreen(head(C.jayStone, 0.75)); const cr = seg(u2, ts + 0.15, ts + 0.45);
+      if (cr > 0) ov(() => { X.save(); X.strokeStyle = '#2a2a2a'; X.lineWidth = 7; X.lineJoin = 'miter'; X.beginPath(); const pts = [[-70, -90], [-30, -40], [-55, 0], [-5, 40], [-30, 90], [20, 150], [0, 230], [40, 320]]; const n = Math.max(2, Math.floor(pts.length * cr)); pts.slice(0, n).forEach(([px, py], k) => (k ? X.lineTo(hx + px, hy + py) : X.moveTo(hx + px, hy + py))); X.stroke(); X.restore(); });
+      bigText('*CRACK*', W_OUT / 2 + 140, 780, seg(u2, ts + 0.15, ts + 0.3), '#d0d0d0', 90, 0.12);
+    } else { j.expr = 'shock'; }
+  });
   SH[11] = (u, d, S) => {
     P.arena.visible = true; crowd();
-    const j = onStage(C.jay, 1.45, 0.2, -Math.PI / 2 + 0.8); j.expr = 'cry'; j.hunch = 0; j.headYaw = 0.2;
-    catPose(ar(-1.5, 1.25, 0), Math.PI / 2 - 0.5, { face: 'smug', pitch: -0.15 });
-    camLerp([ar(0, 5.0, 15.0), ar(0, 3.9, 0), 44], [ar(0, 5.0, 14.2), ar(0, 4.0, 0), 43], ease(u / d));
+    const tl = d * 0.32, fly = easeIn2(seg(u, tl, d * 0.98));
+    const sunPos = ar(-6, 70, -90);
+    const startJ = ar(1.45, 0.62, 0.2), startC = ar(-1.5, 1.25, 0);
+    const j = put(C.jay, startJ.clone().lerp(sunPos, fly), -Math.PI / 2 + 0.8); j.expr = u < tl ? 'cry' : 'shock'; j.hunch = 0; j.headYaw = 0.2;
+    if (u > tl) { j.armL = [-3.0, 0.4]; j.armR = [-3.0, 0.4]; j.legs = [0.4, -0.4]; C.jay.group.rotation.order = 'YXZ'; C.jay.group.rotation.z = (u - tl) * 9; C.jay.group.rotation.x = (u - tl) * 4; }
+    catPose(startC.clone().lerp(sunPos.clone().add(V(3, 2, 0)), fly), Math.PI / 2 - 0.5 + (u > tl ? (u - tl) * 8 : 0), { face: 'smug', pitch: -0.15 });
+    if (u > tl) cat.g.rotation.x = (u - tl) * 7;
+    P.sunReal.visible = true; P.sunReal.position.copy(sunPos);
+    const look = easeOut(seg(u, tl - 0.1, tl + 0.5));
+    camSet(ar(0, lerp(5.0, 3.0, look), lerp(15.0, 17.0, look)), ar(lerp(0, -3, look), lerp(3.9, 40, look), lerp(0, -40, look)), lerp(44, 52, look));
+    if (u > d * 0.9) { const [x, y] = toScreen(sunPos); sparkle(x + 40, y + 60, 70 * (1 - seg(u, d * 0.9, d)), T * 4); }
     flashback();
   };
   // cushion for the cat
@@ -640,6 +666,7 @@ export async function init(timing) {
     mood('day'); W.beachTick && W.beachTick(t);
     SH[S.id](u, S.dur, S);
     if (S.id === 11) { P.cushion.visible = true; P.cushion.position.copy(ar(-1.5, 0.95, 0)); }
+    allChars.forEach((c) => { if (!c.group.visible) c.group.rotation.order = 'XYZ'; });
     const sp2 = SPEAKER[S.who];
     if (sp2 && sp2[2] && t >= S.vo_start && t < S.vo_start + S.vo_dur) { const e = S.env[Math.floor((t - S.vo_start) * 60)] || 0; sp2[2].s.talk = e > 0.22 ? 'open' : false; }
     if (S.who === 'CROWD' && t >= S.vo_start && t < S.vo_start + S.vo_dur) npcs.forEach((c) => { if (used.has(c)) c.s.talk = 'open'; });
