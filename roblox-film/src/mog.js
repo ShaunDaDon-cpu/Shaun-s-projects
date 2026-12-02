@@ -695,9 +695,8 @@ export async function init(timing) {
       const pop = (t0) => easeBack(clamp((u - t0) * 3));
       const word = (txt, y, t0, col, size, rot) => { const k = pop(t0); if (k <= 0) return; X.save(); X.translate(W_OUT / 2, y); X.scale(k, k); X.rotate(rot + Math.sin(u * 4) * 0.02); X.font = `${size}px "Luckiest Guy"`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = size * 0.2; X.strokeStyle = '#000'; X.strokeText(txt, 0, 0); X.fillStyle = col; X.fillText(txt, 0, 0); X.restore(); };
       word('FOLLOW', H_OUT * 0.27, 0.1, '#ffe14d', 210, -0.06);
-      word('&', H_OUT * 0.36, 0.3, '#ffffff', 120, 0);
-      word('SHARE', H_OUT * 0.45, 0.45, '#7dff7a', 210, 0.05);
-      word('!!!', H_OUT * 0.545, 0.65, '#ff4fa0', 190, -0.04);
+      word('FOR MORE', H_OUT * 0.38, 0.35, '#7dff7a', 170, 0.04);
+      word('!!!', H_OUT * 0.48, 0.6, '#ff4fa0', 190, -0.04);
       // follow button with a tapping hand
       const kb = pop(0.9); if (kb > 0) { const press = u > 1.5 && u < 1.75 ? 0.92 : 1; X.save(); X.translate(W_OUT / 2 - 170, H_OUT * 0.68); X.scale(kb * press, kb * press); X.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(X, -200, -60, 400, 130, 65); X.fill(); X.fillStyle = u > 1.6 ? '#3a3a44' : '#fe2c55'; roundRect(X, -200, -70, 400, 130, 65); X.fill(); X.font = '70px "Luckiest Guy"'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillStyle = '#fff'; X.fillText(u > 1.6 ? 'FOLLOWING ✓' : '+ FOLLOW', 0, 2); X.restore(); }
       const ks = pop(1.1); if (ks > 0) { X.save(); X.translate(W_OUT / 2 + 250, H_OUT * 0.68); X.scale(ks, ks); X.fillStyle = '#ffffff'; X.beginPath(); X.arc(0, 0, 80, 0, 7); X.fill(); X.fillStyle = '#ff8a1f'; X.beginPath(); X.moveTo(-36, 30); X.quadraticCurveTo(-30, -20, 14, -20); X.lineTo(14, -48); X.lineTo(52, -4); X.lineTo(14, 38); X.lineTo(14, 10); X.quadraticCurveTo(-14, 8, -36, 30); X.fill(); X.font = '42px "Luckiest Guy"'; X.textAlign = 'center'; X.fillStyle = '#fff'; X.lineWidth = 8; X.strokeStyle = '#000'; X.strokeText('SHARE', 0, 130); X.fillText('SHARE', 0, 130); X.restore(); }
