@@ -333,13 +333,15 @@ _clip = os.path.join(B, "sun_clip.wav")
 if os.path.exists(_clip):
     cw = wave.open(_clip); ca = np.frombuffer(cw.readframes(cw.getnframes()), np.int16).astype(np.float32).reshape(-1, cw.getnchannels()) / 32768
     if ca.shape[1] == 1: ca = np.repeat(ca, 2, axis=1)
-    c0, c1 = st(5), st(6)
+    c0, c1 = st(5), st(37)
     i0, i1 = int(c0 * SR), int(c1 * SR); fade = int(0.12 * SR)
     gate = np.ones(N); gate[i0:i1] = 0; gate[max(0, i0 - fade):i0] = np.linspace(1, 0, min(fade, i0)); gate[i1:i1 + fade] = np.linspace(0, 1, fade)
     music *= gate[:, None]
-    seg_len = min(len(ca), N - i0, i1 + fade - i0)
+    # the sound plays on its own, right after "And there's Marlax."
+    j0 = int((shots[5]["vo_start"] + shots[5]["vo_dur"] + 0.12) * SR)
+    seg_len = min(len(ca), N - j0)
     env_c = np.ones(seg_len); env_c[-fade:] = np.linspace(1, 0, fade)
-    music[i0:i0 + seg_len] += ca[:seg_len] * env_c[:, None] * (0.55 / (np.abs(ca).max() + 1e-9))
+    music[j0:j0 + seg_len] += ca[:seg_len] * env_c[:, None] * (0.75 / (np.abs(ca).max() + 1e-9))
 mix = music * duck[:, None] + sfx * 0.55 + vo[:, None] * 0.95
 fade = np.clip((TOTAL - 0.2 - np.arange(N) / SR) / 1.2, 0, 1)
 mix *= fade[:, None]

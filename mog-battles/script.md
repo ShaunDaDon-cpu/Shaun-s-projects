@@ -8,7 +8,8 @@ Narrator: **Jay** (13, average). Side characters are marked **[NAME]**. One line
 | 2 | Two people stand face to face. Whoever looks better wins. | Two kids nose to nose, crowd yelling |
 | 3 | The loser has to do whatever the winner says. | Kid in a "LOSER" shirt carrying someone's backpack |
 | 4 | Lost a mog battle? You're carrying his groceries for a week. | Kid stacked with grocery bags, wobbling |
-| 5 | And nobody… I mean NOBODY… has ever beaten Marlax. | Selfie-style low angle: Marlax in round shades grinning, blazing sun and lens flare behind him (with the reference audio) |
+| 5 | And there's Marlax. *(then the reference sound plays on its own)* | Selfie-style low angle: Marlax, blazing sun and lens flare behind him |
+| 5b | He never lost a battle yet. | Same sun scene continues |
 | 6 | 47 wins. Zero losses. Smile so bright it needs sunglasses. | Close-up: Marlax grins, lens flare off his teeth, "47–0" on screen |
 | 7 | **[MARLAX]** "Who's next?" | Marlax opens his arms, crowd screams |
 | 8 | Me? I've lost every mog battle I've ever had. | Jay alone on a bench, sad |

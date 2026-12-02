@@ -71,13 +71,21 @@
   {
    "id": 5,
    "who": "N",
-   "text": "And nobody... I mean NOBODY... has ever beaten Marlax.",
+   "text": "And there's Marlax.",
    "hl": [
-    "nobody",
     "marlax"
    ],
-   "pad": 0.4,
-   "say": "And nobody... I mean, NOBODY... has ever beaten Marlax."
+   "pad": 3.11
+  },
+  {
+   "id": 37,
+   "who": "N",
+   "text": "He never lost a battle yet.",
+   "hl": [
+    "never",
+    "yet"
+   ],
+   "pad": 0.3
   },
   {
    "id": 6,

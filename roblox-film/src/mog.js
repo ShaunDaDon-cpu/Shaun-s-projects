@@ -335,6 +335,8 @@ export async function init(timing) {
       X.restore();
     });
   };
+  // continues the same sun scene after the sound plays
+  SH[37] = (u, d, S) => SH[5](u, d, S);
   SH[6] = (u, d, S) => {
     P.arena.visible = true; crowd();
     const m = put(C.marlax, ar(0, 0, 8.5), Math.PI); m.expr = u > w(S, 'smile') ? 'grin' : 'smug';
