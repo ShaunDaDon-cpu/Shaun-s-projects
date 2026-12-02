@@ -16,3 +16,5 @@ ffmpeg -i build/mog/video.mp4 -i build/mog/mix.wav -c:v copy -c:a aac -shortest 
 ```
 To use recorded voices instead, run `import_vo.py` with build/vo set to `build/mog/vo`, then
 `FILM=mog python3 voices.py --timing-only`, the music step and the render.
+
+build/mog/sun_clip.wav is the user-supplied reference audio for shot 5 (kept out of git).

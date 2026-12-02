@@ -45,6 +45,7 @@ export async function init(timing) {
     jay: new Char({ ...jayLook, hair: 'messy' }),
     jayCut: new Char({ ...jayLook, hair: 'bowl', backpack: '#ffb703' }),
     marlax: new Char({ skin: '#c98b5e', shirt: '#9c4a24', decal: 'sweater', pants: '#2a2420', hair: 'crop', hairColor: '#f1ece0', shoes: '#f4f4f4', silverCross: true, earrings: true, faceStyle: 'chisel', eyeColor: '#2fae6a', expr: 'neutral' }),
+    marlaxShades: new Char({ skin: '#c98b5e', shirt: '#9c4a24', decal: 'sweater', pants: '#2a2420', hair: 'crop', hairColor: '#f1ece0', shoes: '#f4f4f4', silverCross: true, earrings: true, faceStyle: 'chisel', eyeColor: '#2fae6a', roundShades: true, expr: 'grin' }),
     ref: new Char({ skin: '#f1c27d', shirt: '#ffffff', decal: 'stripes', pants: '#111111', hair: 'buzz', hairColor: '#3a2a1a', shoes: '#111', cap: '#111111', expr: 'determined' }),
     barber: new Char({ skin: '#e0ac69', shirt: '#ffffff', decal: 'apron', pants: '#2f2f38', hair: 'slick', hairColor: '#151515', shoes: '#111', mustache: '#151515', expr: 'smug' }),
     mullet: new Char({ skin: '#ffdbac', shirt: '#ff4fa0', decal: 'star', pants: '#2d3a6a', hair: 'mullet', hairColor: '#e8c34a', shoes: '#fff', expr: 'smug' }),
@@ -170,6 +171,11 @@ export async function init(timing) {
     for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, len = i % 2 ? 4.2 : 6.0; const c = new THREE.Mesh(new THREE.ConeGeometry(0.85, len, 4), new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffb703' : '#ffd23b', fog: false })); c.material.toneMapped = false; c.position.set(Math.cos(a) * (5.6 + len / 2), Math.sin(a) * (5.6 + len / 2), 0); c.rotation.z = a - Math.PI / 2; rays.add(c); }
     const haloT = canvasTex(256, 256, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 10, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,240,160,0.9)'); gr.addColorStop(0.45, 'rgba(255,220,110,0.35)'); gr.addColorStop(1, 'rgba(255,220,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); halo.scale.set(40, 40, 1); halo.position.z = -1; sun3.add(halo); }
+  // realistic sun for the selfie shot: white-hot core + big bloom halo
+  const sunReal = new THREE.Group(); prop(sunReal, 'sunReal');
+  { const core = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })); core.material.toneMapped = false; sunReal.add(core);
+    const bT = canvasTex(256, 256, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, 'rgba(255,255,250,0.95)'); gr.addColorStop(0.35, 'rgba(220,235,255,0.35)'); gr.addColorStop(1, 'rgba(200,225,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+    const bloom = new THREE.Sprite(new THREE.SpriteMaterial({ map: bT, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); bloom.scale.set(46, 46, 1); sunReal.add(bloom); }
   const chair = new THREE.Group(); prop(chair, 'chair');
   chair.add(cyl(0.9, 1.2, 0.3, '#bbbbbb', 0, 0.15, 0, 20), cyl(0.3, 0.3, 1.4, '#cccccc', 0, 0.9, 0, 12), box(2.6, 0.5, 2.4, '#c1121f', 0, 1.85, 0, 0.2), box(2.6, 3.0, 0.5, '#c1121f', 0, 3.2, -1.0, 0.2), box(0.4, 0.4, 2.2, '#c1121f', -1.4, 2.6, 0, 0.1), box(0.4, 0.4, 2.2, '#c1121f', 1.4, 2.6, 0, 0.1), box(2.0, 0.2, 0.8, '#999', 0, 0.6, 1.6, 0.05));
 
@@ -305,15 +311,29 @@ export async function init(timing) {
     pill('1 WEEK', 790, 380, seg(u, w(S, 'week'), w(S, 'week') + 0.4), '#e63946', '#fff', 84);
   };
   SH[5] = (u, d, S) => {
-    P.arena.visible = true; crowd();
-    const k = seg(u, 0, d);
-    const m = put(C.marlax, ar(0, 0, lerp(14, 8.5, k)), Math.PI); m.walk = T * 3.2; m.walkAmt = 0.9; m.expr = 'smug'; m.headYaw = Math.sin(T * 1.2) * 0.15;
-    camLerp([ar(0, 1.0, 4.5), ar(0, 5.2, 14), 46], [ar(0, 1.2, 3.5), ar(0, 5.4, 9.5), 44], ease(k));
-    const [x, y] = toScreen(head(C.marlax, 0.9)); for (let i = 0; i < 6; i++) sparkle(x + Math.cos(i * 1.1 + T) * 230, y + Math.sin(i * 1.7 + T) * 260 + 200, 28 + (i % 3) * 10, T + i);
-    // 3D sun high in the sky, facing the camera, rays spinning; light beams fall from it onto Marlax
-    P.sun3.visible = true; cam.updateMatrixWorld(); P.sun3.position.copy(cam.localToWorld(V(-5, 22.5, -70))); P.sun3.lookAt(cam.position); P.sun3.userData.rays.rotation.z = T * 0.6;
-    const sunScr = toScreen(P.sun3.position);
-    ov(() => { X.save(); X.globalAlpha = 0.17; X.fillStyle = '#fffbe0'; for (let i = 0; i < 9; i++) { X.save(); X.translate(sunScr[0], sunScr[1]); X.rotate(-0.5 + i * 0.12 + Math.sin(T) * 0.03); X.fillRect(-20, 0, 40, 2400); X.restore(); } X.restore(); });
+    // selfie-style low angle: Marlax in round shades grinning, blazing sun and lens flare behind him, handheld sway
+    P.arena.visible = true; crowd({ hype: 0.6 });
+    const m = put(C.marlaxShades, ar(0, 0, 9.0), Math.PI); m.expr = 'grin'; m.headRoll = Math.sin(T * 1.6) * 0.06; m.headPitch = 0.22 + Math.sin(T * 1.1) * 0.03; m.headYaw = Math.sin(T * 0.9) * 0.08; m.bob = Math.sin(T * 2.2) * 0.05;
+    const sway = Math.sin(T * 1.3), bob = Math.sin(T * 2.1);
+    const p0 = ar(0.5 + sway * 0.25, 3.2 + bob * 0.06, 5.6), tgt = ar(-0.5 + sway * 0.1, 5.0, 9.0);
+    camSet(p0, tgt, 62, sway * 0.05);
+    cam.updateMatrixWorld();
+    P.sunReal.visible = true; P.sunReal.position.copy(cam.localToWorld(V(15 + sway * 0.6, 33, -70)));
+    const [sx, sy] = toScreen(P.sunReal.position);
+    ov(() => {
+      // bloom wash, starburst, anamorphic streak and ghost flares along the axis through the centre
+      X.save(); X.globalCompositeOperation = 'lighter';
+      const g1 = X.createRadialGradient(sx, sy, 0, sx, sy, 900); g1.addColorStop(0, 'rgba(255,255,255,0.55)'); g1.addColorStop(0.3, 'rgba(200,225,255,0.18)'); g1.addColorStop(1, 'rgba(200,225,255,0)'); X.fillStyle = g1; X.fillRect(0, 0, W_OUT, H_OUT);
+      X.translate(sx, sy); X.rotate(T * 0.15);
+      for (let i = 0; i < 12; i++) { X.rotate(Math.PI / 6); const len = 380 + (i % 3) * 160; const gr = X.createLinearGradient(0, 0, len, 0); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); X.fillStyle = gr; X.beginPath(); X.moveTo(0, -7); X.lineTo(len, 0); X.lineTo(0, 7); X.fill(); }
+      X.setTransform(1, 0, 0, 1, 0, 0);
+      const st2 = X.createLinearGradient(sx - 700, sy, sx + 700, sy); st2.addColorStop(0, 'rgba(120,180,255,0)'); st2.addColorStop(0.5, 'rgba(200,230,255,0.45)'); st2.addColorStop(1, 'rgba(120,180,255,0)'); X.fillStyle = st2; X.fillRect(sx - 700, sy - 5, 1400, 10);
+      const cx = W_OUT / 2, cy = H_OUT / 2;
+      [[0.35, 40, 'rgba(120,255,200,0.22)'], [0.6, 90, 'rgba(160,120,255,0.12)'], [0.9, 26, 'rgba(255,220,120,0.3)'], [1.25, 140, 'rgba(120,200,255,0.10)'], [1.55, 55, 'rgba(120,255,160,0.18)']].forEach(([k, r, c]) => { const gx = sx + (cx - sx) * k * 2, gy = sy + (cy - sy) * k * 2; X.fillStyle = c; X.beginPath(); for (let a = 0; a < 6; a++) X.lineTo(gx + Math.cos(a * Math.PI / 3) * r, gy + Math.sin(a * Math.PI / 3) * r); X.fill(); });
+      X.restore();
+      // glint on the sunglasses
+      const [gx2, gy2] = toScreen(C.marlaxShades.neck.localToWorld(V(-0.26, 0.85, 0.7))); X.save(); X.globalCompositeOperation = 'lighter'; X.translate(gx2, gy2); X.rotate(T); X.fillStyle = 'rgba(255,255,255,0.9)'; for (let a = 0; a < 4; a++) { X.rotate(Math.PI / 2); X.beginPath(); X.moveTo(0, -4); X.lineTo(70 + Math.sin(T * 6) * 15, 0); X.lineTo(0, 4); X.fill(); } X.restore();
+    });
   };
   SH[6] = (u, d, S) => {
     P.arena.visible = true; crowd();

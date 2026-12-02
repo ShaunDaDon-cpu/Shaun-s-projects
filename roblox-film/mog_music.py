@@ -291,7 +291,6 @@ add(sfx, wt(1, 'mog'), boom(), 0.7)
 add(sfx, st(2), whoosh(0.4, 0.4), 0.6); add(sfx, wt(2, 'whoever') + 0.6, ding(), 0.5)
 add(sfx, st(3) + 0.2, pop(), 0.6)
 add(sfx, wt(4, 'week'), pop(), 0.6)
-add(sfx, st(5), crowd_cheer(shots[5]['dur']), 0.5); add(sfx, st(5) + 0.4, twinkle(), 0.7)
 add(sfx, st(6) + 0.05, pop(), 0.6); add(sfx, wt(6, 'smile') + 0.2, twinkle(), 0.9); add(sfx, wt(6, 'sunglasses'), pop(), 0.6)
 add(sfx, st(7), crowd_cheer(1.6), 0.7)
 for i in (9, 10, 11): add(sfx, st(i), whoosh(0.4, 0.3), 0.6); add(sfx, st(i) + shots[i]['dur'] * 0.45, crowd_cheer(1.0), 0.35)
@@ -329,6 +328,18 @@ k = int(0.12 * SR); kern = np.ones(k) / k
 venv = np.convolve(venv, kern, mode="same")
 duck = 1 - 0.55 * np.clip(venv / 0.08, 0, 1)
 music *= 0.55 / (np.abs(music).max() + 1e-9)
+# user's reference clip plays under Marlax's sun scene (shot 5); the score drops out around it
+_clip = os.path.join(B, "sun_clip.wav")
+if os.path.exists(_clip):
+    cw = wave.open(_clip); ca = np.frombuffer(cw.readframes(cw.getnframes()), np.int16).astype(np.float32).reshape(-1, cw.getnchannels()) / 32768
+    if ca.shape[1] == 1: ca = np.repeat(ca, 2, axis=1)
+    c0, c1 = st(5), st(6)
+    i0, i1 = int(c0 * SR), int(c1 * SR); fade = int(0.12 * SR)
+    gate = np.ones(N); gate[i0:i1] = 0; gate[max(0, i0 - fade):i0] = np.linspace(1, 0, min(fade, i0)); gate[i1:i1 + fade] = np.linspace(0, 1, fade)
+    music *= gate[:, None]
+    seg_len = min(len(ca), N - i0, i1 + fade - i0)
+    env_c = np.ones(seg_len); env_c[-fade:] = np.linspace(1, 0, fade)
+    music[i0:i0 + seg_len] += ca[:seg_len] * env_c[:, None] * (0.55 / (np.abs(ca).max() + 1e-9))
 mix = music * duck[:, None] + sfx * 0.55 + vo[:, None] * 0.95
 fade = np.clip((TOTAL - 0.2 - np.arange(N) / SR) / 1.2, 0, 1)
 mix *= fade[:, None]

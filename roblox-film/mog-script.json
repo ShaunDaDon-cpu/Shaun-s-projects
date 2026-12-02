@@ -71,12 +71,13 @@
   {
    "id": 5,
    "who": "N",
-   "text": "And nobody... NOBODY... has ever beaten Marlax.",
+   "text": "And nobody... I mean NOBODY... has ever beaten Marlax.",
    "hl": [
     "nobody",
     "marlax"
    ],
-   "pad": 0.6
+   "pad": 0.4,
+   "say": "And nobody... I mean, NOBODY... has ever beaten Marlax."
   },
   {
    "id": 6,

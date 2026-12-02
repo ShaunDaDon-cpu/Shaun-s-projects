@@ -289,6 +289,9 @@ export class Char {
     // accessories
     this.acc = {};
     if (o.glasses) { const g = new THREE.Group(); const fm = mat('#222'); g.add(box(0.36, 0.26, 0.05, fm, -0.24, 0.78, 0.63, 0.02), box(0.36, 0.26, 0.05, fm, 0.24, 0.78, 0.63, 0.02), box(0.14, 0.05, 0.05, fm, 0, 0.82, 0.63, 0)); g.children.slice(0, 2).forEach((m) => { m.material = new THREE.MeshStandardMaterial({ color: '#9fd8ff', transparent: true, opacity: 0.35, metalness: 0.3 }); }); const rims = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 6, 16), fm); rims.position.set(-0.24, 0.78, 0.65); const rims2 = rims.clone(); rims2.position.x = 0.24; g.add(rims, rims2); this.neck.add(g); this.acc.glasses = g; }
+    if (o.roundShades) { const g = new THREE.Group(); const fm = mat('#1a1a1a', { metalness: 0.6, roughness: 0.3 }); const lm = new THREE.MeshStandardMaterial({ color: '#0d0d12', metalness: 0.8, roughness: 0.08, emissive: '#1a2a4a', emissiveIntensity: 0.25 });
+      for (const sx of [-0.26, 0.26]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.05, 24), lm); l.rotation.x = Math.PI / 2; l.position.set(sx, 0.8, 0.63); g.add(l); const r = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 24), fm); r.position.set(sx, 0.8, 0.64); g.add(r); }
+      g.add(box(0.14, 0.04, 0.04, fm, 0, 0.84, 0.64, 0)); for (const sx of [-1, 1]) g.add(box(0.04, 0.04, 0.6, fm, sx * 0.6, 0.82, 0.34, 0)); this.neck.add(g); this.acc.roundShades = g; }
     if (o.shades) { const g = new THREE.Group(); g.add(box(1.02, 0.24, 0.06, '#111', 0, 0.8, 0.62, 0.05, { metalness: 0.6, roughness: 0.2 })); this.neck.add(g); this.acc.shades = g; }
     if (o.silverCross) {
       const sm = mat('#e6e9ee', { metalness: 0.35, roughness: 0.25, emissive: '#8a8f96', emissiveIntensity: 0.25 });

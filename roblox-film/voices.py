@@ -33,7 +33,8 @@ def trim(a, sr, thr=0.02):
 
 # 1) synthesize + FX (skipped with --timing-only, e.g. after import_vo.py dropped in recorded lines)
 TIMING_ONLY = "--timing-only" in sys.argv
-for sh in ([] if TIMING_ONLY else script["shots"]):
+ONLY = [int(x) for x in os.environ.get("ONLY", "").split(",") if x]
+for sh in ([] if TIMING_ONLY else [x for x in script["shots"] if not ONLY or x["id"] in ONLY]):
     v = script["voices"][sh["who"]]
     raw = os.path.join(BUILD, "vo", f"raw{sh['id']:02d}.wav")
     out = os.path.join(BUILD, "vo", f"l{sh['id']:02d}.wav")
