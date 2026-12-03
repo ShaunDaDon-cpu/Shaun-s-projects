@@ -522,52 +522,57 @@ export async function init(timing) {
   const lean = (u, open) => {
     const sL = seanLocker; P.hall.visible = true; sL.hinge.rotation.y = open;
   };
-  SH[7] = (u, d) => {
-    mood('in'); lean(u, 0); const k = seg(u, 0.2, 1.0);
-    const s = put(SEAN, hl(-3.2, 0, 0.7), 0); SEAN.group.rotation.z = lerp(0, 0.18, ease(k)); SEAN.group.position.x += lerp(0, -0.3, k);
-    s.expr = k > 0.6 ? 'smug' : 'unimpressed'; s.armL = [-1.4, -0.7]; s.armR = [-1.4, -0.7]; s.legs = [0, lerp(0, 0.35, k)]; s.headRoll = -0.1;
+  SH[7] = (u, d, S) => {
+    // the locker is already hanging open: he leans on it all smooth... and falls straight in
+    mood('in'); lean(u, 1.9); const k = seg(u, 0.2, 1.0); const tf = w(S, 'smooth') + 0.35;
+    const f = easeOut(seg(u, tf, tf + 0.5));
+    const s = put(SEAN, hl(-3.2 - lerp(0, 0.3, k) - f * 0.6, f * 0.6, 0.7), 0); SEAN.group.rotation.z = lerp(lerp(0, 0.18, ease(k)), 1.45, f);
+    s.expr = f > 0.1 ? 'shock' : k > 0.6 ? 'smug' : 'unimpressed'; s.headRoll = -0.1 * (1 - f);
+    s.armL = [lerp(-1.4, -2.9, f), lerp(-0.7, 0.4, f)]; s.armR = [lerp(-1.4, -2.9, f), lerp(-0.7, 0.4, f)]; s.legs = [f * -0.3, lerp(0, 0.35, k) + f * 0.3];
+    if (f >= 1) shake = 0.05 * (1 - seg(u, tf + 0.5, tf + 0.85));
     hallWalkers(0, 5, [-50, -4]);
-    camLerp([hl(3.5, 5.2, 11), hl(-4.4, 5, 0.7), 40], [hl(2.5, 5.6, 9), hl(-4.6, 5.4, 0.7), 36], ease(u / d));
-    aura(SEAN, 4000, { size: 0.9 });
-    if (k > 0.8) sparkle(640, 640, 34, T);
+    const cz = ease(seg(u, tf - 0.1, tf + 0.5));
+    camLerp([hl(3.5, 5.2, 11), hl(-4.4, 5, 0.7), 40], [hl(lerp(2.5, 4.2, cz), lerp(5.6, 5.0, cz), lerp(9, 12.5, cz)), hl(-4.0, lerp(5.4, 3.4, cz), 0.7), lerp(36, 46, cz)], ease(Math.min(u / tf, 1)));
+    aura(SEAN, f < 0.5 ? 4000 : 3000, { size: 0.9 }); delta(SEAN, -1000, seg(u, tf + 0.4, tf + 1.4), { dx: 230 });
+    if (k > 0.8 && f === 0) sparkle(640, 640, 34, T);
+    if (f >= 1) bigText('BONK', 700, 600, u - tf - 0.5, '#ffffff', 130, 0.1);
   };
-  // 8: the locker wasn't closed — door swings, Sean falls in, -1,000
-  SH[8] = (u, d, S) => {
-    mood('in'); const tw = w(S, 'wasn\'t'); const o = seg(u, tw, tw + 0.18); lean(u, o * 1.9);
-    const f = easeOut(seg(u, tw + 0.05, tw + 0.55));
-    const s = put(SEAN, hl(-3.2 - f * 0.6, f * 0.6, 0.7), 0); SEAN.group.rotation.z = lerp(0.18, 1.45, f);
-    s.expr = f > 0.1 ? 'shock' : 'smug'; s.armL = [lerp(-1.4, -2.9, f), lerp(-0.7, 0.4, f)]; s.armR = [lerp(-1.4, -2.9, f), lerp(-0.7, 0.4, f)]; s.legs = [f * -0.3, 0.35 + f * 0.3];
-    if (f >= 1) shake = 0.05 * (1 - seg(u, tw + 0.55, tw + 0.9));
-    camSet(hl(4.5, 4.8, 9.5), hl(-4.4, 3.8, 0.7), 42);
-    aura(SEAN, f < 0.5 ? 4000 : 3000, { size: 0.9 }); delta(SEAN, -1000, seg(u, tw + 0.4, tw + 1.4), { dx: 230 });
-    if (f >= 1) bigText('BONK', 700, 600, u - tw - 0.55, '#ffffff', 130, 0.1);
-  };
+  // shots 9 -> 10 are one continuous take: he climbs out, brushes off quick, and walks off down the hall
+  const WALK9 = 1.75, WALK_V = 2.4;
+  const walkCam = (z) => [hl(3.8, 5.4, z + 12.5), hl(-1.3, 2.9, z), 48];
+  const walkOff = (tw) => { const z = 0.7 + Math.max(0, tw) * WALK_V; return { x: lerp(-2.2, -1.3, clamp(tw / 1.2)), z }; };
   // 9: CROWD — "OHHHH!"
   SH[9] = (u, d) => {
     mood('in'); lean(u, 1.9);
-    // lies in the locker while everyone reacts, then climbs out, stands up and brushes off his jeans
-    const up = ease(seg(u, 1.1, 1.75)), brush = seg(u, 1.8, d - 0.05) > 0 && u < d - 0.05;
-    const s = put(SEAN, hl(lerp(-3.8, -2.2, up), 0.6 * (1 - up), 0.7), 0); SEAN.group.rotation.z = 1.45 * (1 - up);
-    s.expr = up < 0.2 ? 'closed' : up < 1 ? 'worried' : 'unimpressed';
+    // lies in the locker while everyone reacts, climbs out, a quick brush of the jeans, then walks off (continues into shot 10)
+    const up = ease(seg(u, 0.55, 1.05)), brush = u > 1.1 && u < WALK9 - 0.05, tw = u - WALK9, wk = walkOff(tw);
+    const s = put(SEAN, tw > 0 ? hl(wk.x, 0, wk.z) : hl(lerp(-3.8, -2.2, up), 0.6 * (1 - up), 0.7), 0); SEAN.group.rotation.z = 1.45 * (1 - up);
+    s.expr = up < 0.2 ? 'closed' : up < 1 ? 'worried' : tw > 0 ? 'smug' : 'unimpressed';
     s.armL = [lerp(-2.9, -0.3, up), lerp(0.4, 0.1, up)]; s.armR = [lerp(-2.9, -0.3, up), lerp(0.4, 0.1, up)]; s.legs = [-0.3 * (1 - up), (0.65 + Math.sin(T * 6) * 0.1) * (1 - up)];
-    if (brush) { const k = Math.sin(T * 17); s.hunch = 0.42; s.headPitch = 0.3; s.armL = [-0.55 + k * 0.28, 0.18]; s.armR = [-0.55 - k * 0.28, 0.18]; s.legs = [0, 0];
-      ov(() => { for (let i = 0; i < 5; i++) { const ph = (T * 2.2 + i / 5) % 1; const lg = i % 2 ? SEAN.legL : SEAN.legR; const [x, y] = toScreen(lg.localToWorld(V((rnd(i) - 0.5) * 0.8, -0.5 - rnd(i + 2) * 0.8, 0.6))); X.save(); X.globalAlpha = (1 - ph) * 0.7; X.fillStyle = '#e8e2d6'; X.beginPath(); X.arc(x + (rnd(i + 5) - 0.5) * 60 + ph * 40 * (i % 2 ? -1 : 1), y - ph * 50, 14 + ph * 26, 0, 7); X.fill(); X.restore(); } }); }
-    hallKids({ off: 0, spots: [[1.5, -3.5, -0.8], [3.4, -1.6, -1.3], [3.8, -5, -1.0], [0.5, -6.5, -0.5], [4.6, 2.0, -1.8], [3.0, 4.6, -2.3]], react: (s2, c, i) => { s2.expr = i % 2 ? 'shock' : 'grin'; s2.armR = [-1.6, 0.0]; s2.armL = i % 3 ? [-2.7, 0.4] : [0, 0]; s2.bob = Math.abs(Math.sin(T * 8 + i)) * 0.3 * (u < 1.2 ? 1 : 0.5); s2.talk = u < 1.2 ? 'open' : false; } });
-    const z = ease(seg(u, 0.9, 1.8));
-    camLerp([hl(3.5, 13, 14), hl(-2.5, 1.5, 0.5), 54], [hl(0.8, 6.0, 9.8), hl(-2.2, 3.3, 0.7), 46], z);
+    if (brush) { const k = Math.sin(T * 22); s.hunch = 0.42; s.headPitch = 0.3; s.armL = [-0.55 + k * 0.28, 0.18]; s.armR = [-0.55 - k * 0.28, 0.18]; s.legs = [0, 0];
+      ov(() => { for (let i = 0; i < 5; i++) { const ph = (T * 2.6 + i / 5) % 1; const lg = i % 2 ? SEAN.legL : SEAN.legR; const [x, y] = toScreen(lg.localToWorld(V((rnd(i) - 0.5) * 0.8, -0.5 - rnd(i + 2) * 0.8, 0.6))); X.save(); X.globalAlpha = (1 - ph) * 0.7; X.fillStyle = '#e8e2d6'; X.beginPath(); X.arc(x + (rnd(i + 5) - 0.5) * 60 + ph * 40 * (i % 2 ? -1 : 1), y - ph * 50, 14 + ph * 26, 0, 7); X.fill(); X.restore(); } }); }
+    if (tw > 0) { walkS(s, 7, 0.8); s.armL = [-0.2, 0.1]; s.armR = [-1.4, -0.6]; }
+    hallKids({ off: 0, spots: HALL9, react: (s2, c, i) => { s2.expr = i % 2 ? 'shock' : 'grin'; s2.armR = [-1.6, 0.0]; s2.armL = i % 3 ? [-2.7, 0.4] : [0, 0]; s2.bob = Math.abs(Math.sin(T * 8 + i)) * 0.3 * (u < 0.9 ? 1 : 0.5); s2.talk = u < 0.9 ? 'open' : false; } });
+    const z = ease(seg(u, 0.5, 1.2)), wc = ease(seg(u, WALK9 - 0.2, d));
+    const c1 = [hl(1.4, 6.2, 12.5), hl(-2.4, 3.2, 0.7), 48], c2 = walkCam(wk.z);
+    const mid = [c1[0].clone().lerp(c2[0], wc), c1[1].clone().lerp(c2[1], wc), lerp(c1[2], c2[2], wc)];
+    camLerp([hl(3.5, 13, 15), hl(-2.5, 1.5, 0.5), 54], mid, z);
     aura(SEAN, lerp(3000, 1000, seg(u, 0.2, 0.7)), { size: 0.9 }); delta(SEAN, -2000, seg(u, 0.2, 1.3), { dx: 260 });
-    if (u < 1.0) shake = 0.03;
+    if (u < 0.7) shake = 0.03;
   };
+  const HALL9 = [[1.5, -3.5, -0.8], [3.4, -1.6, -1.3], [3.8, -5, -1.0], [0.5, -6.5, -0.5], [4.6, -8.5, -1.8], [2.6, -10, -2.6]];
   // 10: plays it off... trips on his own shoelace
   SH[10] = (u, d, S) => {
     mood('in'); lean(u, 1.9); P.hall.visible = true; const tt2 = w(S, 'tripped');
-    const walkK = clamp(u / (tt2 + 0.25)); const fall = easeOut(seg(u, tt2 + 0.15, tt2 + 0.55));
-    const z = lerp(0.7, 6, walkK) + fall * 1.6;
-    const s = put(SEAN, hl(lerp(-2.2, -1, walkK), fall * 0.5, z), 0); SEAN.group.rotation.x = fall * 1.45;
+    const d9 = timing.shots.find((q) => q.id === 9).dur, tw0 = d9 - WALK9;
+    const fall = easeOut(seg(u, tt2 + 0.15, tt2 + 0.55)); const wk = walkOff(Math.min(u, tt2 + 0.15) + tw0);
+    const z = wk.z + fall * 1.6;
+    const s = put(SEAN, hl(wk.x, fall * 0.5, z), 0); SEAN.group.rotation.x = fall * 1.45;
     s.expr = fall > 0.05 ? 'shock' : 'smug'; if (fall < 0.05) { walkS(s, 7, 0.8); s.armL = [-0.2, 0.1]; s.armR = [-1.4, -0.6]; } else { s.armL = [-2.6, 0.4]; s.armR = [-2.6, 0.4]; s.legs = [-0.3, 0.2]; }
+    hallKids({ off: 0, spots: HALL9, react: (s2, c, i) => { s2.expr = i % 2 ? 'smile' : 'grin'; s2.headYaw = 0.3; } });
     if (fall >= 1) shake = 0.04 * (1 - seg(u, tt2 + 0.55, tt2 + 0.8));
     hallKids({ off: 6, spots: [[-4.6, 11, 1.6], [-4.6, 14, 1.4]], react: (s2) => { if (fall > 0.5) { s2.expr = 'grin'; s2.armR = [-1.6, 0]; } } });
-    camSet(hl(4.4, 4.4, z + 8), hl(-1, 2.6, z), 50);
+    const cw = walkCam(wk.z), fz = ease(seg(u, tt2 + 0.1, tt2 + 0.7)); camSet(cw[0].clone().add(V(0, fz * 3.5, fz * 1.5)), hl(-1.3, lerp(2.9, 0.6, fz), z + fz * 2.5), cw[2]);
     // dangling shoelace
     ov(() => { if (fall > 0.6) return; const a = toScreen(SEAN.legR.localToWorld(V(0.3, -1.75, 0.55))), b = toScreen(SEAN.legL.localToWorld(V(-0.1, -1.95, 0.4))); X.save(); X.strokeStyle = '#ffffff'; X.lineWidth = 5; X.beginPath(); X.moveTo(a[0], a[1]); X.quadraticCurveTo((a[0] + b[0]) / 2, Math.max(a[1], b[1]) + 30, b[0], b[1]); X.stroke(); X.restore(); });
     aura(SEAN, lerp(1000, 100, seg(u, tt2 + 0.5, tt2 + 1.0)), { size: 0.9 }); delta(SEAN, -900, seg(u, tt2 + 0.5, tt2 + 1.5), { dx: 230 });
@@ -792,7 +797,7 @@ export async function init(timing) {
   };
   // 32: Bob's sign now says AURA IS NEAR — nobody knows his number, not even Bob
   SH[32] = (u, d, S) => {
-    mood('dusk'); P.alley.visible = true; const tb = w(S, 'bob', 1);
+    mood('dusk'); P.alley.visible = true; const tb = w(S, 'number');
     const b = bobHome(C.bobAura); b.expr = u > tb ? 'shock' : 'crazy'; if (u > tb - 0.3) { b.headPitch = -0.45; b.headYaw = 0.1; }
     camLerp([al(1.6, 4.8, 4.4), al(-4.2, 5.2, -6), 40], [al(0.8, 5.4, 2.4), al(-4.3, 6.2, -6), 36], ease(u / d));
     aura(C.bobAura, 'UNKNOWN', { size: 1, glitch: 0.6 });
