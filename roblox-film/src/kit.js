@@ -283,9 +283,9 @@ function dirtTex(i) {
   }
   return dirtTexes[i];
 }
-function splat(parent, x, y, z, size, i = 0, ry = 0) {
+function splat(parent, x, y, z, size, i = 0, ry = 0, rx = 0) {
   const m = new THREE.MeshStandardMaterial({ map: dirtTex(i % 3), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const pl = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); pl.position.set(x, y, z); pl.rotation.set(0, ry, (i * 1.7) % 6.28); pl.renderOrder = 5; parent.add(pl); return pl;
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); pl.position.set(x, y, z); pl.rotation.set(rx, ry, (i * 1.7) % 6.28); if (rx) pl.rotation.order = 'YXZ'; pl.renderOrder = 5; parent.add(pl); return pl;
 }
 // ---------- torso decals ----------
 export function shirtTex(kind, color) {
@@ -405,7 +405,11 @@ export class Char {
       splat(this.legL, 0.15, -0.9, 0.545, 0.45, 2); splat(this.legR, -0.1, -0.35, 0.545, 0.35, 0);
       for (const [lg, k] of [[this.legL, 0], [this.legR, 1]]) { splat(lg, (k ? 0.2 : -0.2), -1.45, 0.505, 0.5, k + 1); splat(lg, 0, -1.6, 0.505, 0.6, k); splat(lg, (k ? -0.15 : 0.2), -1.83, 0.585, 0.4, 2); splat(lg, k ? 0.495 : -0.495, -1.5, 0, 0.55, k, k ? H : -H); }
       // smudge on the cheek
-      splat(this.neck, 0.4, 0.56, 0.612, 0.17, 2); }
+      splat(this.neck, 0.4, 0.56, 0.612, 0.17, 2);
+      // grubby hair: front band, sides, top
+      splat(this.hair, -0.3, 1.25, 0.685, 0.3, 1); splat(this.hair, 0.4, 1.3, 0.685, 0.22, 2); splat(this.hair, -0.825, 0.95, 0.1, 0.4, 0, -H); splat(this.hair, 0.825, 0.7, -0.2, 0.35, 2, H); splat(this.hair, 0.2, 1.445, 0.1, 0.45, 1, 0, -H);
+      // grubby beard
+      if (o.bigBeard) { splat(this.neck, -0.44, 0.15, 0.695, 0.26, 0); splat(this.neck, 0.25, -0.3, 0.645, 0.36, 1); splat(this.neck, -0.25, -0.65, 0.645, 0.3, 2); splat(this.neck, 0.1, -1.0, 0.585, 0.3, 0); splat(this.neck, 0.44, 0.3, 0.695, 0.2, 2); } }
     if (o.cup) { const cp = new THREE.Group(); cp.add(cyl(0.24, 0.18, 0.5, '#ffffff', 0, 0, 0, 14), cyl(0.245, 0.245, 0.14, '#2f6fdc', 0, -0.06, 0, 14)); cp.position.set(0, -0.05, 0.25); this.handL.add(cp); }
     if (o.bigBeard) { const bm = mat(o.bigBeard); const bd = new THREE.Group(); bd.add(box(1.2, 0.3, 0.42, bm, 0, 0.1, 0.48, 0.14), box(0.36, 0.5, 0.42, bm, -0.44, 0.22, 0.48, 0.12), box(0.36, 0.5, 0.42, bm, 0.44, 0.22, 0.48, 0.12), box(1.0, 0.8, 0.38, bm, 0, -0.42, 0.45, 0.2), box(0.7, 0.55, 0.32, bm, 0, -0.98, 0.42, 0.16)); for (const sx of [-1, 1]) { const mu = box(0.42, 0.12, 0.12, bm, sx * 0.2, 0.47, 0.64, 0.05); mu.rotation.z = -sx * 0.25; bd.add(mu); } for (let i = 0; i < 10; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 6), bm); t.position.set(-0.45 + i * 0.1, -1.1 - (i % 3) * 0.12, 0.45); t.rotation.set(Math.PI, 0, (i - 5) * 0.06); bd.add(t); } this.neck.add(bd); }
     if (o.rectGlasses) {

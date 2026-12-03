@@ -8,6 +8,6 @@ export const SEAN = {
 export const BOB = {
   // lovable street guy: wild white hair, giant beard, long patched coat, striped scarf, coffee cup, bare feet
   skin: '#f0c2a2', shirt: '#3a4560', decal: null, pants: '#7d7358', shoes: '#f0c2a2', sleeves: true,
-  hair: 'wild', hairColor: '#ece6da', bigBeard: '#ece6da', longCoat: '#34302a', dirty: true, scarf: ['#c0392b', '#f1c40f'], cup: true,
+  hair: 'wild', hairColor: '#d8cfbd', bigBeard: '#d8cfbd', longCoat: '#34302a', dirty: true, scarf: ['#c0392b', '#f1c40f'], cup: true,
   faceStyle: 'toon', expr: 'grin',
 };
