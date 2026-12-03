@@ -554,7 +554,6 @@ export class Char {
       const cm = mat('#222428', { metalness: 0.8, roughness: 0.3 }); this.upper.add(box(0.1, 0.42, 0.05, cm, 0, 1.2, 0.54, 0.02), box(0.28, 0.09, 0.05, cm, 0, 1.3, 0.54, 0.02));
     }
     if (o.mustache) { this.neck.add(box(0.56, 0.12, 0.08, o.mustache, -0.0, 0.42, 0.64, 0.04)); }
-    if (o.jacket) { const jm = new THREE.MeshStandardMaterial({ map: jacketTex('body', o.jacket), roughness: 0.75 }); const hm = mat(o.skin); for (const arm of [this.armL, this.armR]) { arm.add(box(0.99, 0.46, 1.012, hm, 0, -1.68, 0, 0.1)); } }
     if (o.longCoat) { const cm = mat(o.longCoat); for (const arm of [this.armL, this.armR]) { arm.add(box(1.06, 1.85, 1.08, cm, 0, -0.85, 0, 0.1)); arm.add(box(1.08, 0.28, 1.1, mat('#3a3d44'), 0, -1.65, 0, 0.06)); } for (const sx of [-0.5, 0.5]) { const flap = box(1.04, 1.3, 1.08, cm, 0, -0.6, 0, 0.08); this[sx < 0 ? 'legL' : 'legR'].add(flap); }
       this.upper.add(box(0.9, 1.9, 0.08, cm, -0.58, 1.0, 0.53, 0.02), box(0.9, 1.9, 0.08, cm, 0.58, 1.0, 0.53, 0.02), box(0.5, 0.35, 0.06, mat('#8a6a4a'), 0.5, 0.55, 0.58, 0.02), box(0.4, 0.35, 0.06, mat('#6a7a4a'), -0.55, 1.2, 0.58, 0.02)); }
     if (o.scarf) { const sm = new THREE.MeshStandardMaterial({ map: canvasTex(64, 256, (g2, w, h) => { for (let y = 0; y < h; y += 32) { g2.fillStyle = (y / 32) % 2 ? o.scarf[0] : o.scarf[1]; g2.fillRect(0, y, w, 32); } g2.fillStyle = 'rgba(255,255,255,0.15)'; g2.fillRect(0, 0, 6, h); }), roughness: 0.95 });
