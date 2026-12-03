@@ -19,3 +19,10 @@ export const SEAN_OUTFITS = {
   tee: { ...SEAN, sweats: null, waistband: null, decal: null, shirt: '#efeeea', tee3: true, pants: '#a6a6a8', boxerShorts: true, shoes: '#2c2c2e' },
   jeans: { ...SEAN, sweats: null, waistband: null, pants: '#242a25', jeans: true, jeansText: 'SEAN', decal: null, shirt: '#2f3a50', jacket: '#2f3a50' }, // outfit 2: navy washed zip-up jacket over a white tee + baggy washed jeans
 };
+
+// the caped mentor: purple skin, pointed ears, glowing amber eyes, sand head wrap, charcoal cape lined in burnt orange,
+// olive wrap-over gi, gold sash, wrist wraps, black pants. Default pose: arms crossed (armL/armR = [-1.4, -0.7])
+export const MENTOR = {
+  skin: '#8559c4', shirt: '#4f5a2a', gi: true, sash: '#d9a521', pants: '#1c1c22', shoes: '#3a2a1e', wristWraps: '#d9c7a0',
+  ears: true, headWrap: '#d8c39a', cape: ['#5e606b', '#c8571e'], hair: null, faceStyle: 'toon', faceExtras: 'amber', expr: 'determined',
+};

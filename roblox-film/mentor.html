@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Mentor</title>
+<style>@font-face{font-family:"Luckiest Guy";src:url(node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+await document.fonts.load('100px "Luckiest Guy"');
+const { Char } = await import('./src/kit.js');
+const { MENTOR } = await import('./src/cast.js'); const BOB = MENTOR; const cross = (s) => { s.armL = [-1.4, -0.7]; s.armR = [-1.4, -0.7]; };
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.2;
+function shot(w, h, look, expr, camPos, tgt, fov, bg, yaw, pose) {
+  r.setSize(w, h); const sc = new THREE.Scene(); sc.background = new THREE.Color(bg);
+  sc.add(new THREE.HemisphereLight('#fff6e8', '#6a5a4a', 1.5)); const k = new THREE.DirectionalLight('#fff1dc', 2.4); k.position.set(4, 7, 7); sc.add(k);
+  const c = new Char(look); c.s.expr = expr; c.s.hunch = 0; cross(c.s); if (pose) pose(c.s); c.apply(0.6); c.group.rotation.y = yaw; sc.add(c.group);
+  const cam = new THREE.PerspectiveCamera(fov, w / h, 0.1, 100); cam.position.set(...camPos); cam.lookAt(...tgt); r.render(sc, cam);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(r.domElement, 0, 0); return cv;
+}
+const out = document.createElement('canvas'); out.width = 1600; out.height = 1500; const X = out.getContext('2d');
+X.drawImage(shot(800, 1100, BOB, 'determined', [-2.2, 4.4, 12.5], [0, 3.4, 0], 38, '#5fa8e8', -0.55, (s) => { s.headPitch = -0.08; }), 0, 0);
+X.drawImage(shot(800, 1100, BOB, 'smug', [-8.5, 4.4, -9.5], [0, 3.4, 0], 38, '#2f6fb8', 0.2), 800, 0);
+const ex = ['determined', 'smug', 'angry', 'shock']; ex.forEach((e, i) => X.drawImage(shot(400, 400, BOB, e, [0.3, 4.85, 4.4], [0, 4.6, 0], 32, '#3a2f55', -0.1), i * 400, 1100));
+X.font = '110px "Luckiest Guy"'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 18; X.strokeStyle = '#000'; X.strokeText('THE MENTOR', 400, 140); X.fillStyle = '#c9a6ff'; X.fillText('THE MENTOR', 400, 140);
+X.font = '40px "Luckiest Guy"'; X.lineWidth = 8; ex.forEach((e, i) => { X.strokeText(e.toUpperCase(), i * 400 + 200, 1480); X.fillStyle = '#fff'; X.fillText(e.toUpperCase(), i * 400 + 200, 1480); });
+window.png = out.toDataURL('image/png'); window.done = true;
+</script></body></html>

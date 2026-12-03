@@ -166,7 +166,8 @@ function toonFace(expr, open, skin, extras = '') {
       if (P.closed) { g.strokeStyle = '#121212'; g.lineWidth = 12; g.beginPath(); g.arc(x, ey + 12, 30, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); continue; }
       g.save(); g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, 7); g.clip();
       g.fillStyle = '#f7f7f2'; g.fillRect(x - rx, ey - ry, rx * 2, ry * 2);
-      g.fillStyle = '#0d0d0d'; g.beginPath(); g.ellipse(x + P.look * 1.3, ey + 6, 40, 44, 0, 0, 7); g.fill();
+      if (extras.includes('amber')) { const gx = x + P.look * 1.3; const gl = g.createRadialGradient(gx, ey + 6, 4, gx, ey + 6, 46); gl.addColorStop(0, '#fff3a0'); gl.addColorStop(0.45, '#ffb21e'); gl.addColorStop(1, '#c46a00'); g.fillStyle = gl; g.beginPath(); g.ellipse(gx, ey + 6, 40, 44, 0, 0, 7); g.fill(); g.fillStyle = '#1a0d00'; g.beginPath(); g.ellipse(gx, ey + 6, 13, 26, 0, 0, 7); g.fill(); }
+      else { g.fillStyle = '#0d0d0d'; g.beginPath(); g.ellipse(x + P.look * 1.3, ey + 6, 40, 44, 0, 0, 7); g.fill(); }
       g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x + P.look * 1.3 + 13, ey - 6, 9, 10, 0, 0, 7); g.fill();
       // heavy upper lid in skin colour
       const lidY = ey - ry + P.lid * ry * 1.6;
@@ -617,6 +618,12 @@ export class Char {
         g.fillStyle = '#e9e9e9'; g.font = '600 34px "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.waistband, w / 2, h / 2 + 2); });
       const wm = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.6 }); const plain = mat('#121214', { roughness: 0.6 });
       const band = new THREE.Mesh(new THREE.BoxGeometry(2.03, 0.26, 1.03), [plain, plain, plain, plain, wm, wm]); band.position.set(0, 0.11, 0); this.upper.add(band); }
+    if (o.gi) { // wrap-over martial-arts top: crossed collar, dark undershirt V, a few folds
+      const gt = canvasTex(256, 256, (g, w, h) => { g.fillStyle = o.shirt; g.fillRect(0, 0, w, h); g.fillStyle = '#16161a'; g.beginPath(); g.moveTo(w * 0.3, 0); g.lineTo(w * 0.7, 0); g.lineTo(w * 0.5, h * 0.42); g.fill();
+        const edge = new THREE.Color(o.shirt).offsetHSL(0, 0, 0.1).getStyle(); g.strokeStyle = edge; g.lineWidth = 16; g.beginPath(); g.moveTo(w * 0.24, 0); g.lineTo(w * 0.52, h * 0.46); g.lineTo(w * 0.62, h * 0.9); g.moveTo(w * 0.76, 0); g.lineTo(w * 0.5, h * 0.44); g.stroke();
+        g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 4; for (const [x1, y1, x2, y2] of [[0.1, 0.55, 0.35, 0.7], [0.75, 0.5, 0.92, 0.66], [0.15, 0.82, 0.4, 0.9], [0.7, 0.78, 0.9, 0.88]]) { g.beginPath(); g.moveTo(x1 * w, y1 * h); g.quadraticCurveTo((x1 + x2) / 2 * w, (y1 + y2) / 2 * h + 8, x2 * w, y2 * h); g.stroke(); } });
+      const gp = plane(1.94, 1.94, gt); gp.position.set(0, 1, 0.506); this.upper.add(gp); }
+    if (o.sash) { this.upper.add(box(2.08, 0.34, 1.08, o.sash, 0, 0.14, 0, 0.06)); this.upper.add(box(0.36, 0.3, 0.2, o.sash, -0.55, 0.14, 0.6, 0.06)); const t1 = box(0.22, 0.75, 0.08, o.sash, -0.62, -0.2, 0.62, 0.03); t1.rotation.z = 0.12; const t2 = box(0.22, 0.6, 0.08, o.sash, -0.44, -0.14, 0.63, 0.03); t2.rotation.z = -0.1; this.upper.add(t1, t2); }
     const armM = o.tee3 && !o.tattoos ? skinM : o.tee3 ? new THREE.MeshStandardMaterial({ map: o3Tex('ink', o), roughness: 0.7 }) : o.sleeves === false ? skinM : shirtM;
     this.armL = new THREE.Group(); this.armL.position.set(-1.5, 1.9, 0);
     this.armR = new THREE.Group(); this.armR.position.set(1.5, 1.9, 0);
@@ -629,6 +636,16 @@ export class Char {
       tat(this.armL, 'sideB', 0, -0.504, Math.PI); tat(this.armR, 'sideA', 0, -0.504, Math.PI); tat(this.armL, 'clockFront', 0.494, 0, Math.PI / 2); tat(this.armR, 'roseFront', -0.494, 0, -Math.PI / 2); }
       const f3 = plane(1.94, 1.94, o3Tex('teeFront', o)); f3.material.roughness = 0.9; f3.position.set(0, 1, 0.506); this.upper.add(f3); }
     this.upper.add(this.armL, this.armR);
+    if (o.wristWraps) for (const arm of [this.armL, this.armR]) { arm.add(box(1.0, 0.42, 1.02, o.wristWraps, 0, -1.62, 0, 0.06)); arm.add(box(1.01, 0.035, 1.03, '#9c8a64', 0, -1.6, 0, 0.01)); }
+    if (o.cape) { // long cape: high collar, shoulder mantle, segmented body that flutters in the wind
+      const [outer, lining] = o.cape; const om = mat(outer, { roughness: 0.85 }), lm = mat(lining, { roughness: 0.8 });
+      for (const arm of [this.armL, this.armR]) arm.add(box(1.22, 0.6, 1.24, om, 0, -0.12, 0, 0.18));
+      for (const [w2, d2, x2, z2] of [[2.3, 0.22, 0, -0.62], [0.22, 1.1, -0.95, -0.05], [0.22, 1.1, 0.95, -0.05]]) this.upper.add(box(w2, 0.5, d2, om, x2, 2.15, z2, 0.06));
+      this.upper.add(box(2.6, 0.3, 1.3, om, 0, 1.98, -0.05, 0.1));
+      this.capeSegs = []; let par = new THREE.Group(); par.position.set(0, 2.0, -0.66); this.upper.add(par);
+      const N = 7, L = 0.56;
+      for (let i = 0; i < N; i++) { const w2 = 3.3; const seg = new THREE.Mesh(new THREE.BoxGeometry(w2, L + 0.04, 0.08), [om, om, om, om, lm, om]); seg.position.y = -L / 2; seg.castShadow = true; par.add(seg); this.capeSegs.push(par); const nx = new THREE.Group(); nx.position.y = -L; par.add(nx); par = nx; } }
+    if (o.ears) for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.62, 4), skinM); e.position.set(sd * 0.68, 0.76, -0.12); e.rotation.set(-0.75, 0, -sd * 1.0); e.castShadow = true; this.earPins = this.earPins || []; this.earPins.push(e); }
     this.handR = new THREE.Group(); this.handR.position.set(0, -1.85, 0.1); this.armR.add(this.handR);
     this.handL = new THREE.Group(); this.handL.position.set(0, -1.85, 0.1); this.armL.add(this.handL);
     // head (pivot at neck)
@@ -645,6 +662,11 @@ export class Char {
     this.hairM = new THREE.MeshStandardMaterial({ color: o.hairColor || '#4a2c17', roughness: 0.8 });
     this.hair = new THREE.Group(); this.neck.add(this.hair);
     buildHair(this.hair, o.hair, this.hairM);
+    if (this.earPins) this.earPins.forEach((e) => this.neck.add(e));
+    if (o.headWrap) { const wm = mat(o.headWrap, { roughness: 0.95 }), fold = mat(new THREE.Color(o.headWrap).offsetHSL(0, 0, -0.12).getStyle());
+      this.neck.add(box(1.34, 0.52, 1.34, wm, 0, 1.08, 0, 0.16), box(1.18, 0.3, 1.18, wm, 0, 1.42, -0.02, 0.14));
+      for (const [y2, rz] of [[1.02, 0.12], [1.2, -0.1]]) { const f2 = box(1.36, 0.06, 1.36, fold, 0, y2, 0, 0.02); f2.rotation.z = rz; this.neck.add(f2); }
+      this.neck.add(box(0.42, 0.34, 0.3, wm, 0.18, 1.05, -0.72, 0.1)); const tail = box(0.34, 1.0, 0.12, wm, 0.26, 0.55, -0.74, 0.05); tail.rotation.z = 0.15; this.neck.add(tail); this.wrapTail = tail; }
     // accessories
     this.acc = {};
     if (o.glasses) { const g = new THREE.Group(); const fm = mat('#222'); g.add(box(0.36, 0.26, 0.05, fm, -0.24, 0.78, 0.63, 0.02), box(0.36, 0.26, 0.05, fm, 0.24, 0.78, 0.63, 0.02), box(0.14, 0.05, 0.05, fm, 0, 0.82, 0.63, 0)); g.children.slice(0, 2).forEach((m) => { m.material = new THREE.MeshStandardMaterial({ color: '#9fd8ff', transparent: true, opacity: 0.35, metalness: 0.3 }); }); const rims = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 6, 16), fm); rims.position.set(-0.24, 0.78, 0.65); const rims2 = rims.clone(); rims2.position.x = 0.24; g.add(rims, rims2); this.neck.add(g); this.acc.glasses = g; }
@@ -782,6 +804,8 @@ export class Char {
     if (s.cane) { this.armR.rotation.x = -0.35 - hunch * 0.6 + sway * 0.2; this.armR.rotation.z = 0.12; this.cane.rotation.x = 0.35 + hunch * 0.6; }
     this.neck.rotation.set(s.headPitch - hunch * 0.6, s.headYaw, s.headRoll);
     this.group.position.y = (this.baseY || 0) + Math.abs(Math.sin(s.walk)) * 0.18 * s.walkAmt + s.bob;
+    if (this.capeSegs) { const wind = s.wind ?? 1; this.capeSegs.forEach((sg, i) => { const k = i / this.capeSegs.length; sg.rotation.x = i === 0 ? 0.1 + wind * 0.1 : (0.04 + 0.06 * Math.sin(time * 2.6 - i * 0.7)) * wind + Math.abs(sway) * 0.05; sg.rotation.z = (0.03 + 0.03 * Math.sin(time * 1.9 - i * 0.6)) * wind * (0.3 + k); }); }
+    if (this.wrapTail) this.wrapTail.rotation.x = -0.2 - 0.15 * Math.sin(time * 3) * (s.wind ?? 1);
     if (this.signPin) this.signPin.quaternion.copy(this.upper.quaternion.clone().multiply(this.armL.quaternion).multiply(this.handL.quaternion).invert());
     if (this.bindleBag) { // keep the bag hanging straight down whatever the arm does, with a little swing
       const q = this.upper.quaternion.clone().multiply(this.armR.quaternion).multiply(this.handR.quaternion).invert();
