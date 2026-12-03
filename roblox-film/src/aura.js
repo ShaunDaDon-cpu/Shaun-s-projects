@@ -602,9 +602,9 @@ export async function init(timing) {
   SH[13] = (u, d) => {
     mood('in'); P.hall.visible = true; SEAN.fade(0.32);
     const s = put(SEAN, hl(0.8, 0, 0), 0.2); s.expr = 'worried'; s.armR = [-2.6 + Math.sin(T * 9) * 0.3, -0.3]; s.headYaw = 0.3;
-    hallWalkers(0, 8, [-30, 20]);
-    const k = u / d; const thru = put(npcs[9], hl(0.8, 0, lerp(-10, 12, k)), 0); walkS(thru, 8, 1); thru.expr = 'smile'; thru.talk = true;
-    camLerp([hl(7, 5, 10), hl(0.6, 4.5, 0), 44], [hl(6, 5.2, 8), hl(0.6, 4.6, 0), 42], ease(k));
+    hallWalkers(0, 8, [-30, -3]);
+    const k = u / d; const thru = put(npcs[9], hl(0.8, 0, lerp(-7, 6, k)), 0); walkS(thru, 8, 1); thru.expr = 'smile'; thru.talk = true;
+    camLerp([hl(4.6, 8.0, 4.5), hl(0.0, 3.4, -0.6), 58], [hl(4.6, 7.6, 3.8), hl(0.0, 3.6, -0.6), 54], ease(k));
     aura(SEAN, 12, { size: 0.9, alpha: 0.7 });
     pill('???', ...toScreen(headPt(npcs[9], 0.6)).slice(0, 2), seg(u, 0.4, 0.8), '#ffffff', '#111', 50);
   };
