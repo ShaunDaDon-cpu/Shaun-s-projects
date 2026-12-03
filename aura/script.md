@@ -8,7 +8,7 @@ Narrator: **Sean** (first person). Side characters are marked **[NAME]**. One li
 | 2 | Do somethin' fye? It goes up. | Kid catches a bottle flip, number ticks up, sparkles |
 | 3 | Do somethin' corny? It goes down. | Guy waves back at someone who wasn't waving at him, number drops |
 | 4 | Hit zero, you deadass disappear. | A kid fades out mid-step, only his shoes left |
-| 5 | Me? I was chillin' at four thousand. Comfortable. | Sean at his locker, unimpressed face, 4,000 over his head |
+| 5 | Me? I been chillin' at four thousand. | Sean at his locker, unimpressed face, 4,000 over his head |
 | 6 | Then Amara walked by. | Slow-mo, Amara walks past, hair flip |
 | 7 | So I leaned on my locker all smooth. | Sean leans, eyebrows up |
 | 8 | Locker wasn't closed. | Locker swings open, Sean falls inside |
