@@ -374,7 +374,7 @@ function jeansTex(part, o) {
 // ---------- washed navy zip-up jacket (open over a white tee) ----------
 const jacketCache = new Map();
 function jacketTex(part, col) {
-  const key = part + col + 'v2'; if (jacketCache.has(key)) return jacketCache.get(key);
+  const key = part + col + 'v3'; if (jacketCache.has(key)) return jacketCache.get(key);
   let sd = 5 + part.length * 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   const W = part === 'front' ? 512 : 256, H = 512;
   const t = canvasTex(W, H, (g, w, h) => {
@@ -389,14 +389,14 @@ function jacketTex(part, col) {
     const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(0,0,0,0.3)'); sh.addColorStop(0.15, 'rgba(0,0,0,0)'); sh.addColorStop(0.85, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.3)'); g.fillStyle = sh; g.fillRect(0, 0, w, h);
     for (let k = 0; k < 6000; k++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.1)'; g.fillRect(r() * w, r() * h, 1.3, 1.3); }
     if (part === 'front') {
-      const cx = w * 0.5, tw = 56; // open front: white tee strip with a crew neck at the top
-      g.fillStyle = '#ecebe6'; g.beginPath(); g.moveTo(cx - tw - 30, 0); g.lineTo(cx + tw + 30, 0); g.lineTo(cx + tw, 90); g.lineTo(cx + tw - 6, h * 0.86); g.lineTo(cx - tw + 6, h * 0.86); g.lineTo(cx - tw, 90); g.closePath(); g.fill();
-      g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(cx - tw, 90, 14, h * 0.76); g.fillRect(cx + tw - 14, 90, 14, h * 0.76);
+      const cx = w * 0.5, tw = 62, zy = h * 0.5; // half-zipped: tee shows in a V down to the zipper pull, closed below
+      g.fillStyle = '#ecebe6'; g.beginPath(); g.moveTo(cx - tw - 26, 0); g.lineTo(cx + tw + 26, 0); g.lineTo(cx + tw, 70); g.lineTo(cx + 4, zy); g.lineTo(cx - 4, zy); g.lineTo(cx - tw, 70); g.closePath(); g.fill();
       g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 6; g.beginPath(); g.arc(cx, -30, 70, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
-      for (const sd2 of [-1, 1]) { // zipper teeth + jacket edge shadow on both sides of the opening
-        const ex = cx + sd2 * tw; g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(ex - (sd2 < 0 ? 10 : 0), 60, 10, h); g.fillStyle = '#9aa1ab';
-        for (let y = 80; y < h - 10; y += 9) g.fillRect(ex + sd2 * 2 - 3, y, 6, 4); }
-      g.fillStyle = '#b8bec8'; g.fillRect(cx + tw - 4, h * 0.6, 10, 26); g.fillRect(cx + tw - 2, h * 0.6 + 24, 6, 18); // zipper pull
+      for (const sd2 of [-1, 1]) { // jacket edges + zipper teeth along each side of the V
+        g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 12; g.beginPath(); g.moveTo(cx + sd2 * (tw + 4), 66); g.lineTo(cx + sd2 * 6, zy); g.stroke();
+        g.fillStyle = '#9aa1ab'; for (let k = 0; k <= 22; k++) { const t2 = k / 22, x = cx + sd2 * (tw - 2) * (1 - t2) + sd2 * 2 * t2, y = 72 + (zy - 72) * t2; g.save(); g.translate(x, y); g.rotate(Math.atan2(zy - 72, -sd2 * tw)); g.fillRect(-2, -3, 4, 6); g.restore(); } }
+      g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(cx - 5, zy, 10, h - zy); g.fillStyle = '#9aa1ab'; for (let y = zy + 4; y < h - 4; y += 8) { g.fillRect(cx - 5, y, 4, 4); g.fillRect(cx + 1, y + 4, 4, 4); }
+      g.fillStyle = '#c3c9d2'; g.fillRect(cx - 7, zy - 6, 14, 20); g.fillStyle = '#aeb5bf'; g.fillRect(cx - 4, zy + 12, 8, 26); g.fillStyle = '#6e7580'; g.fillRect(cx - 2, zy + 30, 4, 5);
       // small grey crest on the chest
       const bx = cx + 150, by = 140; g.strokeStyle = '#c9ced6'; g.fillStyle = '#c9ced6'; g.lineWidth = 4;
       g.beginPath(); g.ellipse(bx, by + 8, 34, 18, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(bx - 26, by - 4); g.lineTo(bx - 18, by - 28); g.lineTo(bx - 8, by - 10); g.lineTo(bx, by - 32); g.lineTo(bx + 8, by - 10); g.lineTo(bx + 18, by - 28); g.lineTo(bx + 26, by - 4); g.closePath(); g.fill();
@@ -506,7 +506,6 @@ export class Char {
       const jm = new THREE.MeshStandardMaterial({ map: jacketTex('body', o.jacket), roughness: 0.75 });
       const f = plane(1.94, 1.94, jacketTex('front', o.jacket)); f.material.roughness = 0.75; f.position.set(0, 1, 0.507); this.upper.add(f);
       this.upper.add(box(2.08, 0.26, 1.08, jm, 0, 0.42, 0, 0.08));
-      const tee = plane(0.4, 0.27, canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#ecebe6'; g.fillRect(0, 0, w, h); })); tee.position.set(0, 0.42, 0.545); this.upper.add(tee);
       for (const [w2, d2, x2, z2] of [[1.3, 0.16, 0, 0.42], [1.3, 0.16, 0, -0.42], [0.16, 0.9, -0.62, 0], [0.16, 0.9, 0.62, 0]]) { const c2 = box(w2, 0.3, d2, jm, x2, 2.08, z2, 0.05); this.upper.add(c2); } }
     if (o.jeans) { // denim waistband with button, belt loops and a leather name patch on the back
       const dm = mat('#2c332d', { roughness: 0.9 });
