@@ -369,6 +369,13 @@ export class Char {
       const cm = mat('#222428', { metalness: 0.8, roughness: 0.3 }); this.upper.add(box(0.1, 0.42, 0.05, cm, 0, 1.2, 0.54, 0.02), box(0.28, 0.09, 0.05, cm, 0, 1.3, 0.54, 0.02));
     }
     if (o.mustache) { this.neck.add(box(0.56, 0.12, 0.08, o.mustache, -0.0, 0.42, 0.64, 0.04)); }
+    if (o.longCoat) { const cm = mat(o.longCoat); for (const arm of [this.armL, this.armR]) { arm.add(box(1.06, 1.85, 1.08, cm, 0, -0.85, 0, 0.1)); arm.add(box(1.08, 0.28, 1.1, mat('#3a3d44'), 0, -1.65, 0, 0.06)); } for (const sx of [-0.5, 0.5]) { const flap = box(1.04, 1.3, 1.08, cm, 0, -0.6, 0, 0.08); this[sx < 0 ? 'legL' : 'legR'].add(flap); }
+      this.upper.add(box(0.9, 1.9, 0.08, cm, -0.58, 1.0, 0.53, 0.02), box(0.9, 1.9, 0.08, cm, 0.58, 1.0, 0.53, 0.02), box(0.5, 0.35, 0.06, mat('#8a6a4a'), 0.5, 0.55, 0.58, 0.02), box(0.4, 0.35, 0.06, mat('#6a7a4a'), -0.55, 1.2, 0.58, 0.02)); }
+    if (o.scarf) { const sm = new THREE.MeshStandardMaterial({ map: canvasTex(64, 256, (g2, w, h) => { for (let y = 0; y < h; y += 32) { g2.fillStyle = (y / 32) % 2 ? o.scarf[0] : o.scarf[1]; g2.fillRect(0, y, w, 32); } g2.fillStyle = 'rgba(255,255,255,0.15)'; g2.fillRect(0, 0, 6, h); }), roughness: 0.95 });
+      this.upper.add(box(2.1, 0.4, 1.15, sm, 0, 1.95, 0, 0.15)); const tail = box(0.42, 2.4, 0.12, sm, 0.35, 0.55, 0.62, 0.05); tail.rotation.z = 0.06; this.upper.add(tail); const tail2 = box(0.42, 1.8, 0.12, sm, -0.25, 0.85, 0.6, 0.05); tail2.rotation.z = -0.08; this.upper.add(tail2);
+      for (let i = 0; i < 5; i++) { this.upper.add(box(0.05, 0.25, 0.05, o.scarf[1], 0.2 + i * 0.07, -0.77, 0.63, 0)); } }
+    if (o.cup) { const cp = new THREE.Group(); cp.add(cyl(0.24, 0.18, 0.5, '#ffffff', 0, 0, 0, 14), cyl(0.245, 0.245, 0.14, '#2f6fdc', 0, -0.06, 0, 14)); cp.position.set(0, -0.05, 0.25); this.handL.add(cp); }
+    if (o.bigBeard) { const bm = mat(o.bigBeard); const bd = new THREE.Group(); bd.add(box(1.2, 0.3, 0.42, bm, 0, 0.1, 0.48, 0.14), box(0.36, 0.5, 0.42, bm, -0.44, 0.22, 0.48, 0.12), box(0.36, 0.5, 0.42, bm, 0.44, 0.22, 0.48, 0.12), box(1.0, 0.8, 0.38, bm, 0, -0.42, 0.45, 0.2), box(0.7, 0.55, 0.32, bm, 0, -0.98, 0.42, 0.16)); for (const sx of [-1, 1]) { const mu = box(0.42, 0.12, 0.12, bm, sx * 0.2, 0.47, 0.64, 0.05); mu.rotation.z = -sx * 0.25; bd.add(mu); } for (let i = 0; i < 10; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 6), bm); t.position.set(-0.45 + i * 0.1, -1.1 - (i % 3) * 0.12, 0.45); t.rotation.set(Math.PI, 0, (i - 5) * 0.06); bd.add(t); } this.neck.add(bd); }
     if (o.rectGlasses) {
       const g = new THREE.Group(); const fm = mat('#0a0a0a', { roughness: 0.35, metalness: 0.2 }); const sm = mat('#d8dde3', { metalness: 0.8, roughness: 0.2 });
       const lens = new THREE.MeshStandardMaterial({ color: '#cfe8ff', transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false });
@@ -444,6 +451,14 @@ function buildHair(g, kind, m) {
   else if (kind === 'slick') { B(1.32, 0.38, 1.32, 0, 1.25, 0); B(1.32, 0.6, 0.35, 0, 1.0, -0.5); const q = box(1.0, 0.25, 0.4, m, 0.15, 1.38, 0.35, 0.1); q.rotation.z = -0.2; g.add(q); }
   else if (kind === 'side') { B(0.3, 0.55, 1.0, -0.63, 0.85, -0.1); B(0.3, 0.55, 1.0, 0.63, 0.85, -0.1); B(1.3, 0.5, 0.3, 0, 0.85, -0.55); }
   else if (kind === 'buzz') { B(1.3, 0.22, 1.3, 0, 1.24, 0, 0.1); B(1.3, 0.5, 0.25, 0, 1.0, -0.55); }
+  else if (kind === 'wild') {
+    let seed = 3; const R = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    B(1.36, 0.4, 1.36, 0, 1.24, 0, 0.18); B(1.4, 1.0, 0.45, 0, 0.85, -0.5, 0.16); B(0.36, 0.9, 1.2, -0.64, 0.9, -0.05, 0.14); B(0.36, 0.9, 1.2, 0.64, 0.9, -0.05, 0.14);
+    for (let i = 0; i < 44; i++) {
+      const th = R() * Math.PI * 2, el = R() * 1.1; const len = 0.35 + R() * 0.45;
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.11 + R() * 0.05, len, 6), m); tuft.castShadow = true; const dir = new THREE.Vector3(Math.cos(th) * Math.sin(el + 0.4), Math.cos(el), Math.sin(th) * Math.sin(el + 0.4) - 0.15).normalize();
+      tuft.position.set(dir.x * (0.62 + len * 0.3), 1.12 + dir.y * (0.42 + len * 0.35), dir.z * (0.6 + len * 0.3)); tuft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); tuft.rotateY(R() * 3); g.add(tuft);
+    } }
   else if (kind === 'coils') {
     const lumpG = new THREE.IcosahedronGeometry(0.13, 1); const lm = m; let seed = 7; const R = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     B(1.32, 0.42, 1.32, 0, 1.24, 0, 0.18); B(1.34, 0.95, 0.4, 0, 0.92, -0.5, 0.16); B(0.3, 0.62, 1.18, -0.62, 1.02, -0.05, 0.14); B(0.3, 0.62, 1.18, 0.62, 1.02, -0.05, 0.14);

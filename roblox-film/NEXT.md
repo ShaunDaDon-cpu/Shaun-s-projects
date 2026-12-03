@@ -5,6 +5,11 @@
 - Coily black hair, black rectangular glasses with silver hinges, toon face (signature: unimpressed side-eye + grimace), black knit tee.
 - Art: `sean/` (character sheet + 3 profile pics).
 
+## Side character: Bob
+- Original lovable street guy (not based on any real person): wild white hair, big beard, long patched coat,
+  red/yellow striped scarf, coffee cup, bare feet. Defined in `roblox-film/src/cast.js` (`BOB`). Art: `bob/`.
+- Keep the jokes with Bob (funny, wise, secretly lucky), not about being homeless.
+
 ## Open decisions
 - **Leo's new look:** not picked yet. Options are on `leo-looks-black.png` (A Fade, B Afro, C Twists,
   D Curls, E Fade + Gamer, F Afro + Star). All characters now have square heads.
