@@ -409,7 +409,7 @@ function jacketTex(part, col) {
 // ---------- outfit 3: wrinkled white tee, inked forearms, grey sweat shorts over plaid boxers ----------
 const o3Cache = new Map();
 function o3Tex(part, o) {
-  const key = part + o.skin + 'v2'; if (o3Cache.has(key)) return o3Cache.get(key);
+  const key = part + o.skin + 'v3'; if (o3Cache.has(key)) return o3Cache.get(key);
   let sd = 31 + part.length * 17; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   const soft = (g, blur, c, lw, p) => { g.save(); g.filter = `blur(${blur}px)`; g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0], p[1]); g.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]); g.stroke(); g.restore(); };
   const wrinkles = (g, w, h, n, dark, lite) => { for (let k = 0; k < n; k++) { const y = r() * h, x = r() * w * 0.4, len = w * (0.4 + r() * 0.6), bend = (r() - 0.5) * 40;
@@ -427,14 +427,8 @@ function o3Tex(part, o) {
         g.fillStyle = o.skin; g.beginPath(); g.ellipse(w / 2, 0, 52, 26, 0, 0, Math.PI); g.fill();
         g.strokeStyle = '#e4e3de'; g.lineWidth = 10; g.beginPath(); g.ellipse(w / 2, 0, 57, 31, 0, 0, Math.PI); g.stroke();
         g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 2; g.beginPath(); g.ellipse(w / 2, 0, 63, 37, 0, 0, Math.PI); g.stroke(); }
-    } else if (part === 'ink') { // forearm tattoo sleeve
-      g.fillStyle = o.skin; g.fillRect(0, 0, w, h); const ink = 'rgba(30,15,8,0.55)';
-      g.strokeStyle = ink; g.fillStyle = ink;
-      for (let k = 0; k < 7; k++) { const cx = r() * w, cy = h * 0.5 + r() * h * 0.5; g.lineWidth = 3 + r() * 3; g.beginPath(); for (let a = 0; a < 9; a += 0.3) { const rr = 4 + a * 4; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.8); } g.stroke(); }
-      for (let k = 0; k < 5; k++) { const cx = r() * w, cy = h * 0.55 + r() * h * 0.4; g.save(); g.translate(cx, cy); for (let p2 = 0; p2 < 5; p2++) { g.rotate(1.256); g.beginPath(); g.ellipse(10, 0, 14, 7, 0, 0, 7); g.fill(); } g.restore(); }
-      g.save(); g.filter = 'blur(6px)'; g.fillStyle = 'rgba(30,15,8,0.3)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(r() * w, h * 0.5 + r() * h * 0.5, 30, 18, 0, 0, 7); g.fill(); } g.restore();
-      g.fillStyle = 'rgba(30,15,8,0.75)'; g.font = '900 40px "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText('WITHIN', w / 2, h * 0.66);
-      g.fillStyle = 'rgba(20,10,5,0.6)'; g.fillRect(0, h * 0.92, w, 5);
+    } else if (part === 'ink') { // forearm base: skin with faint grey-wash shading between the tattoo pieces
+      g.fillStyle = o.skin; g.fillRect(0, 0, w, h); g.save(); g.filter = 'blur(14px)'; g.fillStyle = 'rgba(16,8,4,0.18)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(r() * w, h * 0.55 + r() * h * 0.4, 40, 26, 0, 0, 7); g.fill(); } g.restore();
     } else if (part === 'legs') { // plaid boxers on top, gathered elastic, baggy grey sweat shorts
       const bx = h * 0.17; const pl = ['#7c1f35', '#2a2c48', '#7c1f35'];
       g.fillStyle = '#7c1f35'; g.fillRect(0, 0, w, bx);
@@ -456,6 +450,50 @@ function o3Tex(part, o) {
     }
   });
   o3Cache.set(key, t); return t;
+}
+
+// ---------- black-and-grey tattoo pieces (transparent decals for the forearm faces) ----------
+const tatCache = new Map(); // v2
+function tattooTex(kind) {
+  if (tatCache.has(kind)) return tatCache.get(kind);
+  let sd = 3 + kind.length * 29; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const t = canvasTex(512, 512, (g, w, h) => {
+    const INK = 'rgba(16,8,4,0.92)', MID = 'rgba(16,8,4,0.45)';
+    const smoke = (x, y, rx, ry, a) => { g.save(); g.filter = 'blur(18px)'; g.fillStyle = `rgba(16,8,4,${a})`; g.beginPath(); g.ellipse(x, y, rx, ry, r() * 3, 0, 7); g.fill(); g.restore(); };
+    const dots = (x, y, rad, n) => { g.fillStyle = MID; for (let k = 0; k < n; k++) { const a = r() * 7, d = Math.sqrt(r()) * rad; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 3, 0, 7); g.fill(); } };
+    const leaf = (x, y, len, ang) => { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = MID; g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -len * 0.35, len, 0); g.quadraticCurveTo(len * 0.5, len * 0.35, 0, 0); g.fill(); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(4, 0); g.lineTo(len * 0.85, 0); g.stroke();
+      for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(len * k * 0.22, 0); g.lineTo(len * k * 0.22 + 14, -10); g.moveTo(len * k * 0.22, 0); g.lineTo(len * k * 0.22 + 14, 10); g.stroke(); } g.restore(); };
+    const rose = (x, y, R) => {
+      smoke(x, y, R * 1.3, R * 1.1, 0.5);
+      const petal = (px, py, rx, ry, ang, shade) => { g.save(); g.translate(px, py); g.rotate(ang);
+        g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over';
+        const gr = g.createRadialGradient(0, ry * 0.6, 2, 0, ry * 0.3, Math.max(rx, ry)); gr.addColorStop(0, `rgba(16,8,4,${shade})`); gr.addColorStop(1, 'rgba(16,8,4,0.08)'); g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.fill();
+        g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); g.lineWidth = 6; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0.1, Math.PI * 0.9); g.stroke(); g.restore(); };
+      for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 + 0.3; petal(x + Math.cos(a) * R * 0.5, y + Math.sin(a) * R * 0.42, R * 0.52, R * 0.4, a + Math.PI / 2, 0.75); }
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 1.0; petal(x + Math.cos(a) * R * 0.25, y + Math.sin(a) * R * 0.2, R * 0.38, R * 0.3, a + Math.PI / 2, 0.6); }
+      petal(x, y - R * 0.04, R * 0.3, R * 0.24, 0, 0.5);
+      g.strokeStyle = INK; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); for (let a = 0; a < 11; a += 0.15) { const rr = 2 + a * R * 0.022; g.lineTo(x + Math.cos(a) * rr, y - R * 0.04 + Math.sin(a) * rr * 0.8); } g.stroke();
+    };
+    const ribbonText = (txt, x, y, size, ang = 0) => { g.save(); g.translate(x, y); g.rotate(ang); g.font = `italic 900 ${size}px Georgia, "Times New Roman", serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const tw = g.measureText(txt).width; g.fillStyle = 'rgba(16,8,4,0.25)'; g.strokeStyle = INK; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(-tw / 2 - 30, -size * 0.75); g.quadraticCurveTo(0, -size * 1.1, tw / 2 + 30, -size * 0.75); g.lineTo(tw / 2 + 50, 0); g.lineTo(tw / 2 + 30, size * 0.75); g.quadraticCurveTo(0, size * 0.4, -tw / 2 - 30, size * 0.75); g.lineTo(-tw / 2 - 50, 0); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = INK; g.fillText(txt, 0, -size * 0.05); g.restore(); };
+    const clock = (x, y, R) => {
+      smoke(x, y, R * 1.15, R * 1.15, 0.3);
+      g.strokeStyle = INK; g.lineWidth = 16; g.beginPath(); g.arc(x, y, R, 0, 7); g.stroke(); g.lineWidth = 7; g.beginPath(); g.arc(x, y, R * 0.84, 0, 7); g.stroke();
+      const nums = ['XII', '', '', 'III', '', '', 'VI', '', '', 'IX', '', '']; g.fillStyle = INK; g.font = `900 ${R * 0.26}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      nums.forEach((n, i) => { const a = (i / 12) * Math.PI * 2 - Math.PI / 2; g.fillText(n, x + Math.cos(a) * R * 0.62, y + Math.sin(a) * R * 0.62); g.lineWidth = 8; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.86, y + Math.sin(a) * R * 0.86); g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); g.stroke(); });
+      g.lineWidth = 16; g.beginPath(); g.moveTo(x, y); g.lineTo(x + R * 0.38, y - R * 0.22); g.stroke(); g.lineWidth = 10; g.beginPath(); g.moveTo(x, y); g.lineTo(x - R * 0.1, y - R * 0.6); g.stroke(); g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill();
+      for (let k = 0; k < 4; k++) { const a = r() * 7; g.save(); g.filter = 'blur(4px)'; g.strokeStyle = 'rgba(16,8,4,0.35)'; g.lineWidth = 14; g.beginPath(); g.arc(x, y, R * 1.08, a, a + 0.8); g.stroke(); g.restore(); } };
+    const vine = (x0, y0, x1, y1) => { g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo((x0 + x1) / 2 + 60, y0, (x0 + x1) / 2 - 60, y1, x1, y1); g.stroke();
+      for (let k = 1; k < 4; k++) { const tt = k / 4, x = x0 + (x1 - x0) * tt, y = y0 + (y1 - y0) * tt; g.lineWidth = 7; g.beginPath(); for (let a = 0; a < 7; a += 0.25) g.lineTo(x + Math.cos(a) * (2 + a * 5) * (k % 2 ? 1 : -1), y + Math.sin(a) * (2 + a * 5)); g.stroke(); } };
+    if (kind === 'roseFront') { leaf(w * 0.3, h * 0.6, 150, 2.5); leaf(w * 0.7, h * 0.62, 140, 0.6); rose(w * 0.5, h * 0.4, 190); dots(w * 0.5, h * 0.4, 240, 300); ribbonText('within', w * 0.5, h * 0.86, 78, -0.04); }
+    else if (kind === 'clockFront') { clock(w * 0.46, h * 0.42, 190); leaf(w * 0.55, h * 0.9, 120, 3.0); rose(w * 0.8, h * 0.8, 95); dots(w * 0.5, h * 0.45, 250, 300); }
+    else if (kind === 'sideA') { vine(w * 0.2, 20, w * 0.75, h - 30); rose(w * 0.45, h * 0.55, 120); smoke(w * 0.5, h * 0.2, 120, 60, 0.3); g.fillStyle = INK; g.font = '700 70px Georgia, serif'; g.textAlign = 'center'; g.fillText('†', w * 0.75, h * 0.25); }
+    else if (kind === 'sideB') { smoke(w * 0.5, h * 0.5, 160, 200, 0.3); g.strokeStyle = INK; g.lineWidth = 12; const cx = w * 0.5, cy = h * 0.42; g.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 - Math.PI / 2, rr = k % 2 ? 70 : 165; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.stroke(); dots(cx, cy, 70, 200); ribbonText('faith', w * 0.5, h * 0.86, 74, 0.05); }
+    else { vine(w * 0.15, h * 0.1, w * 0.85, h * 0.9); dots(w * 0.5, h * 0.5, 220, 300); smoke(w * 0.4, h * 0.6, 120, 140, 0.25); }
+  });
+  tatCache.set(kind, t); return t;
 }
 // ---------- torso decals ----------
 export function shirtTex(kind, color) {
@@ -579,6 +617,9 @@ export class Char {
     this.armL.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1)); this.armR.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1));
     if (o.sleeves === 'short') { this.armL.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armR.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armL.children[0].material = skinM; this.armR.children[0].material = skinM; }
     if (o.tee3) { const sm3 = new THREE.MeshStandardMaterial({ map: o3Tex('sleeve', o), roughness: 0.9 }); for (const arm of [this.armL, this.armR]) arm.add(box(0.99, 1.105, 1.012, sm3, 0, -0.4475, 0, 0.1));
+      const tat = (arm, kind, x, z, ry) => { const p = plane(0.84, 0.84, tattooTex(kind), { transparent: true }); p.material.depthWrite = false; p.material.roughness = 0.6; p.material.polygonOffset = true; p.material.polygonOffsetFactor = -2; p.position.set(x, -1.42, z); p.rotation.y = ry; p.renderOrder = 4; arm.add(p); };
+      tat(this.armL, 'roseFront', 0, 0.504, 0); tat(this.armR, 'clockFront', 0, 0.504, 0); tat(this.armL, 'sideA', -0.494, 0, -Math.PI / 2); tat(this.armR, 'sideB', 0.494, 0, Math.PI / 2);
+      tat(this.armL, 'sideB', 0, -0.504, Math.PI); tat(this.armR, 'sideA', 0, -0.504, Math.PI); tat(this.armL, 'inA', 0.494, 0, Math.PI / 2); tat(this.armR, 'inB', -0.494, 0, -Math.PI / 2);
       const f3 = plane(1.94, 1.94, o3Tex('teeFront', o)); f3.material.roughness = 0.9; f3.position.set(0, 1, 0.506); this.upper.add(f3); }
     this.upper.add(this.armL, this.armR);
     this.handR = new THREE.Group(); this.handR.position.set(0, -1.85, 0.1); this.armR.add(this.handR);
