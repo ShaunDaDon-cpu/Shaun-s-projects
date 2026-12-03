@@ -8,7 +8,9 @@
 ## Side character: Bob
 - Original lovable street guy (not based on any real person): wild white hair, scruffy grey stubble, long patched coat,
   red/yellow striped scarf, coffee cup, bindle over his right shoulder (stick + plaid bag; right arm defaults to holding it), bare feet. Defined in `roblox-film/src/cast.js` (`BOB`). Art: `bob/`.
-- Keep the jokes with Bob (funny, wise, secretly lucky), not about being homeless.
+- Personality: the town's wild-eyed doomsday guy with a cardboard "THE END IS NEAR!" sign (text is `sign` in cast.js,
+  change per video). Running gag: everyone ignores him, but his crazy predictions keep coming true.
+  Faces: `crazy` (default, mismatched bulging eyes) and `rant` (yelling). Keep jokes about his craziness, not about being homeless.
 
 ## Open decisions
 - **Leo's new look:** not picked yet. Options are on `leo-looks-black.png` (A Fade, B Afro, C Twists,

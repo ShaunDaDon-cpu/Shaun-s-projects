@@ -152,10 +152,17 @@ function toonFace(expr, open, skin, extras = '') {
       sad: { lid: 0.45, look: 0, bL: 8, bR: 8, tilt: -16, m: 'frown' },
       cry: { lid: 0.35, look: 0, bL: 10, bR: 10, tilt: -18, m: 'wail', tears: true },
       closed: { lid: 1.0, look: 0, bL: 0, bR: 0, tilt: 0, m: 'flat' },
+      crazy: { lid: 0.0, look: 0, bL: 36, bR: -4, tilt: 0, m: 'teeth', crazy: true },
+      rant: { lid: 0.0, look: 0, bL: 34, bR: 30, tilt: 14, m: 'yell', crazy: true },
     }[expr] || { lid: 0.45, look: 6, bL: 0, bR: 0, tilt: 0, m: 'flat' };
     // eyes
     for (const sd of [-1, 1]) {
-      const x = cx + sd * dx, rx = 58, ry = 50;
+      const x = cx + sd * dx, rx = P.crazy ? (sd < 0 ? 66 : 50) : 58, ry = P.crazy ? (sd < 0 ? 62 : 44) : 50;
+      if (P.crazy) { // bulging mismatched eyes, tiny pupils pointing different ways, bloodshot
+        g.fillStyle = '#fbfbf4'; g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(210,40,40,0.75)'; g.lineWidth = 2.5; for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.3; g.beginPath(); g.moveTo(x + Math.cos(a) * rx * 0.95, ey + Math.sin(a) * ry * 0.95); g.lineTo(x + Math.cos(a + 0.15) * rx * 0.6, ey + Math.sin(a + 0.2) * ry * 0.6); g.stroke(); }
+        const px = x + (sd < 0 ? -14 : 12), py = ey + (sd < 0 ? -12 : 10); g.fillStyle = '#0d0d0d'; g.beginPath(); g.arc(px, py, sd < 0 ? 15 : 12, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(px + 4, py - 5, 4, 0, 7); g.fill();
+        g.strokeStyle = '#0d0d0d'; g.lineWidth = 7; g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, 7); g.stroke(); continue; }
       if (P.closed) { g.strokeStyle = '#121212'; g.lineWidth = 12; g.beginPath(); g.arc(x, ey + 12, 30, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); continue; }
       g.save(); g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, 7); g.clip();
       g.fillStyle = '#f7f7f2'; g.fillRect(x - rx, ey - ry, rx * 2, ry * 2);
@@ -181,10 +188,11 @@ function toonFace(expr, open, skin, extras = '') {
     // mouth
     g.strokeStyle = '#0d0d0d'; g.lineWidth = 9;
     const teeth = (w2, h2, off = 0) => { g.save(); g.translate(cx + off, my); g.fillStyle = '#0d0d0d'; roundRect(g, -w2 / 2, -h2 / 2, w2, h2, h2 / 2); g.fill(); g.fillStyle = '#f4f4f0'; roundRect(g, -w2 / 2 + 8, -h2 / 2 + 7, w2 - 16, h2 - 14, (h2 - 14) / 2); g.fill(); g.fillStyle = '#0d0d0d'; g.fillRect(-w2 / 2 + 8, -2, w2 - 16, 5); g.restore(); };
-    const m = open && !['o', 'wail'].includes(P.m) ? 'talk' : P.m;
+    const m = open && !['o', 'wail', 'yell'].includes(P.m) ? 'talk' : P.m;
     if (m === 'grimace') teeth(130, 52, 8);
     else if (m === 'teeth') { g.save(); g.fillStyle = '#0d0d0d'; g.beginPath(); g.moveTo(cx - 80, my - 18); g.quadraticCurveTo(cx, my + 60, cx + 80, my - 18); g.closePath(); g.fill(); g.fillStyle = '#f4f4f0'; g.beginPath(); g.moveTo(cx - 66, my - 10); g.quadraticCurveTo(cx, my + 14, cx + 66, my - 10); g.closePath(); g.fill(); g.restore(); }
     else if (m === 'talk') { g.fillStyle = '#0d0d0d'; roundRect(g, cx - 52, my - 24, 104, 60, 26); g.fill(); g.fillStyle = '#f4f4f0'; g.fillRect(cx - 40, my - 18, 80, 12); g.fillStyle = '#c2495a'; g.beginPath(); g.ellipse(cx, my + 24, 30, 10, 0, 0, 7); g.fill(); }
+    else if (m === 'yell') { g.fillStyle = '#0d0d0d'; roundRect(g, cx - 80, my - 40, 160, 96, 40); g.fill(); g.fillStyle = '#f4f4f0'; g.fillRect(cx - 62, my - 34, 124, 16); g.fillStyle = '#c2495a'; g.beginPath(); g.ellipse(cx, my + 38, 44, 14, 0, 0, 7); g.fill(); }
     else if (m === 'smile') { g.beginPath(); g.arc(cx, my - 34, 56, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke(); }
     else if (m === 'smirk') { g.beginPath(); g.moveTo(cx - 50, my + 6); g.quadraticCurveTo(cx + 20, my + 12, cx + 58, my - 16); g.stroke(); }
     else if (m === 'frown') { g.beginPath(); g.arc(cx, my + 44, 44, 1.25 * Math.PI, 1.75 * Math.PI); g.stroke(); }
@@ -458,6 +466,21 @@ export class Char {
       const card = box(0.42, 0.5, 0.05, mat('#e8eef5'), -0.35, -0.38, 0.35, 0.02); card.rotation.set(-0.3, 0.2, 0.35); card.add(box(0.32, 0.3, 0.02, mat('#3f7fd6'), 0, 0.04, 0.03, 0.01)); bag.add(card);
       const can = cyl(0.12, 0.12, 0.38, '#4a8fe0', 0.4, -0.4, 0.2, 10); can.rotation.z = -0.5; bag.add(can);
       const pin = new THREE.Group(); pin.position.set(0, -0.35 + Math.cos(a) * L * 0.9, 0.62 + Math.sin(a) * L * 0.9); this.handR.add(pin); pin.add(bag); this.bindleBag = bag; }
+    if (o.sign) { // hand-lettered cardboard sign, kept upright in front of him
+      const lines = String(o.sign).split('\n');
+      const tex = canvasTex(512, 400, (g, w, h) => {
+        g.fillStyle = '#c99d63'; g.fillRect(0, 0, w, h); let sd = 9; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+        for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(${90 + r() * 40},${60 + r() * 30},30,${0.08 + r() * 0.1})`; g.beginPath(); g.ellipse(r() * w, r() * h, 20 + r() * 60, 10 + r() * 40, r() * 3, 0, 7); g.fill(); }
+        g.strokeStyle = 'rgba(120,85,45,0.5)'; g.lineWidth = 3; for (let y = 30; y < h; y += 36) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 4); g.stroke(); }
+        g.fillStyle = '#121212'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const fs = Math.min(150, 330 / lines.length); g.font = `900 ${fs}px Impact, "Arial Black", sans-serif`;
+        lines.forEach((ln, li) => { const y = h / 2 + (li - (lines.length - 1) / 2) * fs * 1.08; let tw = g.measureText(ln).width; const sc = Math.min(1, 460 / tw); let x = w / 2 - tw * sc / 2;
+          for (const ch of ln) { const cw = g.measureText(ch).width * sc; g.save(); g.translate(x + cw / 2, y + (r() - 0.5) * 12); g.rotate((r() - 0.5) * 0.22); g.scale(sc, 1); g.fillText(ch, 0, 0); g.restore(); x += cw; } });
+        g.fillStyle = 'rgba(70,45,20,0.25)'; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6);
+      });
+      const sg = new THREE.Group(); const board = box(2.7, 2.1, 0.07, mat('#a87d48', { roughness: 1 }), 0, 0, 0, 0.02); board.castShadow = true; sg.add(board);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(2.62, 2.04), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 })); face.position.z = 0.04; sg.add(face);
+      sg.position.set(0.1, 1.35, 0.15); sg.rotation.z = 0.06; const spin = new THREE.Group(); spin.add(sg); this.handL.add(spin); this.signPin = spin; }
     if (o.cup) { const cp = new THREE.Group(); cp.add(cyl(0.24, 0.18, 0.5, '#ffffff', 0, 0, 0, 14), cyl(0.245, 0.245, 0.14, '#2f6fdc', 0, -0.06, 0, 14)); cp.position.set(0, -0.05, 0.25); this.handL.add(cp); }
     if (o.bigBeard) { const bm = mat(o.bigBeard); const bd = new THREE.Group(); bd.add(box(1.2, 0.3, 0.42, bm, 0, 0.1, 0.48, 0.14), box(0.36, 0.5, 0.42, bm, -0.44, 0.22, 0.48, 0.12), box(0.36, 0.5, 0.42, bm, 0.44, 0.22, 0.48, 0.12), box(1.0, 0.8, 0.38, bm, 0, -0.42, 0.45, 0.2), box(0.7, 0.55, 0.32, bm, 0, -0.98, 0.42, 0.16)); for (const sx of [-1, 1]) { const mu = box(0.42, 0.12, 0.12, bm, sx * 0.2, 0.47, 0.64, 0.05); mu.rotation.z = -sx * 0.25; bd.add(mu); } for (let i = 0; i < 10; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 6), bm); t.position.set(-0.45 + i * 0.1, -1.1 - (i % 3) * 0.12, 0.45); t.rotation.set(Math.PI, 0, (i - 5) * 0.06); bd.add(t); } this.neck.add(bd); }
     if (o.rectGlasses) {
@@ -497,7 +520,7 @@ export class Char {
     this.reset();
   }
   reset() {
-    this.s = { expr: this.o.expr || 'smile', talk: false, old: this.o.old || 0, beard: this.o.beard ?? null, cane: this.o.cane || false, hunch: null, walk: 0, walkAmt: 0, armL: [0, 0], armR: this.o.bindle ? [-1.35, 0.12] : [0, 0], headYaw: 0, headPitch: 0, headRoll: 0, bob: 0, tilt: 0 };
+    this.s = { expr: this.o.expr || 'smile', talk: false, old: this.o.old || 0, beard: this.o.beard ?? null, cane: this.o.cane || false, hunch: null, walk: 0, walkAmt: 0, armR: this.o.bindle ? [-1.35, 0.12] : [0, 0], armL: this.o.sign ? [-1.0, 0.05] : [0, 0], headYaw: 0, headPitch: 0, headRoll: 0, bob: 0, tilt: 0 };
     return this;
   }
   // apply state s each frame
@@ -522,9 +545,11 @@ export class Char {
     this.armL.rotation.x = s.armL[0] - sway * 0.7; this.armL.rotation.z = -s.armL[1];
     this.armR.rotation.x = s.armR[0] + sway * 0.7; this.armR.rotation.z = s.armR[1];
     if (this.o.bindle) this.armR.rotation.x = s.armR[0] + sway * 0.12;
+    if (this.o.sign) this.armL.rotation.x = s.armL[0] - sway * 0.12;
     if (s.cane) { this.armR.rotation.x = -0.35 - hunch * 0.6 + sway * 0.2; this.armR.rotation.z = 0.12; this.cane.rotation.x = 0.35 + hunch * 0.6; }
     this.neck.rotation.set(s.headPitch - hunch * 0.6, s.headYaw, s.headRoll);
     this.group.position.y = (this.baseY || 0) + Math.abs(Math.sin(s.walk)) * 0.18 * s.walkAmt + s.bob;
+    if (this.signPin) this.signPin.quaternion.copy(this.upper.quaternion.clone().multiply(this.armL.quaternion).multiply(this.handL.quaternion).invert());
     if (this.bindleBag) { // keep the bag hanging straight down whatever the arm does, with a little swing
       const q = this.upper.quaternion.clone().multiply(this.armR.quaternion).multiply(this.handR.quaternion).invert();
       this.bindleBag.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(s.walk) * 0.15 * s.walkAmt, 0, Math.sin(s.walk * 0.5) * 0.08 * s.walkAmt))); }
