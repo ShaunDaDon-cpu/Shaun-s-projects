@@ -887,8 +887,18 @@ export async function init(timing) {
     if (S.who === 'N' && used.has(SEAN) && [5, 7, 12].includes(S.id) && t >= S.vo_start && t < S.vo_start + S.vo_dur) { const e = S.env[Math.floor((t - S.vo_start) * 60)] || 0; SEAN.s.talk = e > 0.22 ? 'open' : false; }
     used.forEach((c) => c.apply(t));
     if (shake > 0) { cam.position.x += (rnd(t * 60) - 0.5) * shake * 2; cam.position.y += (rnd(t * 60 + 9) - 0.5) * shake * 2; }
-    const tgt = cam.userData.target || V(0, 0, 0); const ext2 = clamp(cam.position.distanceTo(tgt) * 1.2, 25, 170);
-    sun.position.set(tgt.x + 40, tgt.y + 70, tgt.z + 35); sun.target.position.copy(tgt);
+    const tgt = cam.userData.target || V(0, 0, 0); const camDist = cam.position.distanceTo(tgt);
+    // depth precision: push the near plane out on wide shots so flat ground layers don't z-fight (flicker)
+    cam.near = clamp(camDist * 0.04, 0.1, 6); cam.updateProjectionMatrix();
+    // stable shadows: the shadow box size moves in steps and its centre snaps to whole shadow texels,
+    // so shadow edges don't crawl/shimmer from frame to frame as the camera flies
+    const ext2 = clamp(25 * Math.pow(1.25, Math.ceil(Math.log(Math.max(1, camDist * 1.2 / 25)) / Math.log(1.25))), 25, 200);
+    const texel = (2 * ext2) / sun.shadow.mapSize.x;
+    const ld = V(40, 70, 35).normalize(), lr = V(0, 1, 0).cross(ld).normalize(), lu = ld.clone().cross(lr).normalize();
+    const pr = Math.round(tgt.dot(lr) / texel) * texel, pu = Math.round(tgt.dot(lu) / texel) * texel, pd = tgt.dot(ld);
+    const stgt = lr.clone().multiplyScalar(pr).add(lu.clone().multiplyScalar(pu)).add(ld.clone().multiplyScalar(pd));
+    sun.position.copy(stgt).addScaledVector(ld, 86); sun.target.position.copy(stgt);
+    sun.shadow.normalBias = 0.03 * Math.max(1, ext2 / 25); sun.shadow.bias = -0.0004 * Math.max(1, ext2 / 50);
     const sc2 = sun.shadow.camera; sc2.left = sc2.bottom = -ext2; sc2.right = sc2.top = ext2; sc2.near = 1; sc2.far = 300; sc2.updateProjectionMatrix();
     const faders = [C.sean, C.gone].filter((c) => used.has(c) && c.group.visible && c.fadeA < 0.999);
     if (!faders.length) { renderer.render(scene, cam); X.drawImage(glc, 0, 0, W_OUT, H_OUT); }
