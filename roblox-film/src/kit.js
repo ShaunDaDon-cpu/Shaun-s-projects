@@ -370,6 +370,41 @@ function jeansTex(part, o) {
   });
   jeanCache.set(key, t); return t;
 }
+
+// ---------- washed navy zip-up jacket (open over a white tee) ----------
+const jacketCache = new Map();
+function jacketTex(part, col) {
+  const key = part + col + 'v2'; if (jacketCache.has(key)) return jacketCache.get(key);
+  let sd = 5 + part.length * 7; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const W = part === 'front' ? 512 : 256, H = 512;
+  const t = canvasTex(W, H, (g, w, h) => {
+    g.fillStyle = col; g.fillRect(0, 0, w, h);
+    const soft = (blur, c, lw, p) => { g.save(); g.filter = `blur(${blur}px)`; g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0], p[1]); g.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]); g.stroke(); g.restore(); };
+    for (let k = 0; k < 9; k++) { g.save(); g.filter = 'blur(26px)'; g.fillStyle = 'rgba(160,175,200,0.16)'; g.beginPath(); g.ellipse(r() * w, r() * h, 40 + r() * 60, 30 + r() * 50, r() * 3, 0, 7); g.fill(); g.restore(); }
+    // creases: diagonal folds, bunched horizontal wrinkles near the bottom (cuffs / hem)
+    for (let k = 0; k < 7; k++) { const x = r() * w, y = r() * h * 0.8; const dx = (r() - 0.5) * 120, dy = 40 + r() * 80;
+      soft(10, 'rgba(8,12,24,0.42)', 16 + r() * 10, [x, y, x + dx * 0.3, y + dy * 0.3, x + dx * 0.7, y + dy * 0.6, x + dx, y + dy]);
+      soft(9, 'rgba(190,205,230,0.2)', 10, [x + 16, y, x + dx * 0.3 + 16, y + dy * 0.3, x + dx * 0.7 + 16, y + dy * 0.6, x + dx + 16, y + dy]); }
+    for (let k = 0; k < 5; k++) { const y = h * 0.78 + k * h * 0.04; soft(6, 'rgba(8,12,24,0.35)', 9, [0, y, w * 0.3, y + 10, w * 0.7, y - 8, w, y + 4]); }
+    const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(0,0,0,0.3)'); sh.addColorStop(0.15, 'rgba(0,0,0,0)'); sh.addColorStop(0.85, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.3)'); g.fillStyle = sh; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 6000; k++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.1)'; g.fillRect(r() * w, r() * h, 1.3, 1.3); }
+    if (part === 'front') {
+      const cx = w * 0.5, tw = 56; // open front: white tee strip with a crew neck at the top
+      g.fillStyle = '#ecebe6'; g.beginPath(); g.moveTo(cx - tw - 30, 0); g.lineTo(cx + tw + 30, 0); g.lineTo(cx + tw, 90); g.lineTo(cx + tw - 6, h * 0.86); g.lineTo(cx - tw + 6, h * 0.86); g.lineTo(cx - tw, 90); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(cx - tw, 90, 14, h * 0.76); g.fillRect(cx + tw - 14, 90, 14, h * 0.76);
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 6; g.beginPath(); g.arc(cx, -30, 70, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+      for (const sd2 of [-1, 1]) { // zipper teeth + jacket edge shadow on both sides of the opening
+        const ex = cx + sd2 * tw; g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(ex - (sd2 < 0 ? 10 : 0), 60, 10, h); g.fillStyle = '#9aa1ab';
+        for (let y = 80; y < h - 10; y += 9) g.fillRect(ex + sd2 * 2 - 3, y, 6, 4); }
+      g.fillStyle = '#b8bec8'; g.fillRect(cx + tw - 4, h * 0.6, 10, 26); g.fillRect(cx + tw - 2, h * 0.6 + 24, 6, 18); // zipper pull
+      // small grey crest on the chest
+      const bx = cx + 150, by = 140; g.strokeStyle = '#c9ced6'; g.fillStyle = '#c9ced6'; g.lineWidth = 4;
+      g.beginPath(); g.ellipse(bx, by + 8, 34, 18, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(bx - 26, by - 4); g.lineTo(bx - 18, by - 28); g.lineTo(bx - 8, by - 10); g.lineTo(bx, by - 32); g.lineTo(bx + 8, by - 10); g.lineTo(bx + 18, by - 28); g.lineTo(bx + 26, by - 4); g.closePath(); g.fill();
+      g.font = '700 14px Arial, sans-serif'; g.textAlign = 'center'; g.fillText('SEAN', bx, by + 13);
+    }
+  });
+  jacketCache.set(key, t); return t;
+}
 // ---------- torso decals ----------
 export function shirtTex(kind, color) {
   return canvasTex(256, 256, (g, W, H) => {
@@ -425,7 +460,8 @@ export class Char {
     this.group = new THREE.Group();
     const skinM = new THREE.MeshStandardMaterial({ color: o.skin, roughness: 0.6 });
     this.skinM = skinM;
-    const shirtM = mat(o.shirt); let pantsM = mat(o.pants);
+    let shirtM = mat(o.shirt); let pantsM = mat(o.pants);
+    if (o.jacket) shirtM = new THREE.MeshStandardMaterial({ map: jacketTex('body', o.jacket), roughness: 0.75 });
     if (o.sweats) { // heather-grey sweatpants: soft folds, bunched ribbed cuffs, gathered top under the waistband
       const tex = canvasTex(160, 320, (g, w, h) => {
         let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
@@ -466,6 +502,12 @@ export class Char {
     this.upper = new THREE.Group(); this.upper.position.y = 2; this.group.add(this.upper);
     this.torso = box(2, 2, 1, shirtM, 0, 1, 0, 0.1); this.upper.add(this.torso);
     if (o.decal) { const d = plane(1.9, 1.9, shirtTex(o.decal, o.shirt), { transparent: true }); d.position.set(0, 1, 0.505); this.upper.add(d); }
+    if (o.jacket) { // open zip-up jacket: front panel, collar, hem band, cuffs
+      const jm = new THREE.MeshStandardMaterial({ map: jacketTex('body', o.jacket), roughness: 0.75 });
+      const f = plane(1.94, 1.94, jacketTex('front', o.jacket)); f.material.roughness = 0.75; f.position.set(0, 1, 0.507); this.upper.add(f);
+      this.upper.add(box(2.08, 0.26, 1.08, jm, 0, 0.42, 0, 0.08));
+      const tee = plane(0.4, 0.27, canvasTex(32, 32, (g, w, h) => { g.fillStyle = '#ecebe6'; g.fillRect(0, 0, w, h); })); tee.position.set(0, 0.42, 0.545); this.upper.add(tee);
+      for (const [w2, d2, x2, z2] of [[1.3, 0.16, 0, 0.42], [1.3, 0.16, 0, -0.42], [0.16, 0.9, -0.62, 0], [0.16, 0.9, 0.62, 0]]) { const c2 = box(w2, 0.3, d2, jm, x2, 2.08, z2, 0.05); this.upper.add(c2); } }
     if (o.jeans) { // denim waistband with button, belt loops and a leather name patch on the back
       const dm = mat('#2c332d', { roughness: 0.9 });
       this.upper.add(box(2.06, 0.3, 1.1, dm, 0, 0.13, 0, 0.05));
@@ -513,6 +555,7 @@ export class Char {
       const cm = mat('#222428', { metalness: 0.8, roughness: 0.3 }); this.upper.add(box(0.1, 0.42, 0.05, cm, 0, 1.2, 0.54, 0.02), box(0.28, 0.09, 0.05, cm, 0, 1.3, 0.54, 0.02));
     }
     if (o.mustache) { this.neck.add(box(0.56, 0.12, 0.08, o.mustache, -0.0, 0.42, 0.64, 0.04)); }
+    if (o.jacket) { const jm = new THREE.MeshStandardMaterial({ map: jacketTex('body', o.jacket), roughness: 0.75 }); for (const arm of [this.armL, this.armR]) arm.add(box(1.06, 0.3, 1.06, jm, 0, -1.72, 0, 0.08)); }
     if (o.longCoat) { const cm = mat(o.longCoat); for (const arm of [this.armL, this.armR]) { arm.add(box(1.06, 1.85, 1.08, cm, 0, -0.85, 0, 0.1)); arm.add(box(1.08, 0.28, 1.1, mat('#3a3d44'), 0, -1.65, 0, 0.06)); } for (const sx of [-0.5, 0.5]) { const flap = box(1.04, 1.3, 1.08, cm, 0, -0.6, 0, 0.08); this[sx < 0 ? 'legL' : 'legR'].add(flap); }
       this.upper.add(box(0.9, 1.9, 0.08, cm, -0.58, 1.0, 0.53, 0.02), box(0.9, 1.9, 0.08, cm, 0.58, 1.0, 0.53, 0.02), box(0.5, 0.35, 0.06, mat('#8a6a4a'), 0.5, 0.55, 0.58, 0.02), box(0.4, 0.35, 0.06, mat('#6a7a4a'), -0.55, 1.2, 0.58, 0.02)); }
     if (o.scarf) { const sm = new THREE.MeshStandardMaterial({ map: canvasTex(64, 256, (g2, w, h) => { for (let y = 0; y < h; y += 32) { g2.fillStyle = (y / 32) % 2 ? o.scarf[0] : o.scarf[1]; g2.fillRect(0, y, w, 32); } g2.fillStyle = 'rgba(255,255,255,0.15)'; g2.fillRect(0, 0, 6, h); }), roughness: 0.95 });
