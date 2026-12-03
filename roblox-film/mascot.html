@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Main character</title>
+<style>@font-face{font-family:"Luckiest Guy";src:url(node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+await document.fonts.load('100px "Luckiest Guy"');
+const { Char, canvasTex, roundRect } = await import('./src/kit.js');
+const looks = [
+  { n: '1  JAY', note: 'gold headphones', bg: '#3bb4ff', o: { skin: '#8d5524', shirt: '#3b7bff', decal: 'hoodie', pants: '#4a4a5a', hair: 'messy', hairColor: '#120c08', shoes: '#ff4d4d', headphones: '#ffd23b', headphonesAccent: '#111' } },
+  { n: '2  DRIP', note: 'red beanie + chain', bg: '#ff6b6b', o: { skin: '#5c3a21', shirt: '#1a1a1e', decal: 'hoodie', pants: '#2a2a30', hair: 'side', hairColor: '#120c08', shoes: '#ffffff', beanie: '#e63946', beanieTop: '#e63946', goldChain: true } },
+  { n: '3  ACE', note: 'backwards cap', bg: '#ffb347', o: { skin: '#c68642', shirt: '#ff8a1f', decal: 'hoodie', pants: '#1f2a44', hair: 'buzz', hairColor: '#151515', shoes: '#3b7bff', cap: '#111111', capBack: true, faceStyle: 'chisel', eyeColor: '#7a5230' } },
+  { n: '4  NOVA', note: 'purple hair + shades', bg: '#c86bff', o: { skin: '#f1c27d', shirt: '#ffffff', decal: 'star', pants: '#2d2d5a', hair: 'spiky', hairColor: '#a35bff', shoes: '#ffe14d', roundShades: true } },
+];
+const CW = 540, CH = 760;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(CW, CH); r.outputColorSpace = THREE.SRGBColorSpace;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
+const out = document.createElement('canvas'); out.width = CW * 2; out.height = CH * 2; const X = out.getContext('2d');
+looks.forEach((L, i) => {
+  const sc = new THREE.Scene();
+  sc.background = canvasTex(256, 360, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, L.bg); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  sc.add(new THREE.HemisphereLight('#ffffff', '#ffe3c0', 1.7)); const d = new THREE.DirectionalLight('#fff4e0', 2.4); d.position.set(4, 8, 7); sc.add(d);
+  const c = new Char({ ...L.o, expr: 'smile' }); c.s.expr = i % 2 ? 'happy' : 'grin'; c.s.armR = [-0.25, 0.12]; c.s.armL = [0.1, 0.1]; c.s.headYaw = 0.12; c.apply(0); c.group.rotation.y = -0.35; sc.add(c.group);
+  const cam = new THREE.PerspectiveCamera(30, CW / CH, 0.1, 100); cam.position.set(0, 3.2, 14.8); cam.lookAt(0, 3.45, 0);
+  r.render(sc, cam);
+  const x = (i % 2) * CW, y = Math.floor(i / 2) * CH;
+  X.drawImage(r.domElement, x, y);
+  X.strokeStyle = '#ffffff'; X.lineWidth = 8; X.strokeRect(x + 4, y + 4, CW - 8, CH - 8);
+  X.font = '64px "Luckiest Guy"'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 12; X.strokeStyle = '#000'; X.strokeText(L.n, x + CW / 2, y + 80); X.fillStyle = '#ffffff'; X.fillText(L.n, x + CW / 2, y + 80);
+  X.font = '36px "Luckiest Guy"'; X.lineWidth = 8; X.strokeText(L.note.toUpperCase(), x + CW / 2, y + CH - 34); X.fillStyle = '#ffe14d'; X.fillText(L.note.toUpperCase(), x + CW / 2, y + CH - 34);
+});
+window.png = out.toDataURL('image/png'); window.done = true;
+</script></body></html>
