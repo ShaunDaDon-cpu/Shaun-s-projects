@@ -10,7 +10,7 @@ const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true
 function shot(w, h, camPos, look, fov, bg, yaw, pose) {
   r.setSize(w, h); const sc = new THREE.Scene(); sc.background = new THREE.Color(bg);
   sc.add(new THREE.HemisphereLight('#ffffff', '#5a5a5a', 1.4)); const k = new THREE.DirectionalLight('#ffffff', 2.4); k.position.set(3, 7, 8); sc.add(k); const k2 = new THREE.DirectionalLight('#ffffff', 1.6); k2.position.set(-3, 5, -8); sc.add(k2);
-  const c = new Char(SEAN_OUTFITS.jeans); c.s.expr = 'unimpressed'; if (pose) pose(c.s); c.apply(0); c.group.rotation.y = yaw; sc.add(c.group);
+  const c = new Char(SEAN_OUTFITS[new URLSearchParams(location.search).get('o') || 'jeans']); c.s.expr = 'unimpressed'; if (pose) pose(c.s); c.apply(0); c.group.rotation.y = yaw; sc.add(c.group);
   const cam = new THREE.PerspectiveCamera(fov, w / h, 0.1, 100); cam.position.set(...camPos); cam.lookAt(...look); r.render(sc, cam);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(r.domElement, 0, 0); return cv;
 }
@@ -19,6 +19,6 @@ X.drawImage(shot(800, 1500, [0, 3.0, 13], [0, 2.9, 0], 38, '#e9e6df', 0, (s) => 
 X.drawImage(shot(800, 1500, [0, 3.0, 13], [0, 2.9, 0], 38, '#dcd8cf', Math.PI, (s) => { s.armR = [0, 0.12]; s.armL = [0, 0.12]; }), 800, 0);
 X.font = '64px "Luckiest Guy"'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 12; X.strokeStyle = '#000'; X.fillStyle = '#fff';
 for (const [t, x] of [['FRONT', 400], ['BACK', 1200]]) { X.strokeText(t, x, 120); X.fillText(t, x, 120); }
-X.font = '52px "Luckiest Guy"'; X.strokeText("SEAN'S OUTFIT 2", 800, 1450); X.fillStyle = '#ffe14d'; X.fillText("SEAN'S OUTFIT 2", 800, 1450);
+X.font = '52px "Luckiest Guy"'; X.strokeText("SEAN'S OUTFIT " + (new URLSearchParams(location.search).get('n') || '2'), 800, 1450); X.fillStyle = '#ffe14d'; X.fillText("SEAN'S OUTFIT " + (new URLSearchParams(location.search).get('n') || '2'), 800, 1450);
 window.png = out.toDataURL('image/png'); window.done = true;
 </script></body></html>

@@ -405,6 +405,58 @@ function jacketTex(part, col) {
   });
   jacketCache.set(key, t); return t;
 }
+
+// ---------- outfit 3: wrinkled white tee, inked forearms, grey sweat shorts over plaid boxers ----------
+const o3Cache = new Map();
+function o3Tex(part, o) {
+  const key = part + o.skin + 'v2'; if (o3Cache.has(key)) return o3Cache.get(key);
+  let sd = 31 + part.length * 17; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const soft = (g, blur, c, lw, p) => { g.save(); g.filter = `blur(${blur}px)`; g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0], p[1]); g.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]); g.stroke(); g.restore(); };
+  const wrinkles = (g, w, h, n, dark, lite) => { for (let k = 0; k < n; k++) { const y = r() * h, x = r() * w * 0.4, len = w * (0.4 + r() * 0.6), bend = (r() - 0.5) * 40;
+    soft(g, 4, dark, 5 + r() * 5, [x, y, x + len * 0.3, y + bend, x + len * 0.7, y - bend, x + len, y + (r() - 0.5) * 20]);
+    soft(g, 3, lite, 3, [x, y - 6, x + len * 0.3, y + bend - 6, x + len * 0.7, y - bend - 6, x + len, y - 6]); } };
+  const W = part === 'legs' ? 160 : 256, H = part === 'legs' ? 320 : 256;
+  const t = canvasTex(W, H, (g, w, h) => {
+    if (part === 'tee' || part === 'teeFront' || part === 'sleeve') {
+      g.fillStyle = '#efeeea'; g.fillRect(0, 0, w, h);
+      wrinkles(g, w, h, part === 'sleeve' ? 12 : 22, 'rgba(80,80,92,0.34)', 'rgba(255,255,255,0.95)');
+      const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(0,0,0,0.12)'); sh.addColorStop(0.15, 'rgba(0,0,0,0)'); sh.addColorStop(0.85, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = sh; g.fillRect(0, 0, w, h);
+      const hem = part === 'sleeve' ? h - 22 : h - 18; g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(0, hem, w, h - hem);
+      g.save(); g.setLineDash([4, 3]); g.strokeStyle = 'rgba(120,120,125,0.7)'; g.lineWidth = 1.5; for (const y of [hem + 4, hem + 10]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.restore();
+      if (part === 'teeFront') { // crew neck: skin showing in the neck hole, ribbed collar
+        g.fillStyle = o.skin; g.beginPath(); g.ellipse(w / 2, 0, 52, 26, 0, 0, Math.PI); g.fill();
+        g.strokeStyle = '#e4e3de'; g.lineWidth = 10; g.beginPath(); g.ellipse(w / 2, 0, 57, 31, 0, 0, Math.PI); g.stroke();
+        g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 2; g.beginPath(); g.ellipse(w / 2, 0, 63, 37, 0, 0, Math.PI); g.stroke(); }
+    } else if (part === 'ink') { // forearm tattoo sleeve
+      g.fillStyle = o.skin; g.fillRect(0, 0, w, h); const ink = 'rgba(30,15,8,0.55)';
+      g.strokeStyle = ink; g.fillStyle = ink;
+      for (let k = 0; k < 7; k++) { const cx = r() * w, cy = h * 0.5 + r() * h * 0.5; g.lineWidth = 3 + r() * 3; g.beginPath(); for (let a = 0; a < 9; a += 0.3) { const rr = 4 + a * 4; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.8); } g.stroke(); }
+      for (let k = 0; k < 5; k++) { const cx = r() * w, cy = h * 0.55 + r() * h * 0.4; g.save(); g.translate(cx, cy); for (let p2 = 0; p2 < 5; p2++) { g.rotate(1.256); g.beginPath(); g.ellipse(10, 0, 14, 7, 0, 0, 7); g.fill(); } g.restore(); }
+      g.save(); g.filter = 'blur(6px)'; g.fillStyle = 'rgba(30,15,8,0.3)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(r() * w, h * 0.5 + r() * h * 0.5, 30, 18, 0, 0, 7); g.fill(); } g.restore();
+      g.fillStyle = 'rgba(30,15,8,0.75)'; g.font = '900 40px "Arial Black", sans-serif'; g.textAlign = 'center'; g.fillText('WITHIN', w / 2, h * 0.66);
+      g.fillStyle = 'rgba(20,10,5,0.6)'; g.fillRect(0, h * 0.92, w, 5);
+    } else if (part === 'legs') { // plaid boxers on top, gathered elastic, baggy grey sweat shorts
+      const bx = h * 0.17; const pl = ['#7c1f35', '#2a2c48', '#7c1f35'];
+      g.fillStyle = '#7c1f35'; g.fillRect(0, 0, w, bx);
+      for (let x = 0; x < w; x += 40) { g.fillStyle = 'rgba(35,38,70,0.7)'; g.fillRect(x, 0, 16, bx); g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(x + 26, 0, 3, bx); g.fillStyle = 'rgba(20,20,30,0.35)'; g.fillRect(x + 32, 0, 2, bx); }
+      for (let y = 6; y < bx; y += 30) { g.fillStyle = 'rgba(35,38,70,0.5)'; g.fillRect(0, y, w, 13); g.fillStyle = 'rgba(255,255,255,0.4)'; g.fillRect(0, y + 20, w, 3); }
+      for (let x = 0; x < w; x += 14) soft(g, 2, 'rgba(0,0,0,0.25)', 3, [x, 0, x + 2, bx * 0.3, x - 2, bx * 0.7, x, bx]);
+      g.fillStyle = '#9c9c9e'; g.fillRect(0, bx, w, h - bx);
+      const eb = bx + h * 0.08; g.fillStyle = 'rgba(0,0,0,0.07)'; g.fillRect(0, bx, w, eb - bx);
+      for (let x = 2; x < w; x += 5) { g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, bx + 2); g.quadraticCurveTo(x + (r() - 0.5) * 3, (bx + eb) / 2, x + (r() - 0.5) * 3, eb); g.stroke(); }
+      g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(0, bx, w, 2); g.fillRect(0, eb, w, 3);
+      soft(g, 9, 'rgba(0,0,0,0.45)', 18, [w * 0.5, eb + 10, w * 0.45, h * 0.5, w * 0.58, h * 0.7, w * 0.5, h * 0.85]);
+      soft(g, 8, 'rgba(255,255,255,0.35)', 12, [w * 0.62, eb + 10, w * 0.56, h * 0.5, w * 0.68, h * 0.7, w * 0.62, h * 0.84]);
+      soft(g, 8, 'rgba(0,0,0,0.35)', 14, [w * 0.15, eb + 20, w * 0.22, h * 0.5, w * 0.12, h * 0.68, w * 0.2, h * 0.84]);
+      soft(g, 8, 'rgba(0,0,0,0.35)', 14, [w * 0.85, eb + 20, w * 0.78, h * 0.55, w * 0.88, h * 0.7, w * 0.8, h * 0.84]);
+      for (let k = 0; k < 5; k++) { const y = h * 0.66 + k * 10; soft(g, 3, 'rgba(0,0,0,0.35)', 4, [0, y, w * 0.3, y + 8, w * 0.7, y - 6, w, y + 3]); }
+      const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(0,0,0,0.25)'); sh.addColorStop(0.18, 'rgba(0,0,0,0)'); sh.addColorStop(0.82, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.25)'); g.fillStyle = sh; g.fillRect(0, bx, w, h - bx);
+      g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, h * 0.84, w, 3); g.fillStyle = '#77777a'; g.fillRect(0, h * 0.845, w, h * 0.155);
+      for (let k = 0; k < 2500; k++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'; g.fillRect(r() * w, bx + r() * (h - bx), 1.4, 1.4); }
+    }
+  });
+  o3Cache.set(key, t); return t;
+}
 // ---------- torso decals ----------
 export function shirtTex(kind, color) {
   return canvasTex(256, 256, (g, W, H) => {
@@ -462,6 +514,8 @@ export class Char {
     this.skinM = skinM;
     let shirtM = mat(o.shirt); let pantsM = mat(o.pants);
     if (o.jacket) shirtM = new THREE.MeshStandardMaterial({ map: jacketTex('body', o.jacket), roughness: 0.75 });
+    if (o.tee3) shirtM = new THREE.MeshStandardMaterial({ map: o3Tex('tee', o), roughness: 0.9 });
+    if (o.boxerShorts) pantsM = new THREE.MeshStandardMaterial({ map: o3Tex('legs', o), roughness: 0.95 });
     if (o.sweats) { // heather-grey sweatpants: soft folds, bunched ribbed cuffs, gathered top under the waistband
       const tex = canvasTex(160, 320, (g, w, h) => {
         let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
@@ -490,7 +544,7 @@ export class Char {
     // legs (pivot at hip y=2)
     this.legL = new THREE.Group(); this.legL.position.set(-0.5, 2, 0);
     this.legR = new THREE.Group(); this.legR.position.set(0.5, 2, 0);
-    const lw = o.jeans ? 1.06 : o.sweats ? 1.0 : 0.98, ld = o.jeans ? 1.1 : o.sweats ? 1.04 : 1, lh = o.jeans ? 1.86 : 2;
+    const lw = o.jeans ? 1.06 : (o.sweats || o.boxerShorts) ? 1.0 : 0.98, ld = o.jeans ? 1.1 : (o.sweats || o.boxerShorts) ? 1.04 : 1, lh = o.jeans ? 1.86 : 2;
     if (o.jeans) pantsM = new THREE.MeshStandardMaterial({ map: jeansTex('side', o), roughness: 0.9 });
     this.legL.add(box(lw, lh, ld, pantsM, 0, -lh / 2, 0, 0.08)); this.legR.add(box(lw, lh, ld, pantsM, 0, -lh / 2, 0, 0.08));
     if (o.jeans) for (const [lg, k] of [[this.legL, 'L'], [this.legR, 'R']]) {
@@ -519,11 +573,13 @@ export class Char {
         g.fillStyle = '#e9e9e9'; g.font = '600 34px "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.waistband, w / 2, h / 2 + 2); });
       const wm = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.6 }); const plain = mat('#121214', { roughness: 0.6 });
       const band = new THREE.Mesh(new THREE.BoxGeometry(2.03, 0.26, 1.03), [plain, plain, plain, plain, wm, wm]); band.position.set(0, 0.11, 0); this.upper.add(band); }
-    const armM = o.sleeves === false ? skinM : shirtM;
+    const armM = o.tee3 ? new THREE.MeshStandardMaterial({ map: o3Tex('ink', o), roughness: 0.7 }) : o.sleeves === false ? skinM : shirtM;
     this.armL = new THREE.Group(); this.armL.position.set(-1.5, 1.9, 0);
     this.armR = new THREE.Group(); this.armR.position.set(1.5, 1.9, 0);
     this.armL.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1)); this.armR.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1));
     if (o.sleeves === 'short') { this.armL.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armR.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armL.children[0].material = skinM; this.armR.children[0].material = skinM; }
+    if (o.tee3) { const sm3 = new THREE.MeshStandardMaterial({ map: o3Tex('sleeve', o), roughness: 0.9 }); for (const arm of [this.armL, this.armR]) arm.add(box(0.99, 1.105, 1.012, sm3, 0, -0.4475, 0, 0.1));
+      const f3 = plane(1.94, 1.94, o3Tex('teeFront', o)); f3.material.roughness = 0.9; f3.position.set(0, 1, 0.506); this.upper.add(f3); }
     this.upper.add(this.armL, this.armR);
     this.handR = new THREE.Group(); this.handR.position.set(0, -1.85, 0.1); this.armR.add(this.handR);
     this.handL = new THREE.Group(); this.handL.position.set(0, -1.85, 0.1); this.armL.add(this.handL);
