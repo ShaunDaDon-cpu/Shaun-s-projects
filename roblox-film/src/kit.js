@@ -127,10 +127,73 @@ function chiselFace(expr, open, skin, eyeColor, extras = '') {
   });
 }
 
+function toonFace(expr, open, skin) {
+  return canvasTex(512, 470, (g, W, H) => {
+    const cx = W / 2, ey = H * 0.46, dx = W * 0.215, my = H * 0.78;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    // per-expression parameters: lid (0 open .. 1 shut), look (pupil x shift), brows [left raise, right raise, tilt], mouth
+    const P = {
+      neutral: { lid: 0.45, look: 6, bL: 0, bR: 0, tilt: 0, m: 'flat' },
+      unimpressed: { lid: 0.5, look: 12, bL: 26, bR: -2, tilt: 0, m: 'grimace' },
+      smug: { lid: 0.55, look: 10, bL: 18, bR: -4, tilt: 0, m: 'smirk' },
+      happy: { lid: 0.2, look: 0, bL: 10, bR: 10, tilt: 0, m: 'smile', closed: true },
+      grin: { lid: 0.25, look: 0, bL: 12, bR: 12, tilt: 0, m: 'teeth' },
+      smile: { lid: 0.3, look: 0, bL: 6, bR: 6, tilt: 0, m: 'smile' },
+      shock: { lid: 0.0, look: 0, bL: 26, bR: 26, tilt: 0, m: 'o' },
+      angry: { lid: 0.35, look: 0, bL: -10, bR: -10, tilt: 16, m: 'grimace' },
+      determined: { lid: 0.4, look: 0, bL: -6, bR: -6, tilt: 12, m: 'flat' },
+      worried: { lid: 0.2, look: 0, bL: 14, bR: 14, tilt: -14, m: 'frown' },
+      sad: { lid: 0.45, look: 0, bL: 8, bR: 8, tilt: -16, m: 'frown' },
+      cry: { lid: 0.35, look: 0, bL: 10, bR: 10, tilt: -18, m: 'wail', tears: true },
+      closed: { lid: 1.0, look: 0, bL: 0, bR: 0, tilt: 0, m: 'flat' },
+    }[expr] || { lid: 0.45, look: 6, bL: 0, bR: 0, tilt: 0, m: 'flat' };
+    // eyes
+    for (const sd of [-1, 1]) {
+      const x = cx + sd * dx, rx = 58, ry = 50;
+      if (P.closed) { g.strokeStyle = '#121212'; g.lineWidth = 12; g.beginPath(); g.arc(x, ey + 12, 30, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); continue; }
+      g.save(); g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, 7); g.clip();
+      g.fillStyle = '#f7f7f2'; g.fillRect(x - rx, ey - ry, rx * 2, ry * 2);
+      g.fillStyle = '#0d0d0d'; g.beginPath(); g.ellipse(x + P.look * 1.3, ey + 6, 40, 44, 0, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x + P.look * 1.3 + 13, ey - 6, 9, 10, 0, 0, 7); g.fill();
+      // heavy upper lid in skin colour
+      const lidY = ey - ry + P.lid * ry * 1.6;
+      g.fillStyle = skin; g.fillRect(x - rx - 2, ey - ry - 2, rx * 2 + 4, lidY - (ey - ry) + 2);
+      g.restore();
+      g.strokeStyle = '#0d0d0d'; g.lineWidth = 9; g.beginPath(); g.moveTo(x - rx + 2, lidY + 2); g.quadraticCurveTo(x, lidY - 4, x + rx - 2, lidY + 2); g.stroke();
+      g.lineWidth = 4; g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+      if (P.lid > 0.3) { g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - rx + 8, lidY - 12); g.quadraticCurveTo(x, lidY - 20, x + rx - 8, lidY - 12); g.stroke(); }
+    }
+    // thick tapered brows
+    for (const sd of [-1, 1]) {
+      const x = cx + sd * dx, raise = sd < 0 ? P.bL : P.bR, by = ey - 82 - raise;
+      const inner = x - sd * 58, outer = x + sd * 62;
+      g.fillStyle = '#0d0d0d'; g.beginPath();
+      g.moveTo(inner, by + P.tilt + 8); g.quadraticCurveTo(x, by - 26 - (raise > 15 ? 12 : 0), outer, by + 8);
+      g.quadraticCurveTo(x, by + 2, inner, by + P.tilt + 30); g.closePath(); g.fill();
+      if (raise > 15) { g.beginPath(); g.moveTo(inner + sd * 6, by + 6); g.lineTo(inner - sd * 12, by - 6); g.lineWidth = 6; g.strokeStyle = '#0d0d0d'; g.stroke(); }
+    }
+    // mouth
+    g.strokeStyle = '#0d0d0d'; g.lineWidth = 9;
+    const teeth = (w2, h2, off = 0) => { g.save(); g.translate(cx + off, my); g.fillStyle = '#0d0d0d'; roundRect(g, -w2 / 2, -h2 / 2, w2, h2, h2 / 2); g.fill(); g.fillStyle = '#f4f4f0'; roundRect(g, -w2 / 2 + 8, -h2 / 2 + 7, w2 - 16, h2 - 14, (h2 - 14) / 2); g.fill(); g.fillStyle = '#0d0d0d'; g.fillRect(-w2 / 2 + 8, -2, w2 - 16, 5); g.restore(); };
+    const m = open && !['o', 'wail'].includes(P.m) ? 'talk' : P.m;
+    if (m === 'grimace') teeth(130, 52, 8);
+    else if (m === 'teeth') { g.save(); g.fillStyle = '#0d0d0d'; g.beginPath(); g.moveTo(cx - 80, my - 18); g.quadraticCurveTo(cx, my + 60, cx + 80, my - 18); g.closePath(); g.fill(); g.fillStyle = '#f4f4f0'; g.beginPath(); g.moveTo(cx - 66, my - 10); g.quadraticCurveTo(cx, my + 14, cx + 66, my - 10); g.closePath(); g.fill(); g.restore(); }
+    else if (m === 'talk') { g.fillStyle = '#0d0d0d'; roundRect(g, cx - 52, my - 24, 104, 60, 26); g.fill(); g.fillStyle = '#f4f4f0'; g.fillRect(cx - 40, my - 18, 80, 12); g.fillStyle = '#c2495a'; g.beginPath(); g.ellipse(cx, my + 24, 30, 10, 0, 0, 7); g.fill(); }
+    else if (m === 'smile') { g.beginPath(); g.arc(cx, my - 34, 56, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke(); }
+    else if (m === 'smirk') { g.beginPath(); g.moveTo(cx - 50, my + 6); g.quadraticCurveTo(cx + 20, my + 12, cx + 58, my - 16); g.stroke(); }
+    else if (m === 'frown') { g.beginPath(); g.arc(cx, my + 44, 44, 1.25 * Math.PI, 1.75 * Math.PI); g.stroke(); }
+    else if (m === 'o') { g.fillStyle = '#0d0d0d'; g.beginPath(); g.ellipse(cx, my + 4, 24, 30, 0, 0, 7); g.fill(); }
+    else if (m === 'wail') { g.fillStyle = '#0d0d0d'; g.beginPath(); g.moveTo(cx - 54, my + 24); g.quadraticCurveTo(cx, my - 40, cx + 54, my + 24); g.closePath(); g.fill(); }
+    else { g.beginPath(); g.moveTo(cx - 40, my); g.lineTo(cx + 40, my + 2); g.stroke(); }
+    if (P.tears) { g.fillStyle = 'rgba(70,160,255,0.9)'; for (const sd of [-1, 1]) { roundRect(g, cx + sd * dx - 10, ey + 30, 20, 140, 10); g.fill(); } }
+  });
+}
+
 export function faceTex(expr, open, old, skin, style = null, eyeColor = '#2fae6a', extras = '') {
   const key = [expr, open, old, skin, style, eyeColor, extras].join('|');
   if (faceCache.has(key)) return faceCache.get(key);
   if (style === 'chisel') { const t = chiselFace(expr, open, skin, eyeColor, extras); faceCache.set(key, t); return t; }
+  if (style === 'toon') { const t = toonFace(expr, open, skin); faceCache.set(key, t); return t; }
   const t = canvasTex(512, 470, (g, W, H) => {
     const cx = W / 2, ey = H * 0.43, my = H * 0.69, dx = 82;
     g.lineCap = 'round'; g.lineJoin = 'round';
@@ -238,6 +301,10 @@ export function shirtTex(kind, color) {
     } else if (kind === 'polo') {
       g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.moveTo(W * 0.3, 0); g.lineTo(W * 0.5, H * 0.18); g.lineTo(W * 0.7, 0); g.fill();
       g.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(W * 0.5, H * 0.24 + i * 26, 6, 0, 7); g.fill(); }
+    } else if (kind === 'knit') {
+      for (let y = 0; y < H; y += 3) { g.fillStyle = `rgba(255,255,255,${0.025 + (y % 9 === 0 ? 0.03 : 0)})`; g.fillRect(0, y, W, 1); }
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${0.02 + Math.random() * 0.05})`; g.fillRect(Math.random() * W, Math.random() * H, 2, 6); }
+      g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(W / 2, 0, W * 0.26, H * 0.1, 0, 0, Math.PI); g.fill();
     } else if (kind === 'sweater') {
       g.fillStyle = 'rgba(0,0,0,0.12)'; for (let x = 0; x < W; x += 14) g.fillRect(x, 0, 5, H);
       g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(W / 2, 0, W * 0.24, H * 0.1, 0, 0, Math.PI); g.fill();
@@ -302,6 +369,18 @@ export class Char {
       const cm = mat('#222428', { metalness: 0.8, roughness: 0.3 }); this.upper.add(box(0.1, 0.42, 0.05, cm, 0, 1.2, 0.54, 0.02), box(0.28, 0.09, 0.05, cm, 0, 1.3, 0.54, 0.02));
     }
     if (o.mustache) { this.neck.add(box(0.56, 0.12, 0.08, o.mustache, -0.0, 0.42, 0.64, 0.04)); }
+    if (o.rectGlasses) {
+      const g = new THREE.Group(); const fm = mat('#0a0a0a', { roughness: 0.35, metalness: 0.2 }); const sm = mat('#d8dde3', { metalness: 0.8, roughness: 0.2 });
+      const lens = new THREE.MeshStandardMaterial({ color: '#cfe8ff', transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false });
+      for (const sx of [-0.27, 0.27]) {
+        const w = 0.47, h = 0.3, t = 0.065, z = 0.635, y = 0.66;
+        g.add(box(w, t, 0.05, fm, sx, y + h / 2, z, 0.01), box(w, t * 0.8, 0.05, fm, sx, y - h / 2, z, 0.01), box(t, h, 0.05, fm, sx - w / 2, y, z, 0.01), box(t, h, 0.05, fm, sx + w / 2, y, z, 0.01));
+        const ln = box(w - 0.04, h - 0.04, 0.01, lens, sx, y, z - 0.005, 0); ln.renderOrder = 10; ln.castShadow = false; g.add(ln);
+      }
+      g.add(box(0.1, 0.05, 0.05, fm, 0, 0.72, 0.635, 0.01));
+      for (const sx of [-1, 1]) { g.add(box(0.05, 0.07, 0.62, fm, sx * 0.62, 0.76, 0.33, 0.01)); g.add(box(0.03, 0.025, 0.08, sm, sx * 0.635, 0.78, 0.56, 0), box(0.03, 0.025, 0.08, sm, sx * 0.635, 0.74, 0.56, 0)); }
+      this.neck.add(g); this.acc.rectGlasses = g;
+    }
     if (o.goldChain) { const gm = mat('#ffcc22', { metalness: 0.35, roughness: 0.25, emissive: '#8a6a10', emissiveIntensity: 0.3 }); const c = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 30, Math.PI), gm); c.rotation.z = Math.PI; c.scale.y = 0.9; c.position.set(0, 1.98, 0.52); this.upper.add(c); }
     if (o.earrings) { const em = mat('#f4f8ff', { metalness: 0.9, roughness: 0.1, emissive: '#ffffff', emissiveIntensity: 0.25 }); for (const sx of [-1, 1]) this.neck.add(sphere(0.07, em, sx * 0.62, 0.5, 0.08)); }
     if (o.chain) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.08, 8, 30, Math.PI), mat('#ffcc22', { metalness: 0.9, roughness: 0.25 })); c.rotation.z = Math.PI; c.position.set(0, 1.95, 0.52); this.upper.add(c); const p = box(0.32, 0.38, 0.08, mat('#ffcc22', { metalness: 0.9, roughness: 0.25 }), 0, 1.3, 0.56, 0.05); this.upper.add(p); }
@@ -365,6 +444,16 @@ function buildHair(g, kind, m) {
   else if (kind === 'slick') { B(1.32, 0.38, 1.32, 0, 1.25, 0); B(1.32, 0.6, 0.35, 0, 1.0, -0.5); const q = box(1.0, 0.25, 0.4, m, 0.15, 1.38, 0.35, 0.1); q.rotation.z = -0.2; g.add(q); }
   else if (kind === 'side') { B(0.3, 0.55, 1.0, -0.63, 0.85, -0.1); B(0.3, 0.55, 1.0, 0.63, 0.85, -0.1); B(1.3, 0.5, 0.3, 0, 0.85, -0.55); }
   else if (kind === 'buzz') { B(1.3, 0.22, 1.3, 0, 1.24, 0, 0.1); B(1.3, 0.5, 0.25, 0, 1.0, -0.55); }
+  else if (kind === 'coils') {
+    const lumpG = new THREE.IcosahedronGeometry(0.13, 1); const lm = m; let seed = 7; const R = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    B(1.32, 0.42, 1.32, 0, 1.24, 0, 0.18); B(1.34, 0.95, 0.4, 0, 0.92, -0.5, 0.16); B(0.3, 0.62, 1.18, -0.62, 1.02, -0.05, 0.14); B(0.3, 0.62, 1.18, 0.62, 1.02, -0.05, 0.14);
+    for (let i = 0; i < 320; i++) {
+      const th = R() * Math.PI * 2, ph = Math.acos(1 - R() * 1.55); const rx = 0.78, ry = 0.58, rz = 0.76;
+      const x = Math.sin(ph) * Math.cos(th) * rx, y = 1.22 + Math.cos(ph) * ry, z = Math.sin(ph) * Math.sin(th) * rz - 0.04;
+      if (y < 1.12 || (z > 0.5 && y < 1.26)) continue;            // clean hairline above the brows
+      const l = new THREE.Mesh(lumpG, lm); l.position.set(x, y, z); const k = 0.8 + R() * 0.55; l.scale.set(k, k * (0.85 + R() * 0.3), k); l.rotation.set(R() * 6, R() * 6, R() * 6); l.castShadow = true; g.add(l);
+    }
+    g.add(box(1.3, 0.18, 0.28, lm, 0, 1.2, 0.52, 0.08)); }
   else if (kind === 'lineup') { B(1.3, 0.3, 1.3, 0, 1.3, 0, 0.12); B(1.28, 0.62, 0.22, 0, 1.02, -0.56, 0.08); B(0.22, 0.34, 1.0, -0.6, 1.1, -0.05, 0.04); B(0.22, 0.34, 1.0, 0.6, 1.1, -0.05, 0.04); B(1.3, 0.22, 0.2, 0, 1.18, 0.56, 0.02);
     for (let i = 0; i < 20; i++) { const c = sphere(0.16, m, -0.5 + (i % 5) * 0.25, 1.48 + ((i * 3) % 4) * 0.015, -0.48 + Math.floor(i / 5) * 0.32); c.scale.y = 0.65; g.add(c); } }
   else if (kind === 'wavy') { B(1.36, 0.42, 1.36, 0, 1.28, 0, 0.18); B(1.36, 0.95, 0.4, 0, 0.88, -0.5, 0.15); B(0.32, 0.8, 1.2, -0.62, 0.95, -0.05, 0.12); B(0.32, 0.8, 1.2, 0.62, 0.95, -0.05, 0.12);
