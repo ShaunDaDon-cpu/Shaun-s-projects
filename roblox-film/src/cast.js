@@ -11,3 +11,9 @@ export const BOB = {
   hair: 'wild', hairColor: '#d8cfbd', faceExtras: 'stubble', longCoat: '#34302a', dirty: true, scarf: ['#c0392b', '#f1c40f'], bindle: true, sign: 'THE END\nIS NEAR!',
   faceStyle: 'toon', expr: 'crazy',
 };
+
+// Sean's outfits: pick one per video, e.g. new Char(SEAN_OUTFITS.jeans)
+export const SEAN_OUTFITS = {
+  sweats: SEAN, // outfit 1: heather-grey sweatpants, black SEAN waistband
+  jeans: { ...SEAN, sweats: null, waistband: null, pants: '#242a25', jeans: true, jeansText: 'SEAN' }, // outfit 2: baggy washed jeans
+};

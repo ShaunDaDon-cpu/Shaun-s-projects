@@ -3,7 +3,9 @@
 ## Main character: Sean (locked in)
 - Look is defined once in `roblox-film/src/cast.js` (`SEAN`) and reused in every video.
 - Coily black hair, black rectangular glasses with silver hinges, toon face (signature: unimpressed side-eye + grimace), black knit tee,
-  heather-grey sweatpants with ribbed cuffs, black waistband reading "SEAN", white shoes.
+  white shoes. Outfits (`SEAN_OUTFITS` in cast.js): `sweats` = outfit 1, heather-grey sweatpants + black "SEAN" waistband
+  (default); `jeans` = outfit 2, baggy dark-green washed jeans with distressed SEAN prints, rips, S-logo back pockets.
+  Sheets: `sean/sean-character-sheet.png`, `sean/sean-outfit-2-jeans.png` (render: `roblox-film/jeans.html`).
 - Art: `sean/` (character sheet + 3 profile pics).
 
 ## Side character: Bob

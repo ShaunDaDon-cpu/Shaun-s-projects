@@ -324,6 +324,52 @@ function tear(parent, x, y, z, w, h, fill, edge, i = 0, ry = 0) {
   w *= 1.6; h *= 1.6; const m = new THREE.MeshStandardMaterial({ map: tearTex(fill, edge, i % 3), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); pl.position.set(x, y, z); pl.rotation.set(0, ry, ((i * 0.9) % 1.2) - 0.6); pl.renderOrder = 6; parent.add(pl); return pl;
 }
+
+// ---------- baggy washed jeans (dark green-black wash, faded thighs/knees, distressed white prints, rips) ----------
+const jeanCache = new Map();
+function jeansTex(part, o) {
+  const key = part + (o.jeansText || 'SEAN') + 'v3';
+  if (jeanCache.has(key)) return jeanCache.get(key);
+  const W = 256, H = 480; let sd = 77 + part.length * 13; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const blob = (g, x, y, rx, ry, col, blur) => { g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); g.restore(); };
+  const base = (g, w, h) => {
+    g.fillStyle = '#242a25'; g.fillRect(0, 0, w, h);
+    blob(g, w * 0.5, h * 0.22, w * 0.32, h * 0.16, 'rgba(150,168,150,0.30)', 22);
+    blob(g, w * 0.5, h * 0.55, w * 0.26, h * 0.09, 'rgba(150,168,150,0.26)', 18);
+    blob(g, w * 0.5, h * 0.85, w * 0.3, h * 0.08, 'rgba(150,168,150,0.18)', 18);
+    const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(0,0,0,0.35)'); sh.addColorStop(0.2, 'rgba(0,0,0,0)'); sh.addColorStop(0.8, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.35)'); g.fillStyle = sh; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 5000; k++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.12)'; g.fillRect(r() * w, r() * h, 1.3, 1.3 + r() * 2); }
+  };
+  const stitch = (g, pts, col = 'rgba(200,190,160,0.55)') => { g.save(); g.setLineDash([5, 4]); g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.restore(); };
+  const print = (g, w, h, draw) => { // white print, then knock it back for a cracked/distressed look
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); q.fillStyle = '#e9e7e0'; q.strokeStyle = '#e9e7e0'; draw(q);
+    q.globalCompositeOperation = 'destination-out'; for (let k = 0; k < 2600; k++) { q.fillStyle = `rgba(0,0,0,${0.4 + r() * 0.6})`; q.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
+    for (let k = 0; k < 40; k++) { q.lineWidth = 1; q.strokeStyle = 'rgba(0,0,0,0.9)'; q.beginPath(); const x = r() * w, y = r() * h; q.moveTo(x, y); q.lineTo(x + (r() - 0.5) * 30, y + (r() - 0.5) * 8); q.stroke(); }
+    g.globalAlpha = 0.9; g.drawImage(c, 0, 0); g.globalAlpha = 1; };
+  const sLogo = (q, x, y, rad) => { q.lineWidth = rad * 0.13; q.beginPath(); q.arc(x, y, rad, 0, 7); q.stroke(); q.font = `900 ${rad * 1.5}px "Arial Black", Impact, sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('S', x, y + rad * 0.05); };
+  const rip = (g, x, y, wd) => { g.fillStyle = '#0c0f0c'; g.beginPath(); g.moveTo(x - wd / 2, y); for (let k = 0; k <= 10; k++) g.lineTo(x - wd / 2 + (wd * k) / 10, y - 3 - r() * 7); for (let k = 10; k >= 0; k--) g.lineTo(x - wd / 2 + (wd * k) / 10, y + 3 + r() * 7); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(200,200,190,0.45)'; g.lineWidth = 1; for (let k = 0; k < 3; k++) { const yy = y - 3 + k * 3; g.beginPath(); g.moveTo(x - wd * 0.3 + r() * 10, yy); g.lineTo(x + wd * 0.3 - r() * 10, yy + (r() - 0.5) * 3); g.stroke(); }
+    g.fillStyle = '#0c0f0c'; g.beginPath(); g.ellipse(x + wd * 0.15, y + 14, wd * 0.28, 3.5, 0, 0, 7); g.fill(); };
+  const t = canvasTex(W, H, (g, w, h) => {
+    base(g, w, h); const name = (o.jeansText || 'SEAN').toUpperCase();
+    if (part === 'frontL') { // screen-left leg: coin pocket, small credit text, rip, stacked circle logos off the outer edge
+      stitch(g, [[0, 70], [40, 66], [80, 46], [98, 10], [100, 0]]); stitch(g, [[20, 22], [70, 22], [70, 52]]);
+      print(g, w, h, (q) => { q.font = '600 15px Arial, sans-serif'; q.textAlign = 'left'; ['made by ' + name.toLowerCase(), '//all rights reserved', '©2026'].forEach((ln, i) => q.fillText(ln, 22, 170 + i * 20));
+        sLogo(q, 24, 318, 64); sLogo(q, 38, 408, 64); });
+      rip(g, 160, 262, 100);
+    } else if (part === 'frontR') { // screen-right leg: fly stitch, rips, huge stacked letters running off the outer edge
+      stitch(g, [[w, 70], [w - 40, 66], [w - 80, 46], [w - 98, 10], [w - 100, 0]]); stitch(g, [[16, 0], [16, 120], [30, 140]]);
+      rip(g, 110, 70, 110); rip(g, 120, 448, 90);
+      print(g, w, h, (q) => { q.font = '900 190px "Arial Black", Impact, sans-serif'; q.textAlign = 'left'; q.textBaseline = 'alphabetic'; const lines = [name.slice(0, 2), name.slice(2, 4) || name.slice(0, 2), name.slice(0, 2)]; lines.forEach((ln, i) => { q.save(); q.translate(40, 205 + i * 118); q.scale(0.95, 0.72); q.fillText(ln, 0, 0); q.restore(); }); });
+    } else if (part === 'back') { // back: yoke seam, patch pocket with circle logo
+      stitch(g, [[0, 40], [w, 70]]); const px = w * 0.2, pw = w * 0.6, py = 90, ph = 120;
+      g.fillStyle = 'rgba(255,255,255,0.04)'; g.beginPath(); g.moveTo(px, py); g.lineTo(px + pw, py); g.lineTo(px + pw, py + ph); g.lineTo(px + pw / 2, py + ph + 28); g.lineTo(px, py + ph); g.closePath(); g.fill();
+      stitch(g, [[px, py], [px + pw, py], [px + pw, py + ph], [px + pw / 2, py + ph + 28], [px, py + ph], [px, py]]); stitch(g, [[px + 8, py + 8], [px + pw - 8, py + 8]]);
+      print(g, w, h, (q) => sLogo(q, w / 2, py + 72, 42));
+    }
+  });
+  jeanCache.set(key, t); return t;
+}
 // ---------- torso decals ----------
 export function shirtTex(kind, color) {
   return canvasTex(256, 256, (g, W, H) => {
@@ -408,13 +454,25 @@ export class Char {
     // legs (pivot at hip y=2)
     this.legL = new THREE.Group(); this.legL.position.set(-0.5, 2, 0);
     this.legR = new THREE.Group(); this.legR.position.set(0.5, 2, 0);
-    const lw = o.sweats ? 1.0 : 0.98, ld = o.sweats ? 1.04 : 1; this.legL.add(box(lw, 2, ld, pantsM, 0, -1, 0, 0.08)); this.legR.add(box(lw, 2, ld, pantsM, 0, -1, 0, 0.08));
+    const lw = o.jeans ? 1.06 : o.sweats ? 1.0 : 0.98, ld = o.jeans ? 1.1 : o.sweats ? 1.04 : 1, lh = o.jeans ? 1.86 : 2;
+    if (o.jeans) pantsM = new THREE.MeshStandardMaterial({ map: jeansTex('side', o), roughness: 0.9 });
+    this.legL.add(box(lw, lh, ld, pantsM, 0, -lh / 2, 0, 0.08)); this.legR.add(box(lw, lh, ld, pantsM, 0, -lh / 2, 0, 0.08));
+    if (o.jeans) for (const [lg, k] of [[this.legL, 'L'], [this.legR, 'R']]) {
+      const f = plane(lw - 0.12, lh - 0.12, jeansTex('front' + k, o)); f.material.roughness = 0.9; f.position.set(0, -lh / 2, ld / 2 + 0.004); lg.add(f);
+      const b = plane(lw - 0.12, lh - 0.12, jeansTex('back', o)); b.material.roughness = 0.9; b.position.set(0, -lh / 2, -ld / 2 - 0.004); b.rotation.y = Math.PI; lg.add(b); }
     if (o.shoes) { this.legL.add(box(1.02, 0.35, 1.08, o.shoes, 0, -1.83, 0.04, 0.08)); this.legR.add(box(1.02, 0.35, 1.08, o.shoes, 0, -1.83, 0.04, 0.08)); }
     this.group.add(this.legL, this.legR);
     // upper body pivots at waist
     this.upper = new THREE.Group(); this.upper.position.y = 2; this.group.add(this.upper);
     this.torso = box(2, 2, 1, shirtM, 0, 1, 0, 0.1); this.upper.add(this.torso);
     if (o.decal) { const d = plane(1.9, 1.9, shirtTex(o.decal, o.shirt), { transparent: true }); d.position.set(0, 1, 0.505); this.upper.add(d); }
+    if (o.jeans) { // denim waistband with button, belt loops and a leather name patch on the back
+      const dm = mat('#2c332d', { roughness: 0.9 });
+      this.upper.add(box(2.06, 0.3, 1.1, dm, 0, 0.13, 0, 0.05));
+      this.upper.add(cyl(0.06, 0.06, 0.04, '#9aa0a0', 0, 0.14, 0.56, 12)); this.upper.children[this.upper.children.length - 1].rotation.x = Math.PI / 2;
+      for (const x of [-0.85, -0.35, 0.35, 0.85]) { this.upper.add(box(0.09, 0.34, 0.04, dm, x, 0.13, 0.56, 0.01)); this.upper.add(box(0.09, 0.34, 0.04, dm, x, 0.13, -0.56, 0.01)); }
+      const pt = canvasTex(128, 48, (g, w, h) => { g.fillStyle = '#7a5530'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(240,220,180,0.6)'; g.setLineDash([4, 3]); g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#3a2410'; g.font = '900 28px "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((o.jeansText || 'SEAN').toUpperCase(), w / 2, h / 2 + 2); });
+      const patch = plane(0.5, 0.19, pt); patch.position.set(0.55, 0.14, -0.556); patch.rotation.y = Math.PI; this.upper.add(patch); }
     if (o.waistband) { // black boxer waistband peeking above the sweatpants, white lettering front and back
       const wt = canvasTex(512, 64, (g, w, h) => { g.fillStyle = '#121214'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(0, 4, w, 3); g.fillRect(0, h - 7, w, 3);
         g.fillStyle = '#e9e9e9'; g.font = '600 34px "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.waistband, w / 2, h / 2 + 2); });
