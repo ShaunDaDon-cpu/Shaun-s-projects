@@ -5,7 +5,7 @@ Narrator: **Sean** (first person). Side characters are marked **[NAME]**. One li
 | # | Line | Shot |
 |---|---|---|
 | 1 | In my town, your aura is a number floatin' over your head. | Wide street, glowing numbers over every head; zoom into Sean's: **4,000** |
-| 2 | Do somethin' cold? It goes up. | Kid catches a bottle flip, number ticks up, sparkles |
+| 2 | Do somethin' fye? It goes up. | Kid catches a bottle flip, number ticks up, sparkles |
 | 3 | Do somethin' corny? It goes down. | Guy waves back at someone who wasn't waving at him, number drops |
 | 4 | Hit zero, you gone. Deadass disappear. | A kid fades out mid-step, only his shoes left |
 | 5 | Me? I was chillin' at four thousand. Comfortable. | Sean at his locker, unimpressed face, 4,000 over his head |
