@@ -24,10 +24,10 @@ Narrator: **Sean** (first person). Side characters are marked **[NAME]**. One li
 | 18 | **[AMARA]** "Sorry... who are you?" | Amara squints at him: **−4** (5) |
 | 19 | Five aura. I could see through my own hands. | Sean holds up his hands, they're see-through |
 | 20 | So I went to the only man in town with nothin' to lose. | Sean walks up to Bob's corner, sunset |
-| 21 | Bob. | Bob turns around, crazy face, THE END IS NEAR sign, **UNKNOWN** over his head |
+| 21 | Bob. | Bob turns around, crazy face, THE END IS NEAR sign, **"???"** over his head |
 | 22 | **[BOB]** "Your problem is you chasin' it, kid." | Bob points with the bindle stick |
-| 23 | **[BOB]** "Aura don't come to people who want it." | Bob sips from a trash-can soda, his UNKNOWN glows brighter |
-| 24 | Then he ate a sandwich he found on the ground... and his aura went UP. | Bob bites a ground sandwich with flies buzzing around it; a big **???** pops up over his UNKNOWN |
+| 23 | **[BOB]** "Aura don't come to people who want it." | Bob sips from a trash-can soda, the "???" over his head glows brighter |
+| 24 | Then he ate a sandwich he found on the ground... and his aura went UP. | Bob bites a ground sandwich with flies buzzing around it; the **"???"** over his head pops bigger and brighter |
 | 25 | Next day, I stopped tryin'. | Sean walks into school, hands in pockets, unbothered |
 | 26 | Teacher called on me. I said, "Nah, I'm good." | Teacher stunned: **+2,000** |
 | 27 | Somebody roasted my fit. I ain't even look up. | Kid roasting, Sean keeps walking: **+5,000** |
@@ -35,11 +35,11 @@ Narrator: **Sean** (first person). Side characters are marked **[NAME]**. One li
 | 29 | **[AMARA]** "Wait... who is THAT?" | Amara turns, jaw drops |
 | 30 | By lunch, I was at a million. | Number rockets up, crowd shielding their eyes from the glow |
 | 31 | Turns out the secret to aura is not carin' about aura. | Sean on the cafeteria table, slow-mo, unimpressed face |
-| 32 | And Bob? Nobody knows his number. Not even Bob. | Bob on his corner, UNKNOWN glowing, sign flips to "AURA IS NEAR" |
-| 33 | **[BOB]** "Told you, kid." | Bob winks; his UNKNOWN glitches and flips to a giant glowing **∞**. End card: FOLLOW FOR MORE |
+| 32 | And Bob? Nobody knows his number. Not even Bob. | Bob on his corner, "???" glowing, sign flips to "AURA IS NEAR" |
+| 33 | **[BOB]** "Told you, kid." | Bob winks; the "???" over his head glitches and flips to a giant glowing **∞**. End card: FOLLOW FOR MORE |
 
 ## Characters
 - **Sean:** narrator, unimpressed main character (outfit 1, grey sweats)
-- **Bob:** the town's crazy street prophet, his aura reads UNKNOWN the whole video, then flips to ∞ on his last line
+- **Bob:** the town's crazy street prophet, his aura shows "???" above his head the whole video, then flips to ∞ on his last line
 - **Amara:** Sean's crush
 - **Kid, Crowd, Teacher**
