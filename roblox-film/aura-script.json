@@ -1,44 +1,343 @@
 {
  "voices": {
-  "N": {"sid": 459, "len": 0.92, "fx": "asetrate=22050*0.94,aresample=22050,atempo=1.08"},
-  "BOB": {"sid": 27, "len": 1.08, "fx": "asetrate=22050*0.9,aresample=22050,atempo=1.04,vibrato=f=5:d=0.12"},
-  "AMARA": {"sid": 18, "len": 0.95, "fx": "asetrate=22050*1.06,aresample=22050,atempo=0.96"},
-  "KID": {"sid": 594, "len": 0.95, "fx": "asetrate=22050*1.1,aresample=22050,atempo=0.95"},
-  "CROWD": {"sids": [0, 216, 765, 36], "len": 1.0, "fx": "anull"}
+  "N": {
+   "sid": 459,
+   "len": 0.92,
+   "fx": "asetrate=22050*0.94,aresample=22050,atempo=1.08"
+  },
+  "BOB": {
+   "sid": 27,
+   "len": 1.08,
+   "fx": "asetrate=22050*0.9,aresample=22050,atempo=1.04,vibrato=f=5:d=0.12"
+  },
+  "AMARA": {
+   "sid": 18,
+   "len": 0.95,
+   "fx": "asetrate=22050*1.06,aresample=22050,atempo=0.96"
+  },
+  "KID": {
+   "sid": 594,
+   "len": 0.95,
+   "fx": "asetrate=22050*1.1,aresample=22050,atempo=0.95"
+  },
+  "CROWD": {
+   "sids": [
+    0,
+    216,
+    765,
+    36
+   ],
+   "len": 1.0,
+   "fx": "anull"
+  }
  },
  "shots": [
-  {"id": 1, "who": "N", "text": "In my town, your aura is a number floatin' over your head.", "hl": ["aura", "number"], "say": "In my town, your aura is a number floating over your head."},
-  {"id": 2, "who": "N", "text": "Do somethin' fye? It goes up.", "hl": ["fye", "up"], "say": "Do something fire? It goes up."},
-  {"id": 3, "who": "N", "text": "Do somethin' corny? It goes down.", "hl": ["corny", "down"], "say": "Do something corny? It goes down."},
-  {"id": 4, "who": "N", "text": "Hit zero, you deadass disappear.", "hl": ["zero", "disappear"], "say": "Hit zero, you dead ass disappear.", "pad": 0.4},
-  {"id": 5, "who": "N", "text": "Me? I been chillin' at four thousand.", "hl": ["four", "thousand"], "say": "Me? I been chilling at four thousand."},
-  {"id": 6, "who": "N", "text": "Then Amara walked by.", "hl": ["amara"], "pad": 0.6},
-  {"id": 7, "who": "N", "text": "So I leaned on my locker all smooth.", "hl": ["smooth"]},
-  {"id": 8, "who": "N", "text": "Locker wasn't closed.", "hl": ["wasn't", "closed"], "pad": 0.9},
-  {"id": 9, "who": "CROWD", "text": "OHHHH!", "hl": ["ohhhh"], "say": "Ohhhhh!", "min": 1.8},
-  {"id": 10, "who": "N", "text": "I tried to play it off and tripped on my own shoelace.", "hl": ["shoelace"], "pad": 0.4},
-  {"id": 11, "who": "N", "text": "Then my phone went off in class. Ringtone? Baby Shark.", "hl": ["baby", "shark"], "pad": 0.6},
-  {"id": 12, "who": "N", "text": "Twelve aura, bruh. Twelve.", "hl": ["twelve"]},
-  {"id": 13, "who": "N", "text": "I was so low, people ain't even see me no more.", "hl": ["see"]},
-  {"id": 14, "who": "KID", "text": "Yo, who left this hoodie here?", "hl": ["hoodie"]},
-  {"id": 15, "who": "N", "text": "I had 'til midnight to get it back.", "hl": ["midnight"], "say": "I had till midnight to get it back."},
-  {"id": 16, "who": "N", "text": "I tried a backflip. Landed on my neck.", "hl": ["backflip", "neck"], "pad": 0.5},
-  {"id": 17, "who": "N", "text": "I asked Amara to sit with me at lunch.", "hl": ["amara", "lunch"]},
-  {"id": 18, "who": "AMARA", "text": "Sorry... who are you?", "hl": ["who"], "pad": 0.4},
-  {"id": 19, "who": "N", "text": "Five aura. I could see through my own hands.", "hl": ["five", "hands"], "pad": 0.4},
-  {"id": 20, "who": "N", "text": "So I went to the only man in town with nothin' to lose.", "hl": ["nothin'", "lose"], "say": "So I went to the only man in town with nothing to lose."},
-  {"id": 21, "who": "N", "text": "Bob.", "hl": ["bob"], "pad": 1.0},
-  {"id": 22, "who": "BOB", "text": "Your problem is you chasin' it, kid.", "hl": ["chasin'"], "say": "Your problem is you chasing it, kid."},
-  {"id": 23, "who": "BOB", "text": "Aura don't come to people who want it.", "hl": ["want"]},
-  {"id": 24, "who": "N", "text": "Then he ate a sandwich he found on the ground... and his aura went UP.", "hl": ["sandwich", "up"], "pad": 1.0},
-  {"id": 25, "who": "N", "text": "Next day, I stopped tryin'.", "hl": ["stopped"], "say": "Next day, I stopped trying."},
-  {"id": 26, "who": "N", "text": "Teacher called on me. I said, \"Nah, I'm good.\"", "hl": ["nah", "good"]},
-  {"id": 27, "who": "N", "text": "Somebody roasted my fit. I ain't even look up.", "hl": ["roasted", "look"]},
-  {"id": 28, "who": "N", "text": "Amara said hey. I said \"wassup\" and kept walkin'.", "hl": ["wassup"], "say": "Amara said hey. I said wassup and kept walking."},
-  {"id": 29, "who": "AMARA", "text": "Wait... who is THAT?", "hl": ["that"], "pad": 0.3},
-  {"id": 30, "who": "N", "text": "By lunch, I was at a million.", "hl": ["million"], "pad": 0.6},
-  {"id": 31, "who": "N", "text": "Turns out the secret to aura is not carin' about aura.", "hl": ["not", "carin'"], "say": "Turns out the secret to aura is not caring about aura."},
-  {"id": 32, "who": "N", "text": "And Bob? Nobody knows his number. Not even Bob.", "hl": ["nobody", "bob"]},
-  {"id": 33, "who": "BOB", "text": "Told you, kid.", "hl": ["kid"], "pad": 4.6}
+  {
+   "id": 1,
+   "who": "N",
+   "text": "In my town, your aura is a number floatin' over your head.",
+   "hl": [
+    "aura",
+    "number"
+   ],
+   "say": "In my town, your aura is a number floating over your head.",
+   "pad": 1.8
+  },
+  {
+   "id": 2,
+   "who": "N",
+   "text": "Do somethin' fye? It goes up.",
+   "hl": [
+    "fye",
+    "up"
+   ],
+   "say": "Do something fire? It goes up."
+  },
+  {
+   "id": 3,
+   "who": "N",
+   "text": "Do somethin' corny? It goes down.",
+   "hl": [
+    "corny",
+    "down"
+   ],
+   "say": "Do something corny? It goes down."
+  },
+  {
+   "id": 4,
+   "who": "N",
+   "text": "Hit zero, you deadass disappear.",
+   "hl": [
+    "zero",
+    "disappear"
+   ],
+   "say": "Hit zero, you dead ass disappear.",
+   "pad": 0.4
+  },
+  {
+   "id": 5,
+   "who": "N",
+   "text": "Me? I been chillin' at four thousand.",
+   "hl": [
+    "four",
+    "thousand"
+   ],
+   "say": "Me? I been chilling at four thousand."
+  },
+  {
+   "id": 6,
+   "who": "N",
+   "text": "Then Amara walked by.",
+   "hl": [
+    "amara"
+   ],
+   "pad": 0.6
+  },
+  {
+   "id": 7,
+   "who": "N",
+   "text": "So I leaned on my locker all smooth.",
+   "hl": [
+    "smooth"
+   ]
+  },
+  {
+   "id": 8,
+   "who": "N",
+   "text": "Locker wasn't closed.",
+   "hl": [
+    "wasn't",
+    "closed"
+   ],
+   "pad": 0.9
+  },
+  {
+   "id": 9,
+   "who": "CROWD",
+   "text": "OHHHH!",
+   "hl": [
+    "ohhhh"
+   ],
+   "say": "Ohhhhh!",
+   "min": 1.8
+  },
+  {
+   "id": 10,
+   "who": "N",
+   "text": "I tried to play it off and tripped on my own shoelace.",
+   "hl": [
+    "shoelace"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 11,
+   "who": "N",
+   "text": "Then my phone went off in class. Ringtone? Baby Shark.",
+   "hl": [
+    "baby",
+    "shark"
+   ],
+   "pad": 0.6
+  },
+  {
+   "id": 12,
+   "who": "N",
+   "text": "Twelve aura, bruh. Twelve.",
+   "hl": [
+    "twelve"
+   ]
+  },
+  {
+   "id": 13,
+   "who": "N",
+   "text": "I was so low, people ain't even see me no more.",
+   "hl": [
+    "see"
+   ]
+  },
+  {
+   "id": 14,
+   "who": "KID",
+   "text": "Yo, who left this hoodie here?",
+   "hl": [
+    "hoodie"
+   ]
+  },
+  {
+   "id": 15,
+   "who": "N",
+   "text": "I had 'til midnight to get it back.",
+   "hl": [
+    "midnight"
+   ],
+   "say": "I had till midnight to get it back."
+  },
+  {
+   "id": 16,
+   "who": "N",
+   "text": "I tried a backflip. Landed on my neck.",
+   "hl": [
+    "backflip",
+    "neck"
+   ],
+   "pad": 0.5
+  },
+  {
+   "id": 17,
+   "who": "N",
+   "text": "I asked Amara to sit with me at lunch.",
+   "hl": [
+    "amara",
+    "lunch"
+   ]
+  },
+  {
+   "id": 18,
+   "who": "AMARA",
+   "text": "Sorry... who are you?",
+   "hl": [
+    "who"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 19,
+   "who": "N",
+   "text": "Five aura. I could see through my own hands.",
+   "hl": [
+    "five",
+    "hands"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 20,
+   "who": "N",
+   "text": "So I went to the only man in town with nothin' to lose.",
+   "hl": [
+    "nothin'",
+    "lose"
+   ],
+   "say": "So I went to the only man in town with nothing to lose."
+  },
+  {
+   "id": 21,
+   "who": "N",
+   "text": "Bob.",
+   "hl": [
+    "bob"
+   ],
+   "pad": 1.0
+  },
+  {
+   "id": 22,
+   "who": "BOB",
+   "text": "Your problem is you chasin' it, kid.",
+   "hl": [
+    "chasin'"
+   ],
+   "say": "Your problem is you chasing it, kid."
+  },
+  {
+   "id": 23,
+   "who": "BOB",
+   "text": "Aura don't come to people who want it.",
+   "hl": [
+    "want"
+   ]
+  },
+  {
+   "id": 24,
+   "who": "N",
+   "text": "Then he ate a sandwich he found on the ground... and his aura went UP.",
+   "hl": [
+    "sandwich",
+    "up"
+   ],
+   "pad": 1.0
+  },
+  {
+   "id": 25,
+   "who": "N",
+   "text": "Next day, I stopped tryin'.",
+   "hl": [
+    "stopped"
+   ],
+   "say": "Next day, I stopped trying."
+  },
+  {
+   "id": 26,
+   "who": "N",
+   "text": "Teacher called on me. I said, \"Nah, I'm good.\"",
+   "hl": [
+    "nah",
+    "good"
+   ]
+  },
+  {
+   "id": 27,
+   "who": "N",
+   "text": "Somebody roasted my fit. I ain't even look up.",
+   "hl": [
+    "roasted",
+    "look"
+   ]
+  },
+  {
+   "id": 28,
+   "who": "N",
+   "text": "Amara said hey. I said \"wassup\" and kept walkin'.",
+   "hl": [
+    "wassup"
+   ],
+   "say": "Amara said hey. I said wassup and kept walking."
+  },
+  {
+   "id": 29,
+   "who": "AMARA",
+   "text": "Wait... who is THAT?",
+   "hl": [
+    "that"
+   ],
+   "pad": 0.3
+  },
+  {
+   "id": 30,
+   "who": "N",
+   "text": "By lunch, I was at a million.",
+   "hl": [
+    "million"
+   ],
+   "pad": 0.6
+  },
+  {
+   "id": 31,
+   "who": "N",
+   "text": "Turns out the secret to aura is not carin' about aura.",
+   "hl": [
+    "not",
+    "carin'"
+   ],
+   "say": "Turns out the secret to aura is not caring about aura."
+  },
+  {
+   "id": 32,
+   "who": "N",
+   "text": "And Bob? Nobody knows his number. Not even Bob.",
+   "hl": [
+    "nobody",
+    "bob"
+   ]
+  },
+  {
+   "id": 33,
+   "who": "BOB",
+   "text": "Told you, kid.",
+   "hl": [
+    "kid"
+   ],
+   "pad": 4.6
+  }
  ]
 }

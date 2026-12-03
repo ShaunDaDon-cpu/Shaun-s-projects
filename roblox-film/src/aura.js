@@ -1,8 +1,9 @@
 // "Aura Points": deterministic renderer, window.renderFrame(t) draws the frame at time t.
 // Everything is built here from scratch: Maple Ridge High (outside, hallway, classroom, cafeteria) + the alley behind it where Bob lives.
 import * as THREE from 'three';
-import { Char, box, cyl, sphere, mat, canvasTex, plane, signTex, roundRect, clamp, lerp, ease, easeOut, easeBack, seg, rnd, makeTree } from './kit.js';
+import { Char, box, cyl, sphere, mat, canvasTex, plane, signTex, roundRect, clamp, lerp, ease, easeOut, easeBack, seg, rnd, makeTree, makeCar } from './kit.js';
 import { SEAN_OUTFITS, BOB } from './cast.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const W_OUT = 1080, H_OUT = 1920;
 const RS = parseFloat(new URLSearchParams(location.search).get('rs') || '0.75');
@@ -31,13 +32,14 @@ export async function init(timing) {
 
   // ---------------- skies ----------------
   const sky = (stops) => canvasTex(16, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); stops.forEach(([k, c]) => gr.addColorStop(k, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-  const SKY = { day: sky([[0, '#5fa8e8'], [0.55, '#a9d6f5'], [1, '#e8f4fb']]), dusk: sky([[0, '#3b3f78'], [0.45, '#c07a9a'], [0.75, '#f2a772'], [1, '#ffd9a0']]), morning: sky([[0, '#7fb4e6'], [0.6, '#f6d6c0'], [1, '#ffe8c8']]), night: sky([[0, '#0b1030'], [0.6, '#1d2a5a'], [1, '#3a3f70']]) };
+  const SKY = { day: sky([[0, '#8fb8dc'], [0.5, '#d9cfc4'], [0.8, '#f2c9a2'], [1, '#f6d6b4']]), dusk: sky([[0, '#3b3f78'], [0.45, '#c07a9a'], [0.75, '#f2a772'], [1, '#ffd9a0']]), morning: sky([[0, '#7fb4e6'], [0.6, '#f6d6c0'], [1, '#ffe8c8']]), night: sky([[0, '#0b1030'], [0.6, '#1d2a5a'], [1, '#3a3f70']]) };
   const mood = (m) => {
     if (m === 'dusk') { scene.background = SKY.dusk; sun.color.set('#ffae78'); sun.intensity = 2.0; hemi.color.set('#e8c0d8'); hemi.groundColor.set('#6a5a6a'); hemi.intensity = 1.35; scene.fog.color.set('#e0a8a0'); }
     else if (m === 'night') { scene.background = SKY.night; sun.color.set('#8fa8ff'); sun.intensity = 0.9; hemi.color.set('#6a7ab8'); hemi.groundColor.set('#2a2a3a'); hemi.intensity = 1.0; scene.fog.color.set('#1d2a5a'); }
     else if (m === 'morning') { scene.background = SKY.morning; sun.color.set('#ffe0b8'); sun.intensity = 2.4; hemi.color.set('#fff0e0'); hemi.groundColor.set('#b8a88a'); hemi.intensity = 1.55; scene.fog.color.set('#f6dcc8'); }
     else if (m === 'in') { scene.background = SKY.day; sun.color.set('#fff6e8'); sun.intensity = 1.7; hemi.color.set('#ffffff'); hemi.groundColor.set('#d8cfc0'); hemi.intensity = 2.0; scene.fog.color.set('#cfe6f5'); }
-    else { scene.background = SKY.day; sun.color.set('#fff4e0'); sun.intensity = 2.4; hemi.color.set('#e4f0ff'); hemi.groundColor.set('#c9b99a'); hemi.intensity = 1.6; scene.fog.color.set('#cfe6f5'); }
+    else { scene.background = SKY.day; sun.color.set('#fff4e0'); sun.intensity = 2.4; hemi.color.set('#e4f0ff'); hemi.groundColor.set('#c9b99a'); hemi.intensity = 1.6; scene.fog.color.set('#f0d2b4'); }
+    scene.fog.near = 90; scene.fog.far = 380;
   };
 
   // ---------------- textures ----------------
@@ -56,14 +58,104 @@ export async function init(timing) {
   const holdables = [];
   const hold = (o, k) => { o.visible = false; holdables.push(o); P[k] = o; return o; };
 
+
+  // ================= THE TOWN around the school (blocky pastel city) =================
+  function buildTown(parent) {
+    const town = new THREE.Group(); parent.add(town);
+    const winT = rep(canvasTex(128, 128, (g, w) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, w); g.fillStyle = '#7f95ab'; g.fillRect(26, 34, 76, 54); g.fillStyle = '#a9bdd0'; g.fillRect(26, 34, 76, 18); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(22, 88, 84, 6); }), 1, 1);
+    const PAL = ['#f4b8b8', '#f3e9a6', '#c8b6ee', '#bfe3c6', '#b9d3ee', '#f6d0a8', '#e6e6ea', '#8f86c8', '#f7c6d9'];
+    const wallM = PAL.map((c) => new THREE.MeshStandardMaterial({ color: c, map: winT, roughness: 0.85 }));
+    const towerM = new THREE.MeshStandardMaterial({ color: '#eef3fa', map: winT, roughness: 0.6, emissive: '#3a4a60', emissiveIntensity: 0.12 });
+    const roofM = mat('#6c6f78'), roofEdge = mat('#e9e6df'), road = mat('#24242a', { roughness: 0.9 }), line = mat('#f4f4f0'), walk = mat('#cfcdc6'), green = mat('#5aa04a'), dark = mat('#2e3a2a');
+    const B = (w, h, d, m, x, y, z, ry = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof m === 'string' ? mat(m) : m); b.position.set(x, y, z); b.rotation.y = ry; town.add(b); return b; };
+    // box whose window texture repeats every 4 units
+    const facade = (w, h, d, m, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); const uv = g.attributes.uv; for (let f = 0; f < 6; f++) { const su = f < 2 ? d / 4 : w / 4, sv = f === 2 || f === 3 ? d / 4 : h / 4; for (let v = 0; v < 4; v++) { const i = f * 4 + v; uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(su)), uv.getY(i) * Math.max(1, Math.round(sv))); } } const b = new THREE.Mesh(g, m); b.position.set(x, y, z); town.add(b); return b; };
+    let seed = 41; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const bld = (x, z, w, d, h, m) => {
+      facade(w, h, d, m ?? wallM[Math.floor(r() * PAL.length)], x, h / 2, z);
+      B(w + 0.8, 0.8, d + 0.8, roofEdge, x, h + 0.2, z); B(w - 0.6, 0.3, d - 0.6, roofM, x, h + 0.5, z);
+      if (r() > 0.5) B(3, 2, 3, '#b8bcc4', x + (r() - 0.5) * w * 0.5, h + 1.5, z + (r() - 0.5) * d * 0.5);
+      if (r() > 0.7 && h < 30) { const w2 = w * 0.55, d2 = d * 0.55; facade(w2, 8, d2, wallM[Math.floor(r() * PAL.length)], x, h + 4.6, z); B(w2 + 0.6, 0.6, d2 + 0.6, roofEdge, x, h + 8.8, z); }
+    };
+    const tree = (x, z, s2 = 1) => { const t = makeTree(x, z, s2, Math.floor(r() * 3)); town.add(t); };
+    const deadTree = (x, z, s2 = 1) => { const bm = '#8a5a3a'; B(0.8 * s2, 9 * s2, 0.8 * s2, bm, x, 4.5 * s2, z); for (let i = 0; i < 4; i++) { const br = B(0.45 * s2, 4.5 * s2, 0.45 * s2, bm, x + Math.cos(i * 1.7) * 1.5 * s2, (6 + i) * s2, z + Math.sin(i * 1.7) * 1.5 * s2); br.rotation.set(Math.sin(i * 1.7) * 0.7, 0, -Math.cos(i * 1.7) * 0.7); } };
+    const pole = (x, z) => { B(0.5, 14, 0.5, '#8a8a84', x, 7, z); B(4, 0.4, 0.4, '#8a8a84', x, 12.8, z); };
+    const lamp = (x, z) => { B(0.4, 9, 0.4, '#55585e', x, 4.5, z); B(1.6, 0.5, 0.8, glow('#fff3c8', 0.8), x, 9, z); };
+    const billboard = (x, z, ry, tex, w = 16, h = 9, y0 = 0) => { const g = new THREE.Group(); g.add(box(0.7, 8, 0.7, '#55585e', -w * 0.3, 4 + y0, -0.4, 0), box(0.7, 8, 0.7, '#55585e', w * 0.3, 4 + y0, -0.4, 0), box(w + 0.8, h + 0.8, 0.5, '#f4f4f0', 0, 8 + y0 + h / 2, -0.4, 0.05)); const p2 = plane(w, h, tex); p2.position.set(0, 8 + y0 + h / 2, -0.1); g.add(p2); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g); };
+    // ---- roads (dark asphalt, white edge lines around every block) ----
+    const RX = [-250, -110, 85, 230], RZ = [-200, -70, 60, 190], RW = 14;
+    for (const x of RX) B(RW, 0.06, 560, road, x, 0.03, -5);
+    for (const z of RZ) B(560, 0.06, RW, road, -10, 0.035, z);
+    const blocks = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) blocks.push([RX[i] + RW / 2, RX[i + 1] - RW / 2, RZ[j] + RW / 2, RZ[j + 1] - RW / 2, i, j]);
+    for (const [x0, x1, z0, z1, i, j] of blocks) {
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
+      for (const [lw, ld, lx, lz] of [[w, 0.5, cx, z0 + 0.6], [w, 0.5, cx, z1 - 0.6], [0.5, d, x0 + 0.6, cz], [0.5, d, x1 - 0.6, cz]]) B(lw, 0.08, ld, line, lx, 0.07, lz);
+      if (i === 1 && j === 1) continue;  // the school's own block
+      B(w - 2, 0.3, d - 2, walk, cx, 0.15, cz);
+      const kind = { '1,0': 'towers', '2,0': 'hospital', '2,2': 'park', '0,2': 'cemetery' }[i + ',' + j] || 'mixed';
+      if (kind === 'mixed') {
+        for (let gx = x0 + 18; gx < x1 - 12; gx += 30) for (let gz = z0 + 18; gz < z1 - 12; gz += 30) {
+          const q = r(); if (q < 0.15) { tree(gx, gz, 1.2); tree(gx + 8, gz + 6, 1); continue; }
+          bld(gx, gz, 16 + r() * 8, 16 + r() * 8, 10 + Math.floor(r() * 4) * 6);
+        }
+        for (let tx = x0 + 6; tx < x1 - 4; tx += 16) for (const tz of [z0 + 4, z1 - 4]) if (r() > 0.35) tree(tx, tz, 0.8 + r() * 0.3);
+        for (let tz = z0 + 14; tz < z1 - 10; tz += 16) for (const tx of [x0 + 4, x1 - 4]) if (r() > 0.45) tree(tx, tz, 0.8 + r() * 0.3);
+      }
+      if (kind === 'towers') {
+        for (const sx of [-14, 14]) { facade(22, 118, 22, towerM, cx + sx, 59, cz); B(23, 1, 23, roofEdge, cx + sx, 118.5, cz); B(2, 4, 2, '#e63946', cx + sx + 6, 121, cz); }
+        B(8, 6, 10, glow('#e8f6ff', 0.6), cx, 98, cz); B(8, 1, 10, roofEdge, cx, 101.5, cz);
+        for (let k = 0; k < 5; k++) bld(x0 + 15 + k * 37, z1 - 16, 18, 16, 10 + (k % 3) * 6);
+        for (let k = 0; k < 6; k++) tree(x0 + 10 + k * 34, z1 - 4, 1);
+      }
+      if (kind === 'hospital') {
+        facade(70, 44, 36, wallM[6], cx, 22, cz + 10); B(71, 0.8, 37, roofEdge, cx, 44.4, cz + 10);
+        facade(30, 20, 26, wallM[6], cx - 40, 10, cz - 20); B(31, 0.8, 27, roofEdge, cx - 40, 20.4, cz - 20);
+        const cross = plane(10, 10, canvasTex(128, 128, (g, w2) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w2, w2); g.fillStyle = '#e02b2b'; g.fillRect(44, 12, 40, 104); g.fillRect(12, 44, 104, 40); })); cross.position.set(cx + 20, 34, cz + 28.1); town.add(cross);
+        const hs = plane(26, 5, signTex('HOSPITAL', '#ffffff', '#e02b2b', 1024, 200, 'Fredoka')); hs.position.set(cx - 12, 38, cz + 28.1); town.add(hs);
+        for (let k = 0; k < 5; k++) tree(x0 + 12 + k * 30, z1 - 6, 1);
+      }
+      if (kind === 'park') {
+        B(w - 8, 0.4, d - 8, '#69b35a', cx, 0.3, cz);
+        B(w - 8, 0.45, 5, '#d8d4c8', cx, 0.32, cz); B(5, 0.45, d - 8, '#d8d4c8', cx, 0.32, cz);
+        town.add(cyl(7, 7.5, 1.4, '#c9c4b8', cx, 1.0, cz, 24)); town.add(cyl(5.8, 5.8, 0.2, '#6fc7ef', cx, 1.75, cz, 24)); town.add(cyl(0.8, 1.2, 4, '#c9c4b8', cx, 3, cz, 12));
+        for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; tree(cx + Math.cos(a) * 45, cz + Math.sin(a) * 40, 1.1 + r() * 0.4); }
+        for (const [bx, bz] of [[-20, 8], [20, -8]]) town.add(box(6, 1.6, 2, '#c08a52', cx + bx, 0.8, cz + bz, 0.05));
+        billboard(cx - 30, cz - 30, 0.4, canvasTex(512, 288, (g, w2, h2) => { const gr = g.createLinearGradient(0, 0, 0, h2); gr.addColorStop(0, '#ffb36b'); gr.addColorStop(1, '#ff6b8a'); g.fillStyle = gr; g.fillRect(0, 0, w2, h2); g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(w2 * 0.7, h2 * 0.55, 60, 0, 7); g.fill(); g.fillStyle = '#3f8f4a'; g.beginPath(); g.moveTo(0, h2); g.quadraticCurveTo(w2 * 0.3, h2 * 0.45, w2 * 0.6, h2 * 0.8); g.quadraticCurveTo(w2 * 0.85, h2 * 0.6, w2, h2 * 0.75); g.lineTo(w2, h2); g.fill(); g.font = '64px "Luckiest Guy"'; g.fillStyle = '#fff'; g.fillText('MAPLE RIDGE', 30, 80); }));
+      }
+      if (kind === 'cemetery') {
+        B(w - 8, 0.4, d - 8, '#3f5a3a', cx, 0.3, cz);
+        for (let gx = x0 + 14; gx < x1 - 10; gx += 9) for (let gz = z0 + 16; gz < z1 - 12; gz += 11) { B(3, 3.4, 0.9, '#9a9ca2', gx, 2.1, gz); B(3.4, 0.4, 5, '#4a3a2a', gx, 0.55, gz + 3); }
+        for (const [fx, fz, fw, fd] of [[cx, z0 + 4, w - 8, 0.3], [cx, z1 - 4, w - 8, 0.3], [x0 + 4, cz, 0.3, d - 8], [x1 - 4, cz, 0.3, d - 8]]) { B(fw, 0.3, fd, '#2a2a2e', fx, 3.6, fz); for (let k = 0; k < (fw > 1 ? fw : fd); k += 2.5) B(0.25, 3.8, 0.25, '#2a2a2e', fw > 1 ? fx - fw / 2 + k : fx, 1.9, fw > 1 ? fz : fz - fd / 2 + k); }
+        for (let k = 0; k < 7; k++) deadTree(x0 + 12 + r() * (w - 24), z0 + 10 + r() * (d - 20), 1 + r() * 0.5);
+        for (const lx of [x0 + 20, x1 - 20]) lamp(lx, z1 - 8);
+      }
+    }
+    // burger stand + shops across from the school
+    const bx = 40, bz = 92; facade(16, 8, 12, wallM[0], bx, 4, bz); B(17, 0.6, 13, roofEdge, bx, 8.3, bz);
+    const awn = plane(16, 3, canvasTex(256, 48, (g, w2, h2) => { for (let x = 0; x < w2; x += 32) { g.fillStyle = (x / 32) % 2 ? '#ffffff' : '#e0322e'; g.fillRect(x, 0, 32, h2); } })); awn.position.set(bx, 6.6, bz + 7.2); awn.rotation.x = -0.5; town.add(awn);
+    town.add(cyl(3.2, 3.2, 1.3, '#e0a050', bx, 9.6, bz, 20), cyl(3.4, 3.4, 0.6, '#6b3a1f', bx, 10.6, bz, 20), cyl(3.5, 3.5, 0.25, '#7cc94a', bx, 11.0, bz, 20), cyl(3.2, 2.8, 1.3, '#e0a050', bx, 11.8, bz, 20));
+    // power poles + lamps along the roads, cars parked
+    for (const x of RX) for (let z = -190; z < 190; z += 26) pole(x + RW / 2 + 1.5, z + 7);
+    for (const z of RZ) for (let x = -240; x < 230; x += 40) lamp(x + 13, z - RW / 2 - 1.5);
+    // a ring of hazy buildings beyond the town
+    for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, rr = 330 + r() * 60; bld(Math.cos(a) * rr, Math.sin(a) * rr + 20, 20 + r() * 14, 20 + r() * 14, 12 + r() * 30); }
+    for (let k = 0; k < 30; k++) { const a = r() * Math.PI * 2, rr = 290 + r() * 30; tree(Math.cos(a) * rr, Math.sin(a) * rr + 20, 1.6); }
+    // merge everything by material so the whole town draws in a few calls
+    town.updateMatrixWorld(true); const buckets = new Map();
+    town.traverse((o) => { if (!o.isMesh) return; const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); g.applyMatrix4(o.matrixWorld.clone().premultiply(new THREE.Matrix4().copy(town.matrixWorld).invert())); const key = o.material.uuid; if (!buckets.has(key)) buckets.set(key, [o.material, []]); buckets.get(key)[1].push(g); });
+    while (town.children.length) town.remove(town.children[0]);
+    for (const [, [m, gs]] of buckets) { const mg = new THREE.Mesh(mergeGeometries(gs), m); mg.castShadow = true; mg.receiveShadow = true; town.add(mg); }
+  }
+  // moving cars for the town fly-over
+  const carCols = ['#e63946', '#3a7bbf', '#f4f4f0', '#2a2a2e', '#f2b134', '#7cc94a'];
+  const cars = []; for (let i = 0; i < 10; i++) { const c = makeCar(carCols[i % 6]); c.scale.setScalar(0.85); cars.push(c); }
+
   // ================= OUTSIDE: Maple Ridge High =================
   const ext = new THREE.Group(); ext.position.copy(EXT); prop(ext, 'ext');
   {
-    floor(ext, 500, 500, grassTex, 0.0);
+    floor(ext, 1600, 1600, grassTex, 0.0); grassTex.repeat.set(190, 190);
     floor(ext, 90, 26, concTex(18, 5), 0.03, 0, -7);              // front plaza
     floor(ext, 10, 120, concTex(2, 24), 0.035, 0, 50);             // front walk
-    floor(ext, 500, 16, asphaltTex, 0.025, 0, 60);                 // road
-    for (let x = -240; x < 240; x += 12) { const d = box(5, 0.04, 0.4, '#f4f1e6', x, 0.05, 60, 0); ext.add(d); }
     // main building: warm brick, big glass bands, flat roof
     const bm = new THREE.MeshStandardMaterial({ map: brickTex(10, 6), roughness: 0.9 });
     ext.add(box(96, 20, 22, bm, 0, 10, -32, 0));
@@ -99,8 +191,10 @@ export async function init(timing) {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.08, 8, 24), mat('#ff6b1f')); rim.rotation.x = Math.PI / 2; rim.position.set(0, 9.6, -9.4); court.add(rim);
     const net = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.55, 1.3, 12, 1, true), new THREE.MeshStandardMaterial({ color: '#ffffff', wireframe: true })); net.position.set(0, 8.95, -9.4); court.add(net);
     const lines = new THREE.Mesh(new THREE.RingGeometry(5.6, 5.8, 32, 1, 0, Math.PI), mat('#ffffff')); lines.rotation.x = -Math.PI / 2; lines.position.set(0, 0.06, -9.4); court.add(lines);
-    // steps for the dusk scene
+    buildTown(ext);
   }
+  cars.forEach((c) => ext.add(c));
+  const driveCars = () => cars.forEach((c, i) => { const lane = i % 2 ? 3 : -3; const along = ((rnd(i) * 520 + (i % 2 ? 1 : -1) * T * 22) % 520 + 520) % 520 - 260; if (i < 5) { c.position.set(along, 0, [60, -70, 190, 60, -200][i] + lane); c.rotation.y = i % 2 ? Math.PI / 2 : -Math.PI / 2; } else { c.position.set([-110, 85, 230, -250, 85][i - 5] + lane, 0, along); c.rotation.y = i % 2 ? 0 : Math.PI; } });
   const ball = prop(sphere(0.6, '#e8742a'), 'ball');
 
   // ================= HALLWAY =================
@@ -365,10 +459,13 @@ export async function init(timing) {
   const SEAN = C.sean;
   // 1: establishing — drone down onto Maple Ridge High, numbers over every head
   SH[1] = (u, d) => {
-    mood('day'); P.ext.visible = true; const k = u / d;
-    for (let i = 0; i < 12; i++) { const c = npcs[i]; const lane = i % 2 ? 6 : -6; const z = 30 - ((rnd(i) * 50 + T * (3 + rnd(i + 2) * 2)) % 50); const s = put(c, ex(lane + (rnd(i + 5) - 0.5) * 8, 0, z), Math.PI); walkS(s, 8, 1, i); if (k > 0.45) aura(c, npcAura[i], { k: (k - 0.45 - i * 0.02) * 3, size: 0.8 }); }
+    mood('day'); P.ext.visible = true; const k = u / d; driveCars();
+    for (let i = 0; i < 12; i++) { const c = npcs[i]; const lane = (i % 2 ? 1 : -1) * (8 + rnd(i + 5) * 7); const z = 22 - ((rnd(i) * 42 + T * (3 + rnd(i + 2) * 2)) % 42); const s = put(c, ex(lane, 0, z), Math.PI); walkS(s, 8, 1, i); if (k > 0.45) aura(c, npcAura[i], { k: (k - 0.45 - i * 0.02) * 3, size: 0.8 }); }
     const s = put(SEAN, ex(0, 0, lerp(4, 10, k)), 0); walkS(s, 7, 0.8); s.expr = 'unimpressed';
-    camLerp([ex(0, 60, 95), ex(0, 8, -10), 46], [ex(0, 7, 27), ex(0, 5.2, 6), 46], ease(k));
+    scene.fog.near = lerp(260, 90, k); scene.fog.far = lerp(900, 380, k);
+    const k1 = ease(seg(k, 0, 0.62)), k2 = ease(seg(k, 0.55, 1));
+    if (k < 0.58) camLerp([ex(-150, 190, 330), ex(-10, 0, -30), 48], [ex(0, 38, 105), ex(0, 10, -20), 46], k1);
+    else camLerp([ex(0, 38, 105), ex(0, 10, -20), 46], [ex(0, 7, 27), ex(0, 5.2, 6), 46], k2);
     if (k > 0.35) aura(SEAN, 4000, { k: (k - 0.35) * 3, size: 1.1 });
   };
   // 2: something fye — a dunk in the courtyard, aura goes up
@@ -767,6 +864,7 @@ export async function init(timing) {
     mood('day');
     SH[S.id](u, S.dur, S);
     if (W.flag) W.flag.rotation.y = Math.sin(T * 2) * 0.15;
+    driveCars();
     const sp2 = SPEAKER[S.who];
     if (sp2 && sp2[2] && t >= S.vo_start && t < S.vo_start + S.vo_dur) { const c = sp2[2](); const e = S.env[Math.floor((t - S.vo_start) * 60)] || 0; c.s.talk = e > 0.22 ? 'open' : false; }
     if (S.who === 'N' && used.has(SEAN) && [5, 7, 12].includes(S.id) && t >= S.vo_start && t < S.vo_start + S.vo_dur) { const e = S.env[Math.floor((t - S.vo_start) * 60)] || 0; SEAN.s.talk = e > 0.22 ? 'open' : false; }
