@@ -599,14 +599,22 @@ export async function init(timing) {
     vignette(0.6); ov(() => { X.save(); X.globalAlpha = 0.15; X.fillStyle = '#1a2a6a'; X.fillRect(0, 0, W_OUT, H_OUT); X.restore(); });
   };
   // 13: so low nobody sees him — kids walk right past (and through) him
-  SH[13] = (u, d) => {
+  SH[13] = (u, d, S) => {
+    // a kid walks straight into invisible Sean, bounces off, and looks around confused
     mood('in'); P.hall.visible = true; SEAN.fade(0.32);
-    const s = put(SEAN, hl(0.8, 0, 0), 0.2); s.expr = 'worried'; s.armR = [-2.6 + Math.sin(T * 9) * 0.3, -0.3]; s.headYaw = 0.3;
+    const tb = w(S, 'people'), hit = seg(u, tb, tb + 0.25), back = easeOut(hit), conf = u > tb + 0.2;
+    const s = put(SEAN, hl(0.8, 0, back * 0.35), 0.2); s.expr = u > tb ? 'shock' : 'worried'; s.armR = [-2.6 + Math.sin(T * 9) * 0.3, -0.3]; s.headYaw = 0.3;
+    if (u > tb) { SEAN.group.rotation.x = -0.12 * Math.sin(hit * Math.PI); s.armL = [-0.8, 0.4]; }
     hallWalkers(0, 8, [-30, -3]);
-    const k = u / d; const thru = put(npcs[9], hl(0.8, 0, lerp(-7, 6, k)), 0); walkS(thru, 8, 1); thru.expr = 'smile'; thru.talk = true;
-    camLerp([hl(4.6, 8.0, 4.5), hl(0.0, 3.4, -0.6), 58], [hl(4.6, 7.6, 3.8), hl(0.0, 3.6, -0.6), 54], ease(k));
+    const kz = u < tb ? lerp(-4.5, -1.15, u / tb) : -1.15 - back * 0.6;
+    const kd = put(npcs[9], hl(0.8, 0, kz), 0); kd.talk = false;
+    if (u < tb) { walkS(kd, 8, 1); kd.expr = 'smile'; }
+    else { npcs[9].group.rotation.x = -0.18 * Math.sin(hit * Math.PI); kd.expr = conf ? 'worried' : 'shock';
+      if (conf) { kd.headYaw = Math.sin((u - tb) * 5) * 0.6; kd.headRoll = 0.15; kd.armR = [-2.9, -0.5]; kd.armL = [-0.9, 0.3 + Math.sin((u - tb) * 6) * 0.2]; } }
+    camLerp([hl(4.6, 8.0, 4.5), hl(0.0, 3.4, -0.6), 58], [hl(4.6, 7.6, 3.8), hl(0.0, 3.6, -0.6), 54], ease(u / d));
     aura(SEAN, 12, { size: 0.9, alpha: 0.7 });
-    pill('???', ...toScreen(headPt(npcs[9], 0.6)).slice(0, 2), seg(u, 0.4, 0.8), '#ffffff', '#111', 50);
+    if (u > tb) { const [x, y] = toScreen(headPt(npcs[9], 0.6)); pill('???', x, y, u - tb - 0.15, '#ffffff', '#111', 54); }
+    if (u > tb && u < tb + 0.5) bigText('BUMP', 560, 700, u - tb, '#ffffff', 110, 0.08);
   };
   // 14: KID — "Yo, who left this hoodie here?" (only the hoodie still shows)
   SH[14] = (u, d) => {
