@@ -548,18 +548,25 @@ export async function init(timing) {
   // 9: CROWD — "OHHHH!"
   SH[9] = (u, d) => {
     mood('in'); lean(u, 1.9);
-    const s = put(SEAN, hl(-3.8, 0.6, 0.7), 0); SEAN.group.rotation.z = 1.45; s.expr = 'closed'; s.armL = [-2.9, 0.4]; s.armR = [-2.9, 0.4]; s.legs = [-0.3, 0.65 + Math.sin(T * 6) * 0.1];
-    hallKids({ off: 0, spots: [[1.5, -3.5, -0.8], [3.4, -1.6, -1.3], [3.8, -5, -1.0], [0.5, -6.5, -0.5], [4.6, 2.0, -1.8], [3.0, 4.6, -2.3]], react: (s2, c, i) => { s2.expr = i % 2 ? 'shock' : 'grin'; s2.armR = [-1.6, 0.0]; s2.armL = i % 3 ? [-2.7, 0.4] : [0, 0]; s2.bob = Math.abs(Math.sin(T * 8 + i)) * 0.3; s2.talk = 'open'; } });
-    camLerp([hl(3.5, 13, 14), hl(-2.5, 1.5, 0.5), 54], [hl(3.2, 12.4, 12.8), hl(-2.6, 1.5, 0.5), 50], ease(u / d));
+    // lies in the locker while everyone reacts, then climbs out, stands up and brushes off his jeans
+    const up = ease(seg(u, 1.1, 1.75)), brush = seg(u, 1.8, d - 0.05) > 0 && u < d - 0.05;
+    const s = put(SEAN, hl(lerp(-3.8, -2.2, up), 0.6 * (1 - up), 0.7), 0); SEAN.group.rotation.z = 1.45 * (1 - up);
+    s.expr = up < 0.2 ? 'closed' : up < 1 ? 'worried' : 'unimpressed';
+    s.armL = [lerp(-2.9, -0.3, up), lerp(0.4, 0.1, up)]; s.armR = [lerp(-2.9, -0.3, up), lerp(0.4, 0.1, up)]; s.legs = [-0.3 * (1 - up), (0.65 + Math.sin(T * 6) * 0.1) * (1 - up)];
+    if (brush) { const k = Math.sin(T * 17); s.hunch = 0.42; s.headPitch = 0.3; s.armL = [-0.55 + k * 0.28, 0.18]; s.armR = [-0.55 - k * 0.28, 0.18]; s.legs = [0, 0];
+      ov(() => { for (let i = 0; i < 5; i++) { const ph = (T * 2.2 + i / 5) % 1; const lg = i % 2 ? SEAN.legL : SEAN.legR; const [x, y] = toScreen(lg.localToWorld(V((rnd(i) - 0.5) * 0.8, -0.5 - rnd(i + 2) * 0.8, 0.6))); X.save(); X.globalAlpha = (1 - ph) * 0.7; X.fillStyle = '#e8e2d6'; X.beginPath(); X.arc(x + (rnd(i + 5) - 0.5) * 60 + ph * 40 * (i % 2 ? -1 : 1), y - ph * 50, 14 + ph * 26, 0, 7); X.fill(); X.restore(); } }); }
+    hallKids({ off: 0, spots: [[1.5, -3.5, -0.8], [3.4, -1.6, -1.3], [3.8, -5, -1.0], [0.5, -6.5, -0.5], [4.6, 2.0, -1.8], [3.0, 4.6, -2.3]], react: (s2, c, i) => { s2.expr = i % 2 ? 'shock' : 'grin'; s2.armR = [-1.6, 0.0]; s2.armL = i % 3 ? [-2.7, 0.4] : [0, 0]; s2.bob = Math.abs(Math.sin(T * 8 + i)) * 0.3 * (u < 1.2 ? 1 : 0.5); s2.talk = u < 1.2 ? 'open' : false; } });
+    const z = ease(seg(u, 0.9, 1.8));
+    camLerp([hl(3.5, 13, 14), hl(-2.5, 1.5, 0.5), 54], [hl(0.8, 6.0, 9.8), hl(-2.2, 3.3, 0.7), 46], z);
     aura(SEAN, lerp(3000, 1000, seg(u, 0.2, 0.7)), { size: 0.9 }); delta(SEAN, -2000, seg(u, 0.2, 1.3), { dx: 260 });
-    shake = 0.03;
+    if (u < 1.0) shake = 0.03;
   };
   // 10: plays it off... trips on his own shoelace
   SH[10] = (u, d, S) => {
     mood('in'); lean(u, 1.9); P.hall.visible = true; const tt2 = w(S, 'tripped');
     const walkK = clamp(u / (tt2 + 0.25)); const fall = easeOut(seg(u, tt2 + 0.15, tt2 + 0.55));
-    const z = lerp(-2, 6, walkK) + fall * 1.6;
-    const s = put(SEAN, hl(-1, fall * 0.5, z), 0); SEAN.group.rotation.x = fall * 1.45;
+    const z = lerp(0.7, 6, walkK) + fall * 1.6;
+    const s = put(SEAN, hl(lerp(-2.2, -1, walkK), fall * 0.5, z), 0); SEAN.group.rotation.x = fall * 1.45;
     s.expr = fall > 0.05 ? 'shock' : 'smug'; if (fall < 0.05) { walkS(s, 7, 0.8); s.armL = [-0.2, 0.1]; s.armR = [-1.4, -0.6]; } else { s.armL = [-2.6, 0.4]; s.armR = [-2.6, 0.4]; s.legs = [-0.3, 0.2]; }
     if (fall >= 1) shake = 0.04 * (1 - seg(u, tt2 + 0.55, tt2 + 0.8));
     hallKids({ off: 6, spots: [[-4.6, 11, 1.6], [-4.6, 14, 1.4]], react: (s2) => { if (fall > 0.5) { s2.expr = 'grin'; s2.armR = [-1.6, 0]; } } });
