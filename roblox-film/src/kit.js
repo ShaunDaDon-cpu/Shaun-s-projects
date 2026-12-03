@@ -127,10 +127,16 @@ function chiselFace(expr, open, skin, eyeColor, extras = '') {
   });
 }
 
-function toonFace(expr, open, skin) {
+function toonFace(expr, open, skin, extras = '') {
   return canvasTex(512, 470, (g, W, H) => {
     const cx = W / 2, ey = H * 0.46, dx = W * 0.215, my = H * 0.78;
     g.lineCap = 'round'; g.lineJoin = 'round';
+    if (extras.includes('stubble')) { // scruffy grey stubble: jaw, chin, upper lip and lower cheeks
+      let sd = 5; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      const gr = g.createLinearGradient(0, H * 0.6, 0, H * 0.8); gr.addColorStop(0, 'rgba(120,110,100,0)'); gr.addColorStop(1, 'rgba(120,110,100,0.16)'); g.fillStyle = gr; g.fillRect(0, H * 0.6, W, H * 0.4);
+      for (let i = 0; i < 1700; i++) { const x = r() * W, y = H * 0.6 + r() * H * 0.4; const edge = Math.abs(x - cx) / cx; if (r() > (y - H * 0.6) / (H * 0.12)) continue;
+        g.fillStyle = r() > 0.5 ? 'rgba(85,78,70,0.55)' : 'rgba(140,130,118,0.55)'; g.fillRect(x, y, 2.2, 3.2 + r() * 2); }
+    }
     // per-expression parameters: lid (0 open .. 1 shut), look (pupil x shift), brows [left raise, right raise, tilt], mouth
     const P = {
       neutral: { lid: 0.45, look: 6, bL: 0, bR: 0, tilt: 0, m: 'flat' },
@@ -193,7 +199,7 @@ export function faceTex(expr, open, old, skin, style = null, eyeColor = '#2fae6a
   const key = [expr, open, old, skin, style, eyeColor, extras].join('|');
   if (faceCache.has(key)) return faceCache.get(key);
   if (style === 'chisel') { const t = chiselFace(expr, open, skin, eyeColor, extras); faceCache.set(key, t); return t; }
-  if (style === 'toon') { const t = toonFace(expr, open, skin); faceCache.set(key, t); return t; }
+  if (style === 'toon') { const t = toonFace(expr, open, skin, extras); faceCache.set(key, t); return t; }
   const t = canvasTex(512, 470, (g, W, H) => {
     const cx = W / 2, ey = H * 0.43, my = H * 0.69, dx = 82;
     g.lineCap = 'round'; g.lineJoin = 'round';

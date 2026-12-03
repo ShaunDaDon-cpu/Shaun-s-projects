@@ -6,7 +6,7 @@
 - Art: `sean/` (character sheet + 3 profile pics).
 
 ## Side character: Bob
-- Original lovable street guy (not based on any real person): wild white hair, big beard, long patched coat,
+- Original lovable street guy (not based on any real person): wild white hair, scruffy grey stubble, long patched coat,
   red/yellow striped scarf, coffee cup, bare feet. Defined in `roblox-film/src/cast.js` (`BOB`). Art: `bob/`.
 - Keep the jokes with Bob (funny, wise, secretly lucky), not about being homeless.
 
