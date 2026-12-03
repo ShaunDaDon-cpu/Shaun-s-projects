@@ -617,15 +617,16 @@ export class Char {
         g.fillStyle = '#e9e9e9'; g.font = '600 34px "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.waistband, w / 2, h / 2 + 2); });
       const wm = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.6 }); const plain = mat('#121214', { roughness: 0.6 });
       const band = new THREE.Mesh(new THREE.BoxGeometry(2.03, 0.26, 1.03), [plain, plain, plain, plain, wm, wm]); band.position.set(0, 0.11, 0); this.upper.add(band); }
-    const armM = o.tee3 ? new THREE.MeshStandardMaterial({ map: o3Tex('ink', o), roughness: 0.7 }) : o.sleeves === false ? skinM : shirtM;
+    const armM = o.tee3 && !o.tattoos ? skinM : o.tee3 ? new THREE.MeshStandardMaterial({ map: o3Tex('ink', o), roughness: 0.7 }) : o.sleeves === false ? skinM : shirtM;
     this.armL = new THREE.Group(); this.armL.position.set(-1.5, 1.9, 0);
     this.armR = new THREE.Group(); this.armR.position.set(1.5, 1.9, 0);
     this.armL.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1)); this.armR.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1));
     if (o.sleeves === 'short') { this.armL.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armR.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armL.children[0].material = skinM; this.armR.children[0].material = skinM; }
     if (o.tee3) { const sm3 = new THREE.MeshStandardMaterial({ map: o3Tex('sleeve', o), roughness: 0.9 }); for (const arm of [this.armL, this.armR]) arm.add(box(0.99, 1.105, 1.012, sm3, 0, -0.4475, 0, 0.1));
       const tat = (arm, kind, x, z, ry) => { const p = plane(0.9, 0.9, tattooTex(kind), { transparent: true }); p.material.depthWrite = false; p.material.roughness = 0.6; p.material.polygonOffset = true; p.material.polygonOffsetFactor = -2; p.position.set(x, -1.45, z); p.rotation.y = ry; p.renderOrder = 4; arm.add(p); };
+      if (o.tattoos) {
       tat(this.armL, 'roseFront', 0, 0.504, 0); tat(this.armR, 'clockFront', 0, 0.504, 0); tat(this.armL, 'sideA', -0.494, 0, -Math.PI / 2); tat(this.armR, 'sideB', 0.494, 0, Math.PI / 2);
-      tat(this.armL, 'sideB', 0, -0.504, Math.PI); tat(this.armR, 'sideA', 0, -0.504, Math.PI); tat(this.armL, 'clockFront', 0.494, 0, Math.PI / 2); tat(this.armR, 'roseFront', -0.494, 0, -Math.PI / 2);
+      tat(this.armL, 'sideB', 0, -0.504, Math.PI); tat(this.armR, 'sideA', 0, -0.504, Math.PI); tat(this.armL, 'clockFront', 0.494, 0, Math.PI / 2); tat(this.armR, 'roseFront', -0.494, 0, -Math.PI / 2); }
       const f3 = plane(1.94, 1.94, o3Tex('teeFront', o)); f3.material.roughness = 0.9; f3.position.set(0, 1, 0.506); this.upper.add(f3); }
     this.upper.add(this.armL, this.armR);
     this.handR = new THREE.Group(); this.handR.position.set(0, -1.85, 0.1); this.armR.add(this.handR);

@@ -5,7 +5,7 @@
 - Coily black hair, black rectangular glasses with silver hinges, toon face (signature: unimpressed side-eye + grimace), black knit tee,
   white shoes. Outfits (`SEAN_OUTFITS` in cast.js): `sweats` = outfit 1, heather-grey sweatpants + black "SEAN" waistband
   (default); `jeans` = outfit 2, navy washed zip-up jacket half-zipped over a white tee + baggy dark-green washed jeans
-  with distressed SEAN prints, rips, S-logo back pockets; `tee` = outfit 3, wrinkled white tee with inked forearms +
+  with distressed SEAN prints, rips, S-logo back pockets; `tee` = outfit 3, wrinkled white tee (plain forearms; tattoos: true turns the sleeve tattoos back on) +
   grey sweat shorts over red/navy plaid boxers, dark shoes. Sheets: `sean/sean-outfit-3-tee.png` (`jeans.html?o=tee&n=3`).
   Sheets: `sean/sean-character-sheet.png`, `sean/sean-outfit-2-jeans.png` (render: `roblox-film/jeans.html`).
 - Art: `sean/` (character sheet + 3 profile pics).

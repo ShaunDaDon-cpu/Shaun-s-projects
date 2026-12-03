@@ -15,7 +15,7 @@ export const BOB = {
 // Sean's outfits: pick one per video, e.g. new Char(SEAN_OUTFITS.jeans)
 export const SEAN_OUTFITS = {
   sweats: SEAN, // outfit 1: heather-grey sweatpants, black SEAN waistband
-  // outfit 3: wrinkled white tee (inked forearms) + grey sweat shorts with plaid boxers showing, dark shoes
+  // outfit 3: wrinkled white tee (add tattoos: true for the ink sleeves) + grey sweat shorts with plaid boxers showing, dark shoes
   tee: { ...SEAN, sweats: null, waistband: null, decal: null, shirt: '#efeeea', tee3: true, pants: '#a6a6a8', boxerShorts: true, shoes: '#2c2c2e' },
   jeans: { ...SEAN, sweats: null, waistband: null, pants: '#242a25', jeans: true, jeansText: 'SEAN', decal: null, shirt: '#2f3a50', jacket: '#2f3a50' }, // outfit 2: navy washed zip-up jacket over a white tee + baggy washed jeans
 };
