@@ -287,6 +287,29 @@ function splat(parent, x, y, z, size, i = 0, ry = 0, rx = 0) {
   const m = new THREE.MeshStandardMaterial({ map: dirtTex(i % 3), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); pl.position.set(x, y, z); pl.rotation.set(rx, ry, (i * 1.7) % 6.28); if (rx) pl.rotation.order = 'YXZ'; pl.renderOrder = 5; parent.add(pl); return pl;
 }
+
+// ---------- cloth tears (jagged rip showing what's underneath, with frayed threads) ----------
+const tearTexes = new Map(); // v2
+function tearTex(fill, edge, i) {
+  const key = fill + edge + i;
+  if (!tearTexes.has(key)) {
+    let seed = 11 + i * 53; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    tearTexes.set(key, canvasTex(128, 128, (g, w, h) => {
+      const pts = []; const n = 18;
+      for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; const r = (k % 2 ? 36 : 48) + rnd() * 10; pts.push([64 + Math.cos(a) * r * 1.2, 64 + Math.sin(a) * r * 0.8]); }
+      const path = () => { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+      g.lineJoin = 'miter'; path(); g.strokeStyle = edge; g.lineWidth = 9; g.stroke(); path(); g.fillStyle = fill; g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(64, 54, 34, 12, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = edge; g.lineWidth = 2.5;
+      for (let k = 0; k < 10; k++) { const [x, y] = pts[(k * 2) % n]; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (64 - x) * 0.3 + (rnd() - 0.5) * 8, y + (64 - y) * 0.3 + rnd() * 6); g.stroke(); }
+    }));
+  }
+  return tearTexes.get(key);
+}
+function tear(parent, x, y, z, w, h, fill, edge, i = 0, ry = 0) {
+  w *= 1.6; h *= 1.6; const m = new THREE.MeshStandardMaterial({ map: tearTex(fill, edge, i % 3), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); pl.position.set(x, y, z); pl.rotation.set(0, ry, ((i * 0.9) % 1.2) - 0.6); pl.renderOrder = 6; parent.add(pl); return pl;
+}
 // ---------- torso decals ----------
 export function shirtTex(kind, color) {
   return canvasTex(256, 256, (g, W, H) => {
@@ -406,6 +429,11 @@ export class Char {
       for (const [lg, k] of [[this.legL, 0], [this.legR, 1]]) { splat(lg, (k ? 0.2 : -0.2), -1.45, 0.505, 0.5, k + 1); splat(lg, 0, -1.6, 0.505, 0.6, k); splat(lg, (k ? -0.15 : 0.2), -1.83, 0.585, 0.4, 2); splat(lg, k ? 0.495 : -0.495, -1.5, 0, 0.55, k, k ? H : -H); }
       // smudge on the cheek
       splat(this.neck, 0.4, 0.56, 0.612, 0.17, 2);
+      // rips: skin shows through sleeves/pants, the blue shirt through the coat
+      const SK = o.skin, CE = '#1a1712', PE = '#5e5540', SH = o.shirt;
+      tear(this.armL, -0.1, -1.0, 0.55, 0.55, 0.45, SK, CE, 0); tear(this.armR, 0.535, -1.15, 0.1, 0.5, 0.4, SK, CE, 1, H); tear(this.armR, 0.1, -0.35, 0.55, 0.4, 0.32, SK, CE, 2);
+      tear(this.upper, 0.68, 1.15, 0.58, 0.5, 0.4, SH, CE, 1); tear(this.upper, -0.2, 1.2, -0.51, 0.7, 0.5, SH, CE, 0, Math.PI);
+      tear(this.legR, 0.2, -1.05, 0.55, 0.45, 0.4, SH, CE, 2); tear(this.legL, -0.15, -1.55, 0.51, 0.55, 0.4, SK, PE, 0); tear(this.legR, 0.495, -1.45, 0.05, 0.45, 0.35, SK, PE, 1, H);
       // grubby hair: front band, sides, top
       splat(this.hair, -0.3, 1.25, 0.685, 0.3, 1); splat(this.hair, 0.4, 1.3, 0.685, 0.22, 2); splat(this.hair, -0.825, 0.95, 0.1, 0.4, 0, -H); splat(this.hair, 0.825, 0.7, -0.2, 0.35, 2, H); splat(this.hair, 0.2, 1.445, 0.1, 0.45, 1, 0, -H);
       // grubby beard
