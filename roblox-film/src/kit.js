@@ -379,17 +379,47 @@ export class Char {
     this.group = new THREE.Group();
     const skinM = new THREE.MeshStandardMaterial({ color: o.skin, roughness: 0.6 });
     this.skinM = skinM;
-    const shirtM = mat(o.shirt), pantsM = mat(o.pants);
+    const shirtM = mat(o.shirt); let pantsM = mat(o.pants);
+    if (o.sweats) { // heather-grey sweatpants: soft folds, bunched ribbed cuffs, gathered top under the waistband
+      const tex = canvasTex(160, 320, (g, w, h) => {
+        let sd = 21; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+        g.fillStyle = o.sweats; g.fillRect(0, 0, w, h);
+        const soft = (blur, col, lw, pts) => { g.save(); g.filter = `blur(${blur}px)`; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(pts[0], pts[1]); g.bezierCurveTo(pts[2], pts[3], pts[4], pts[5], pts[6], pts[7]); g.stroke(); g.restore(); };
+        // long soft drape folds down the leg
+        soft(7, 'rgba(0,0,0,0.30)', 12, [w * 0.48, 30, w * 0.42, 120, w * 0.56, 180, w * 0.5, 250]);
+        soft(6, 'rgba(255,255,255,0.22)', 8, [w * 0.58, 40, w * 0.52, 120, w * 0.64, 180, w * 0.6, 245]);
+        soft(6, 'rgba(0,0,0,0.22)', 9, [w * 0.18, 60, w * 0.25, 130, w * 0.15, 190, w * 0.22, 245]);
+        soft(6, 'rgba(0,0,0,0.22)', 9, [w * 0.84, 80, w * 0.78, 150, w * 0.86, 200, w * 0.8, 248]);
+        // bunching above the cuff
+        for (let k = 0; k < 5; k++) { const y = 196 + k * 11; soft(3, 'rgba(0,0,0,0.30)', 4, [r() * 20, y, w * 0.35, y + 10, w * 0.65, y - 6 + r() * 6, w - r() * 20, y + 4]); soft(3, 'rgba(255,255,255,0.18)', 3, [r() * 20, y + 5, w * 0.35, y + 14, w * 0.65, y - 1, w - r() * 20, y + 9]); }
+        // gathered elastic under the waistband
+        g.save(); g.filter = 'blur(1.5px)'; for (let x = 3; x < w; x += 6) { g.strokeStyle = 'rgba(0,0,0,0.30)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + (r() - 0.5) * 5, 12, x + (r() - 0.5) * 6, 20 + r() * 12); g.stroke(); } g.restore();
+        // edge shading so the leg reads as round
+        const sh = g.createLinearGradient(0, 0, w, 0); sh.addColorStop(0, 'rgba(0,0,0,0.25)'); sh.addColorStop(0.18, 'rgba(0,0,0,0)'); sh.addColorStop(0.82, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.25)'); g.fillStyle = sh; g.fillRect(0, 0, w, h);
+        // ribbed cuff sitting just above the shoes
+        const c0 = 252, c1 = 284; g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(0, c0, w, c1 - c0);
+        for (let x = 2; x < w; x += 4) { g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x, c0, 1.5, c1 - c0); }
+        g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, c0 - 2, w, 3); g.fillRect(0, c1, w, 3);
+        // heather speckle on top of everything
+        for (let k = 0; k < 3200; k++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.13)'; g.fillRect(r() * w, r() * h, 1.4, 1.4); }
+      });
+      pantsM = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+    }
     // legs (pivot at hip y=2)
     this.legL = new THREE.Group(); this.legL.position.set(-0.5, 2, 0);
     this.legR = new THREE.Group(); this.legR.position.set(0.5, 2, 0);
-    this.legL.add(box(0.98, 2, 1, pantsM, 0, -1, 0, 0.08)); this.legR.add(box(0.98, 2, 1, pantsM, 0, -1, 0, 0.08));
+    const lw = o.sweats ? 1.0 : 0.98, ld = o.sweats ? 1.04 : 1; this.legL.add(box(lw, 2, ld, pantsM, 0, -1, 0, 0.08)); this.legR.add(box(lw, 2, ld, pantsM, 0, -1, 0, 0.08));
     if (o.shoes) { this.legL.add(box(1.02, 0.35, 1.08, o.shoes, 0, -1.83, 0.04, 0.08)); this.legR.add(box(1.02, 0.35, 1.08, o.shoes, 0, -1.83, 0.04, 0.08)); }
     this.group.add(this.legL, this.legR);
     // upper body pivots at waist
     this.upper = new THREE.Group(); this.upper.position.y = 2; this.group.add(this.upper);
     this.torso = box(2, 2, 1, shirtM, 0, 1, 0, 0.1); this.upper.add(this.torso);
     if (o.decal) { const d = plane(1.9, 1.9, shirtTex(o.decal, o.shirt), { transparent: true }); d.position.set(0, 1, 0.505); this.upper.add(d); }
+    if (o.waistband) { // black boxer waistband peeking above the sweatpants, white lettering front and back
+      const wt = canvasTex(512, 64, (g, w, h) => { g.fillStyle = '#121214'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(0, 4, w, 3); g.fillRect(0, h - 7, w, 3);
+        g.fillStyle = '#e9e9e9'; g.font = '600 34px "Helvetica Neue", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.waistband, w / 2, h / 2 + 2); });
+      const wm = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.6 }); const plain = mat('#121214', { roughness: 0.6 });
+      const band = new THREE.Mesh(new THREE.BoxGeometry(2.03, 0.26, 1.03), [plain, plain, plain, plain, wm, wm]); band.position.set(0, 0.11, 0); this.upper.add(band); }
     const armM = o.sleeves === false ? skinM : shirtM;
     this.armL = new THREE.Group(); this.armL.position.set(-1.5, 1.9, 0);
     this.armR = new THREE.Group(); this.armR.position.set(1.5, 1.9, 0);
