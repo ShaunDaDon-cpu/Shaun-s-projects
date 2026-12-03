@@ -409,7 +409,7 @@ function jacketTex(part, col) {
 // ---------- outfit 3: wrinkled white tee, inked forearms, grey sweat shorts over plaid boxers ----------
 const o3Cache = new Map();
 function o3Tex(part, o) {
-  const key = part + o.skin + 'v3'; if (o3Cache.has(key)) return o3Cache.get(key);
+  const key = part + o.skin + 'v5'; if (o3Cache.has(key)) return o3Cache.get(key);
   let sd = 31 + part.length * 17; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   const soft = (g, blur, c, lw, p) => { g.save(); g.filter = `blur(${blur}px)`; g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0], p[1]); g.bezierCurveTo(p[2], p[3], p[4], p[5], p[6], p[7]); g.stroke(); g.restore(); };
   const wrinkles = (g, w, h, n, dark, lite) => { for (let k = 0; k < n; k++) { const y = r() * h, x = r() * w * 0.4, len = w * (0.4 + r() * 0.6), bend = (r() - 0.5) * 40;
@@ -428,7 +428,13 @@ function o3Tex(part, o) {
         g.strokeStyle = '#e4e3de'; g.lineWidth = 10; g.beginPath(); g.ellipse(w / 2, 0, 57, 31, 0, 0, Math.PI); g.stroke();
         g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 2; g.beginPath(); g.ellipse(w / 2, 0, 63, 37, 0, 0, Math.PI); g.stroke(); }
     } else if (part === 'ink') { // forearm base: skin with faint grey-wash shading between the tattoo pieces
-      g.fillStyle = o.skin; g.fillRect(0, 0, w, h); g.save(); g.filter = 'blur(14px)'; g.fillStyle = 'rgba(16,8,4,0.18)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(r() * w, h * 0.55 + r() * h * 0.4, 40, 26, 0, 0, 7); g.fill(); } g.restore();
+      g.fillStyle = o.skin; g.fillRect(0, 0, w, h); const top = h * 0.5; // full sleeve filler: smoke, dotwork, stars, filigree, wrapping every side down to the hand
+      g.save(); g.filter = 'blur(12px)'; for (let k = 0; k < 10; k++) { g.fillStyle = `rgba(16,8,4,${0.08 + r() * 0.1})`; g.beginPath(); g.ellipse(r() * w, top + r() * (h - top), 24 + r() * 30, 14 + r() * 20, r() * 3, 0, 7); g.fill(); } g.restore();
+      g.fillStyle = 'rgba(16,8,4,0.4)'; for (let k = 0; k < 350; k++) { g.beginPath(); g.arc(r() * w, top + r() * (h - top), 0.8 + r() * 1, 0, 7); g.fill(); }
+      g.strokeStyle = 'rgba(16,8,4,0.85)'; g.lineWidth = 3; g.lineCap = 'round';
+      for (let k = 0; k < 6; k++) { const cx = r() * w, cy = top + 15 + r() * (h - top - 30); g.beginPath(); for (let a = 0; a < 8; a += 0.25) { const rr = 2 + a * 2.2; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.stroke(); }
+      for (let k = 0; k < 5; k++) { const cx = r() * w, cy = top + 10 + r() * (h - top - 20), R = 7 + r() * 6; g.beginPath(); for (let p2 = 0; p2 < 10; p2++) { const a = (p2 / 10) * Math.PI * 2 - Math.PI / 2, rr = p2 % 2 ? R * 0.45 : R; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fillStyle = 'rgba(16,8,4,0.85)'; g.fill(); }
+      g.fillStyle = 'rgba(16,8,4,0.85)'; g.fillRect(0, top - 4, w, 5);
     } else if (part === 'legs') { // plaid boxers on top, gathered elastic, baggy grey sweat shorts
       const bx = h * 0.17; const pl = ['#7c1f35', '#2a2c48', '#7c1f35'];
       g.fillStyle = '#7c1f35'; g.fillRect(0, 0, w, bx);
@@ -453,13 +459,13 @@ function o3Tex(part, o) {
 }
 
 // ---------- black-and-grey tattoo pieces (transparent decals for the forearm faces) ----------
-const tatCache = new Map(); // v2
+const tatCache = new Map(); // v3
 function tattooTex(kind) {
   if (tatCache.has(kind)) return tatCache.get(kind);
   let sd = 3 + kind.length * 29; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   const t = canvasTex(512, 512, (g, w, h) => {
     const INK = 'rgba(16,8,4,0.92)', MID = 'rgba(16,8,4,0.45)';
-    const smoke = (x, y, rx, ry, a) => { g.save(); g.filter = 'blur(18px)'; g.fillStyle = `rgba(16,8,4,${a})`; g.beginPath(); g.ellipse(x, y, rx, ry, r() * 3, 0, 7); g.fill(); g.restore(); };
+    const smoke = (x, y, rx, ry, a) => { g.save(); g.filter = 'blur(18px)'; g.fillStyle = `rgba(16,8,4,${a * 0.5})`; g.beginPath(); g.ellipse(x, y, rx, ry, r() * 3, 0, 7); g.fill(); g.restore(); };
     const dots = (x, y, rad, n) => { g.fillStyle = MID; for (let k = 0; k < n; k++) { const a = r() * 7, d = Math.sqrt(r()) * rad; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 3, 0, 7); g.fill(); } };
     const leaf = (x, y, len, ang) => { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = MID; g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -len * 0.35, len, 0); g.quadraticCurveTo(len * 0.5, len * 0.35, 0, 0); g.fill(); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(4, 0); g.lineTo(len * 0.85, 0); g.stroke();
       for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(len * k * 0.22, 0); g.lineTo(len * k * 0.22 + 14, -10); g.moveTo(len * k * 0.22, 0); g.lineTo(len * k * 0.22 + 14, 10); g.stroke(); } g.restore(); };
@@ -617,9 +623,9 @@ export class Char {
     this.armL.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1)); this.armR.add(box(0.98, 2, 1, armM, 0, -0.9, 0, 0.1));
     if (o.sleeves === 'short') { this.armL.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armR.add(box(1.1, 0.82, 1.1, shirtM, 0, -0.29, 0, 0.1)); this.armL.children[0].material = skinM; this.armR.children[0].material = skinM; }
     if (o.tee3) { const sm3 = new THREE.MeshStandardMaterial({ map: o3Tex('sleeve', o), roughness: 0.9 }); for (const arm of [this.armL, this.armR]) arm.add(box(0.99, 1.105, 1.012, sm3, 0, -0.4475, 0, 0.1));
-      const tat = (arm, kind, x, z, ry) => { const p = plane(0.84, 0.84, tattooTex(kind), { transparent: true }); p.material.depthWrite = false; p.material.roughness = 0.6; p.material.polygonOffset = true; p.material.polygonOffsetFactor = -2; p.position.set(x, -1.42, z); p.rotation.y = ry; p.renderOrder = 4; arm.add(p); };
+      const tat = (arm, kind, x, z, ry) => { const p = plane(0.9, 0.9, tattooTex(kind), { transparent: true }); p.material.depthWrite = false; p.material.roughness = 0.6; p.material.polygonOffset = true; p.material.polygonOffsetFactor = -2; p.position.set(x, -1.45, z); p.rotation.y = ry; p.renderOrder = 4; arm.add(p); };
       tat(this.armL, 'roseFront', 0, 0.504, 0); tat(this.armR, 'clockFront', 0, 0.504, 0); tat(this.armL, 'sideA', -0.494, 0, -Math.PI / 2); tat(this.armR, 'sideB', 0.494, 0, Math.PI / 2);
-      tat(this.armL, 'sideB', 0, -0.504, Math.PI); tat(this.armR, 'sideA', 0, -0.504, Math.PI); tat(this.armL, 'inA', 0.494, 0, Math.PI / 2); tat(this.armR, 'inB', -0.494, 0, -Math.PI / 2);
+      tat(this.armL, 'sideB', 0, -0.504, Math.PI); tat(this.armR, 'sideA', 0, -0.504, Math.PI); tat(this.armL, 'clockFront', 0.494, 0, Math.PI / 2); tat(this.armR, 'roseFront', -0.494, 0, -Math.PI / 2);
       const f3 = plane(1.94, 1.94, o3Tex('teeFront', o)); f3.material.roughness = 0.9; f3.position.set(0, 1, 0.506); this.upper.add(f3); }
     this.upper.add(this.armL, this.armR);
     this.handR = new THREE.Group(); this.handR.position.set(0, -1.85, 0.1); this.armR.add(this.handR);
