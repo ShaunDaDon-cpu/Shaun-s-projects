@@ -241,12 +241,13 @@
   {
    "id": 24,
    "who": "N",
-   "text": "Then he ate a sandwich he found on the ground... and his aura went UP.",
+   "text": "Then he ate a sandwich he found on the ground... and ??? popped up over his head, like they always do.",
    "hl": [
     "sandwich",
-    "up"
+    "???"
    ],
-   "pad": 1.0
+   "pad": 1.0,
+   "say": "Then he ate a sandwich he found on the ground... and question marks popped up over his head, like they always do."
   },
   {
    "id": 25,

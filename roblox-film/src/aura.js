@@ -722,7 +722,7 @@ export async function init(timing) {
   };
   // 24: he eats a ground sandwich (flies!) ... and his aura goes UP: "???" pops over UNKNOWN
   SH[24] = (u, d, S) => {
-    mood('dusk'); P.alley.visible = true; SEAN.fade(0.25); const ts = w(S, 'sandwich'), tu = w(S, 'up');
+    mood('dusk'); P.alley.visible = true; SEAN.fade(0.25); const ts = w(S, 'sandwich'), tu = w(S, 'popped');
     const b = bobHome(); C.bob.signPin.visible = false;
     const reach = seg(u, ts - 0.4, ts + 0.1), lift = seg(u, ts + 0.1, ts + 0.8), bite = u > ts + 0.9;
     b.armL = [lerp(lerp(-1.0, -0.6, reach), -1.75, ease(lift)), lerp(0.05, -0.75, lift)]; b.hunch = 0.4 * reach * (1 - lift);
@@ -847,7 +847,7 @@ export async function init(timing) {
     const out2 = []; let cur = null;
     S.words.forEach((x) => {
       const clean = x.w.replace(/[.,:;"]+$/g, '').replace(/^"/, '').replace(/\.\.\./g, '');
-      const key = clean.toLowerCase().replace(/[^a-z0-9'-]/g, '');
+      const key = clean.toLowerCase().replace(/[^a-z0-9'-]/g, '') || clean;
       const word = { t: clean.toUpperCase(), hl: S.hl.includes(key) };
       const brk = /[.,?!:"]$/.test(x.w) || /\.\.\.$/.test(x.w);
       if (!cur || cur.words.length >= 3 || (cur.len + clean.length > 13)) { cur = { s: x.s, words: [], len: 0, e: x.e }; out2.push(cur); }
