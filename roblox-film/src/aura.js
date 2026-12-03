@@ -349,7 +349,7 @@ export async function init(timing) {
   const hairs = ['messy', 'spiky', 'long', 'slick', 'buzz', 'bun', 'fade', 'afro', 'twists', 'wavy', 'coils'];
   const hairCols = ['#2b1a10', '#5a3418', '#e8c34a', '#151515', '#b5522a', '#7a4a25'];
   const C = {
-    sean: new Char(SEAN_OUTFITS.sweats),
+    sean: new Char(SEAN_OUTFITS.jeans),
     bob: new Char(BOB),
     bobAura: new Char({ ...BOB, sign: 'AURA\nIS NEAR!' }),
     amara: new Char({ skin: '#8d5a3b', shirt: '#f6c1cf', decal: 'cardigan', pants: '#3d5a80', hair: 'long', hairColor: '#1a1210', shoes: '#ffffff', earrings: true, faceStyle: 'toon', expr: 'smile' }),
@@ -742,9 +742,9 @@ export async function init(timing) {
   SH[27] = (u, d, S) => {
     mood('in'); P.hall.visible = true; const tl = w(S, 'look'); SEAN.fade(lerp(0.6, 0.85, seg(u, tl, tl + 0.8)));
     const k = u / d; const s = put(SEAN, hl(-0.5, 0, lerp(-6, 4, k)), 0); walkS(s, 6, 0.7); s.expr = 'unimpressed'; s.headPitch = 0.3; attach(P.phone, SEAN.handR, 0, -0.1, 0.5, 0.3, 0, 0); s.armR = [-1.4, 0.15];
-    const r = put(C.roaster, hl(3.6, 0, 2), -1.9); r.expr = u > tl ? 'shock' : 'grin'; r.armR = u > tl ? [0, 0] : [-1.6, 0.1]; r.talk = u < tl; r.bob = u < tl ? Math.abs(Math.sin(T * 10)) * 0.2 : 0;
-    const r2 = put(npcs[7], hl(4.4, 0, -1), -1.7); r2.expr = u > tl ? 'shock' : 'happy';
-    camSet(hl(5.8, 5.4, lerp(10, 13, k)), hl(0.8, 4.4, lerp(-2, 3, k)), 46);
+    const r = put(C.roaster, hl(3.4, 0, -2), -2.2); r.expr = u > tl ? 'shock' : 'grin'; r.armR = u > tl ? [0, 0] : [-1.6, 0.1]; r.talk = u < tl; r.bob = u < tl ? Math.abs(Math.sin(T * 10)) * 0.2 : 0;
+    const r2 = put(npcs[7], hl(4.6, 0, -4.5), -2.0); r2.expr = u > tl ? 'shock' : 'happy';
+    camSet(hl(3.6, 5.6, lerp(12, 14, k)), hl(0.8, 4.4, lerp(-2, 2, k)), 48);
     if (u < tl) pill('LOL THAT FIT', ...toScreen(headPt(C.roaster, 1.2)).slice(0, 2), seg(u, 0.2, 0.5), '#ffffff', '#111', 46);
     aura(SEAN, lerp(2005, 7005, easeOut(seg(u, tl + 0.2, tl + 0.9))), { size: 1 }); if (u > tl) delta(SEAN, 5000, seg(u, tl + 0.2, tl + 1.2), { dx: -230 });
   };
