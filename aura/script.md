@@ -27,7 +27,7 @@ Narrator: **Sean** (first person). Side characters are marked **[NAME]**. One li
 | 21 | Bob. | Bob turns around, crazy face, THE END IS NEAR sign, **UNKNOWN** over his head |
 | 22 | **[BOB]** "Your problem is you chasin' it, kid." | Bob points with the bindle stick |
 | 23 | **[BOB]** "Aura don't come to people who want it." | Bob sips from a trash-can soda, his UNKNOWN glows brighter |
-| 24 | Then he ate a sandwich he found on the ground... and his aura went UP. | Bob takes a bite: **+500** pops over his UNKNOWN |
+| 24 | Then he ate a sandwich he found on the ground... and his aura went UP. | Bob bites a ground sandwich with flies buzzing around it; a big **???** pops up over his UNKNOWN |
 | 25 | Next day, I stopped tryin'. | Sean walks into school, hands in pockets, unbothered |
 | 26 | Teacher called on me. I said, "Nah, I'm good." | Teacher stunned: **+2,000** |
 | 27 | Somebody roasted my fit. I ain't even look up. | Kid roasting, Sean keeps walking: **+5,000** |
