@@ -338,6 +338,10 @@ export async function init(timing) {
   }
   const sandwich = hold(new THREE.Group(), 'sandwich');
   sandwich.add(box(1.0, 0.18, 0.8, '#e8c48a', 0, 0, 0, 0.06), box(1.04, 0.08, 0.84, '#7cc94a', 0, 0.12, 0, 0.02), box(0.98, 0.1, 0.8, '#c9564a', 0, 0.2, 0, 0.02), box(1.0, 0.18, 0.8, '#e8c48a', 0, 0.32, 0, 0.06));
+  const banana = hold(new THREE.Group(), 'banana'); // a peel lying on the ground: stubby middle + three splayed flaps
+  banana.add(box(0.34, 0.3, 0.34, '#f5d23a', 0, 0.15, 0, 0.1), box(0.12, 0.14, 0.12, '#5a4320', 0, 0.36, 0, 0.03));
+  for (let i = 0; i < 3; i++) { const f = new THREE.Group(); f.rotation.y = i * 2.1 + 0.3; const fl = box(0.3, 0.07, 0.8, '#f5d23a', 0, 0.04, 0.45, 0.03); fl.rotation.x = -0.12; const tip = box(0.18, 0.06, 0.14, '#9b7a2a', 0, 0.06, 0.84, 0.02); f.add(fl, tip); banana.add(f); }
+  banana.scale.setScalar(1.35);
   const phone = hold(new THREE.Group(), 'phone'); phone.add(box(0.5, 0.06, 0.9, '#111', 0, 0, 0, 0.04)); const scr = box(0.44, 0.02, 0.8, glow('#7fd3ff', 1.5), 0, 0.035, 0, 0.01); phone.add(scr);
   const hoodie = hold(new THREE.Group(), 'hoodie'); hoodie.add(box(1.9, 1.7, 0.5, '#1c1c1e', 0, -0.9, 0, 0.15), box(0.6, 1.4, 0.45, '#1c1c1e', -1.2, -0.9, 0, 0.12), box(0.6, 1.4, 0.45, '#1c1c1e', 1.2, -0.9, 0, 0.12), box(1.2, 0.5, 0.5, '#2a2a2c', 0, 0.1, -0.1, 0.2));
   const tray = hold(new THREE.Group(), 'tray'); tray.add(box(1.6, 0.1, 1.1, '#3bb4ff', 0, 0, 0, 0.03), box(0.6, 0.12, 0.5, '#f2b134', -0.3, 0.12, 0, 0.05), sphere(0.2, '#e63946', 0.4, 0.2, 0.1), cyl(0.16, 0.16, 0.45, '#ffffff', 0.45, 0.28, -0.3, 10));
@@ -477,14 +481,27 @@ export async function init(timing) {
     const up = seg(u, 0.75, 1.3); aura(C.hooper, lerp(1200, 1700, up), { size: 1 }); delta(C.hooper, 500, seg(u, 0.75, 1.9));
   };
   // 3: something corny — finger guns + wink at nobody, aura goes down
-  SH[3] = (u, d) => {
-    mood('day'); P.ext.visible = true;
-    const s = put(C.corny, ex(14, 0, 2), 0.35); s.expr = Math.sin(T * 6) > 0 ? 'grin' : 'smug';
-    const pose = seg(u, 0.15, 0.35); s.armR = [lerp(0, -1.55, pose), lerp(0, -0.3, pose)]; s.armL = [lerp(0, -1.55, pose), lerp(0, 0.3, pose)]; s.tilt = Math.sin(T * 8) * 0.06 * pose; s.headRoll = 0.15 * pose;
-    for (let i = 0; i < 3; i++) { const st = put(npcs[17 + i], ex(4 + i * 3.4, 0, 9 - i), Math.PI + 0.5); st.expr = 'unimpressed'; st.armL = [-0.6, -0.9]; st.armR = [-0.6, -0.9]; }
-    camLerp([ex(21, 5.5, 15), ex(12, 5, 3), 46], [ex(19.5, 5.3, 12.5), ex(12.5, 5, 3), 42], ease(u / d));
-    const dn = seg(u, 0.55, 1.1); aura(C.corny, lerp(850, 550, dn), { size: 1 }); delta(C.corny, -300, seg(u, 0.55, 1.7));
-    if (pose > 0.5) sparkle(380, 860, 30, T, '#ffffff');
+  SH[3] = (u, d, S) => {
+    // corny: strutting all cool... slips on a banana peel and lands flat on his back
+    mood('day'); P.ext.visible = true; const tc = w(S, 'corny');
+    const bp = ex(6, 0, 13), yaw = Math.PI / 2, dir = V(Math.sin(yaw), 0, Math.cos(yaw));
+    const tsl = tc - 0.05, slip = seg(u, tsl, tsl + 0.45), fall = easeOut(slip), down = u > tsl + 0.45;
+    const along = u < tsl ? lerp(-4.2, 0, u / tsl) : 0.6 * fall;
+    const s = put(C.corny, bp.clone().addScaledVector(dir, along - 0.35), yaw);
+    if (u < tsl) { walkS(s, 8, 1); s.expr = 'smug'; s.armR = [-0.3, -0.1]; s.armL = [0.3, 0.1]; s.headRoll = 0.12; }
+    else {
+      C.corny.group.rotation.x = -1.5 * fall; C.corny.group.position.y = Math.sin(slip * Math.PI) * 1.1 + fall * 0.55;
+      s.legs = [lerp(0, -1.3, Math.sin(slip * Math.PI)), lerp(0, -0.9, Math.sin(slip * Math.PI))]; s.armL = [-2.8 * Math.sin(slip * Math.PI) - 0.4 * fall, 0.6]; s.armR = [-2.8 * Math.sin(slip * Math.PI) - 0.4 * fall, -0.6];
+      s.expr = down ? 'closed' : 'shock';
+    }
+    // the peel squirts out from under his foot
+    if (!P.banana.parent || P.banana.parent !== scene) scene.add(P.banana); P.banana.visible = true;
+    const fly = seg(u, tsl, tsl + 0.6); P.banana.position.copy(bp).addScaledVector(dir, 2.6 * fly); P.banana.position.y = Math.sin(fly * Math.PI) * 1.4; P.banana.rotation.set(fly * 5, 0.4 + fly * 3, 0);
+    for (let i = 0; i < 3; i++) { const sp = ex(1.5 + i * 3.6, 0, 7.5 - (i % 2) * 1.2); const st = put(npcs[17 + i], sp, Math.atan2(bp.x - sp.x, bp.z - sp.z)); st.expr = down ? 'grin' : 'unimpressed'; st.armL = [-0.6, -0.9]; st.armR = [-0.6, -0.9]; if (down && i !== 1) { st.armR = [-2.4, -0.2]; st.bob = Math.abs(Math.sin(T * 9 + i)) * 0.25; } }
+    const fc = ease(seg(u, tsl, tsl + 0.6)), tx = lerp(4.0, 2.6, fc); camLerp([ex(tx + 1.5, 7.5, 33), ex(tx, lerp(3.4, 2.2, fc), 12.5), 40], [ex(tx + 1, 7.0, 31), ex(tx, lerp(3.4, 2.2, fc), 12.5), 40], ease(u / d));
+    const dn = seg(u, w(S, 'down'), w(S, 'down') + 0.5); aura(C.corny, lerp(850, 550, dn), { size: 1 }); delta(C.corny, -300, seg(u, w(S, 'down'), w(S, 'down') + 1.1));
+    if (u > tsl + 0.4 && u < tsl + 0.9) bigText('SLIP!', 640, 620, u - tsl - 0.4, '#ffe14d', 120, 0.08);
+    if (down) { const [x, y] = toScreen(headPt(C.corny, 0)); stars(x, y - 40); }
   };
   // 4: hit zero — a kid counts down and poofs out of existence
   SH[4] = (u, d, S) => {

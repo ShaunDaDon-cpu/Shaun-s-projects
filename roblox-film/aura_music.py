@@ -268,7 +268,10 @@ def murmur(d):
 for i in (2, 4, 6, 11, 14, 17, 20, 25, 26, 30): add(sfx, st(i), whoosh(0.35, 0.25), 0.5)
 add(sfx, st(1) + 1.2, twinkle(), 0.5)
 add(sfx, st(2) + shots[2]['dur'] * 0.0 + 0.75, ding(), 0.6)
-add(sfx, st(3) + 0.55, downer(), 0.8)
+def slide_whistle():
+    t = tt(0.4); f = 500 + 1300 * (t / 0.4) ** 1.5; return np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.35 * np.minimum(1, (0.4 - t) / 0.05)
+add(sfx, wt(3, 'corny') - 0.05, slide_whistle(), 0.8); add(sfx, wt(3, 'corny') + 0.4, thud(), 1.2)
+add(sfx, wt(3, 'down'), downer(), 0.8)
 add(sfx, wt(4, 'disappear'), pop(), 1.0)
 add(sfx, st(5) + 0.3, twinkle(), 0.4)
 add(sfx, st(6), twinkle(), 0.7); add(sfx, st(6), pad([mtof(n) for n in (72, 76, 79, 83)], shots[6]['dur'], 0.4), 0.3)
