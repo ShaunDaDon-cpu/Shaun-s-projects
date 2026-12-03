@@ -15,7 +15,7 @@ function shot(w, h, look, expr, camPos, tgt, fov, bg, yaw, pose) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(r.domElement, 0, 0); return cv;
 }
 const out = document.createElement('canvas'); out.width = 1600; out.height = 1500; const X = out.getContext('2d');
-X.drawImage(shot(800, 1100, BOB, 'grin', [0, 3.6, 15], [0, 3.3, 0], 30, '#7fc8ff', -0.3, (s) => { s.armL = [-0.9, 0.1]; s.armR = [-0.2, 0.2]; }), 0, 0);
+X.drawImage(shot(800, 1100, BOB, 'grin', [0, 4.0, 17], [0, 3.9, 0], 32, '#7fc8ff', -0.6, (s) => { s.armL = [-0.9, 0.1]; }), 0, 0);
 X.drawImage(shot(800, 1100, BOB, 'smug', [0.8, 5.0, 5.4], [0, 4.6, 0], 32, '#ffb347', -0.25), 800, 0);
 const ex = ['happy', 'shock', 'unimpressed', 'cry']; ex.forEach((e, i) => X.drawImage(shot(400, 400, BOB, e, [0.3, 4.85, 4.4], [0, 4.6, 0], 32, '#5a5440', -0.1), i * 400, 1100));
 X.font = '110px "Luckiest Guy"'; X.textAlign = 'center'; X.lineJoin = 'round'; X.lineWidth = 18; X.strokeStyle = '#000'; X.strokeText('BOB', 400, 140); X.fillStyle = '#ffe14d'; X.fillText('BOB', 400, 140);

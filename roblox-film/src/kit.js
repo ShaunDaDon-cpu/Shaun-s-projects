@@ -420,7 +420,8 @@ export class Char {
     if (o.longCoat) { const cm = mat(o.longCoat); for (const arm of [this.armL, this.armR]) { arm.add(box(1.06, 1.85, 1.08, cm, 0, -0.85, 0, 0.1)); arm.add(box(1.08, 0.28, 1.1, mat('#3a3d44'), 0, -1.65, 0, 0.06)); } for (const sx of [-0.5, 0.5]) { const flap = box(1.04, 1.3, 1.08, cm, 0, -0.6, 0, 0.08); this[sx < 0 ? 'legL' : 'legR'].add(flap); }
       this.upper.add(box(0.9, 1.9, 0.08, cm, -0.58, 1.0, 0.53, 0.02), box(0.9, 1.9, 0.08, cm, 0.58, 1.0, 0.53, 0.02), box(0.5, 0.35, 0.06, mat('#8a6a4a'), 0.5, 0.55, 0.58, 0.02), box(0.4, 0.35, 0.06, mat('#6a7a4a'), -0.55, 1.2, 0.58, 0.02)); }
     if (o.scarf) { const sm = new THREE.MeshStandardMaterial({ map: canvasTex(64, 256, (g2, w, h) => { for (let y = 0; y < h; y += 32) { g2.fillStyle = (y / 32) % 2 ? o.scarf[0] : o.scarf[1]; g2.fillRect(0, y, w, 32); } g2.fillStyle = 'rgba(255,255,255,0.15)'; g2.fillRect(0, 0, 6, h); }), roughness: 0.95 });
-      this.upper.add(box(2.1, 0.4, 1.15, sm, 0, 1.95, 0, 0.15)); const tail = box(0.42, 2.4, 0.12, sm, 0.35, 0.55, 0.62, 0.05); tail.rotation.z = 0.06; this.upper.add(tail); const tail2 = box(0.42, 1.8, 0.12, sm, -0.25, 0.85, 0.6, 0.05); tail2.rotation.z = -0.08; this.upper.add(tail2);
+      this.upper.add(box(2.1, 0.4, 1.15, sm, 0, 1.95, 0, 0.15)); const tail = box(0.42, 2.65, 0.12, sm, 0.3, 0.675, 0.62, 0.05); tail.rotation.z = 0.06; this.upper.add(tail); const tail2 = box(0.42, 2.05, 0.12, sm, -0.2, 0.975, 0.6, 0.05); tail2.rotation.z = -0.08; this.upper.add(tail2);
+      const knot = box(0.62, 0.42, 0.24, sm, 0.05, 1.8, 0.66, 0.1); knot.rotation.z = 0.12; this.upper.add(knot);
       for (let i = 0; i < 5; i++) { this.upper.add(box(0.05, 0.25, 0.05, o.scarf[1], 0.2 + i * 0.07, -0.77, 0.63, 0)); } }
 
     if (o.dirty) { const Z = 0.575, H = Math.PI / 2;
@@ -444,6 +445,19 @@ export class Char {
       splat(this.hair, -0.3, 1.25, 0.685, 0.3, 1); splat(this.hair, 0.4, 1.3, 0.685, 0.22, 2); splat(this.hair, -0.825, 0.95, 0.1, 0.4, 0, -H); splat(this.hair, 0.825, 0.7, -0.2, 0.35, 2, H); splat(this.hair, 0.2, 1.445, 0.1, 0.45, 1, 0, -H);
       // grubby beard
       if (o.bigBeard) { splat(this.neck, -0.44, 0.15, 0.695, 0.26, 0); splat(this.neck, 0.25, -0.3, 0.645, 0.36, 1); splat(this.neck, -0.25, -0.65, 0.645, 0.3, 2); splat(this.neck, 0.1, -1.0, 0.585, 0.3, 0); splat(this.neck, 0.44, 0.3, 0.695, 0.2, 2); } }
+    if (o.bindle) { // stick over the shoulder with a tied plaid bag on the end
+      const st = new THREE.Group(); const sm2 = mat('#7a5a3a', { roughness: 0.9 });
+      const L = 5.0, a = 0.06; const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, L, 8), sm2); stick.castShadow = true; st.add(stick);
+      const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.04, 0.45, 6), sm2); twig.position.set(0.1, 0.6, 0); twig.rotation.z = -0.7; st.add(twig);
+      st.position.set(0, -0.35 + Math.cos(a) * L * 0.5, 0.62 + Math.sin(a) * L * 0.5); st.rotation.x = a; this.handR.add(st);
+      const plaid = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#3b2a26'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(220,200,190,0.45)'; g.lineWidth = 1.5; for (let k = 0; k < w; k += 12) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, h); g.stroke(); g.beginPath(); g.moveTo(0, k); g.lineTo(w, k); g.stroke(); } g.strokeStyle = 'rgba(160,60,50,0.5)'; g.lineWidth = 3; for (let k = 6; k < w; k += 36) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, h); g.stroke(); g.beginPath(); g.moveTo(0, k); g.lineTo(w, k); g.stroke(); } });
+      plaid.wrapS = plaid.wrapT = THREE.RepeatWrapping; plaid.repeat.set(2, 2); const bm2 = new THREE.MeshStandardMaterial({ map: plaid, roughness: 0.95 });
+      const bag = new THREE.Group(); const body = new THREE.Mesh(new THREE.SphereGeometry(0.72, 18, 14), bm2); body.scale.set(1.15, 1.05, 1.0); body.position.y = -0.95; body.castShadow = true; bag.add(body);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.38, 0.45, 10), bm2); neck.position.y = -0.3; bag.add(neck);
+      for (const sx of [-1, 1]) { const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.42, 6), bm2); ear.position.set(sx * 0.16, 0.0, 0.05); ear.rotation.z = -sx * 0.7; bag.add(ear); }
+      const card = box(0.42, 0.5, 0.05, mat('#e8eef5'), -0.35, -0.38, 0.35, 0.02); card.rotation.set(-0.3, 0.2, 0.35); card.add(box(0.32, 0.3, 0.02, mat('#3f7fd6'), 0, 0.04, 0.03, 0.01)); bag.add(card);
+      const can = cyl(0.12, 0.12, 0.38, '#4a8fe0', 0.4, -0.4, 0.2, 10); can.rotation.z = -0.5; bag.add(can);
+      const pin = new THREE.Group(); pin.position.set(0, -0.35 + Math.cos(a) * L * 0.9, 0.62 + Math.sin(a) * L * 0.9); this.handR.add(pin); pin.add(bag); this.bindleBag = bag; }
     if (o.cup) { const cp = new THREE.Group(); cp.add(cyl(0.24, 0.18, 0.5, '#ffffff', 0, 0, 0, 14), cyl(0.245, 0.245, 0.14, '#2f6fdc', 0, -0.06, 0, 14)); cp.position.set(0, -0.05, 0.25); this.handL.add(cp); }
     if (o.bigBeard) { const bm = mat(o.bigBeard); const bd = new THREE.Group(); bd.add(box(1.2, 0.3, 0.42, bm, 0, 0.1, 0.48, 0.14), box(0.36, 0.5, 0.42, bm, -0.44, 0.22, 0.48, 0.12), box(0.36, 0.5, 0.42, bm, 0.44, 0.22, 0.48, 0.12), box(1.0, 0.8, 0.38, bm, 0, -0.42, 0.45, 0.2), box(0.7, 0.55, 0.32, bm, 0, -0.98, 0.42, 0.16)); for (const sx of [-1, 1]) { const mu = box(0.42, 0.12, 0.12, bm, sx * 0.2, 0.47, 0.64, 0.05); mu.rotation.z = -sx * 0.25; bd.add(mu); } for (let i = 0; i < 10; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 6), bm); t.position.set(-0.45 + i * 0.1, -1.1 - (i % 3) * 0.12, 0.45); t.rotation.set(Math.PI, 0, (i - 5) * 0.06); bd.add(t); } this.neck.add(bd); }
     if (o.rectGlasses) {
@@ -483,7 +497,7 @@ export class Char {
     this.reset();
   }
   reset() {
-    this.s = { expr: this.o.expr || 'smile', talk: false, old: this.o.old || 0, beard: this.o.beard ?? null, cane: this.o.cane || false, hunch: null, walk: 0, walkAmt: 0, armL: [0, 0], armR: [0, 0], headYaw: 0, headPitch: 0, headRoll: 0, bob: 0, tilt: 0 };
+    this.s = { expr: this.o.expr || 'smile', talk: false, old: this.o.old || 0, beard: this.o.beard ?? null, cane: this.o.cane || false, hunch: null, walk: 0, walkAmt: 0, armL: [0, 0], armR: this.o.bindle ? [-1.35, 0.12] : [0, 0], headYaw: 0, headPitch: 0, headRoll: 0, bob: 0, tilt: 0 };
     return this;
   }
   // apply state s each frame
@@ -507,9 +521,13 @@ export class Char {
     this.upper.rotation.z = s.tilt;
     this.armL.rotation.x = s.armL[0] - sway * 0.7; this.armL.rotation.z = -s.armL[1];
     this.armR.rotation.x = s.armR[0] + sway * 0.7; this.armR.rotation.z = s.armR[1];
+    if (this.o.bindle) this.armR.rotation.x = s.armR[0] + sway * 0.12;
     if (s.cane) { this.armR.rotation.x = -0.35 - hunch * 0.6 + sway * 0.2; this.armR.rotation.z = 0.12; this.cane.rotation.x = 0.35 + hunch * 0.6; }
     this.neck.rotation.set(s.headPitch - hunch * 0.6, s.headYaw, s.headRoll);
     this.group.position.y = (this.baseY || 0) + Math.abs(Math.sin(s.walk)) * 0.18 * s.walkAmt + s.bob;
+    if (this.bindleBag) { // keep the bag hanging straight down whatever the arm does, with a little swing
+      const q = this.upper.quaternion.clone().multiply(this.armR.quaternion).multiply(this.handR.quaternion).invert();
+      this.bindleBag.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(s.walk) * 0.15 * s.walkAmt, 0, Math.sin(s.walk * 0.5) * 0.08 * s.walkAmt))); }
   }
 }
 function buildHair(g, kind, m) {

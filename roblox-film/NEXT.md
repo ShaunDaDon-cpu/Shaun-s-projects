@@ -7,7 +7,7 @@
 
 ## Side character: Bob
 - Original lovable street guy (not based on any real person): wild white hair, scruffy grey stubble, long patched coat,
-  red/yellow striped scarf, coffee cup, bare feet. Defined in `roblox-film/src/cast.js` (`BOB`). Art: `bob/`.
+  red/yellow striped scarf, coffee cup, bindle over his right shoulder (stick + plaid bag; right arm defaults to holding it), bare feet. Defined in `roblox-film/src/cast.js` (`BOB`). Art: `bob/`.
 - Keep the jokes with Bob (funny, wise, secretly lucky), not about being homeless.
 
 ## Open decisions
