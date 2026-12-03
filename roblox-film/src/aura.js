@@ -367,22 +367,19 @@ export async function init(timing) {
   const npcAura = npcs.map((_, i) => [870, 2310, 15200, 640, 5100, 120, 9800, 3300, 42, 7700, 1900, 260][i % 12]);
 
   // fading: give a character its own materials so it can turn see-through
+  // fading: the frame is rendered with and without the character and the two are blended,
+  // so the whole body (hair included) turns evenly see-through instead of stacking transparent layers
   const fadeable = (c) => {
-    const list = [], lumps = [];
+    const torsoMeshes = [], all = [];
     c.group.traverse((o) => {
-      if (!o.isMesh || o.material === c.faceM) return;
+      if (!o.isMesh) return; all.push(o);
       let torso = false; for (let p = o.parent; p; p = p.parent) { if (p === c.armL || p === c.armR) torso = true; if (p === c.neck) { torso = false; break; } if (p === c.group) break; }
       if (o.parent === c.upper) torso = true;
-      const skin = o.material === c.skinM, hair = o.material === c.hairM;
-      if (Array.isArray(o.material)) { o.material = o.material.map((m) => m.clone()); o.material.forEach((m) => list.push({ m, base: m.opacity, tr: m.transparent, torso })); return; }
-      if (hair && o.geometry.type === 'IcosahedronGeometry') { lumps.push(o); }
-      o.material = o.material.clone(); list.push({ m: o.material, base: o.material.opacity, tr: o.material.transparent, torso: torso && !skin, hair });
+      if (torso && o.material !== c.skinM) torsoMeshes.push(o);
     });
-    c.fadeList = list; c.fade = (a, torsoA = a) => {
-      for (const f of list) { const k = f.torso ? torsoA : f.hair && a < 1 ? a * 0.9 : a; f.m.opacity = f.base * k; f.m.transparent = f.tr || k < 0.999; f.m.depthWrite = k > 0.6; }
-      lumps.forEach((l) => (l.visible = a > 0.7));
-      c.faceM.opacity = a; c.group.traverse((o) => { if (o.isMesh) o.castShadow = a > 0.5; });
-    };
+    c.fadeA = 1; c.fadeT = 1;
+    c.fade = (a, torsoA = a) => { c.fadeA = a; c.fadeT = torsoA; all.forEach((o) => (o.castShadow = a > 0.5)); };
+    c.onlyTorso = (on) => { const keep = new Set(torsoMeshes); all.forEach((o) => { if (!keep.has(o)) o.visible = !on; }); };
   };
   fadeable(C.sean); fadeable(C.gone);
 
@@ -880,8 +877,19 @@ export async function init(timing) {
     const tgt = cam.userData.target || V(0, 0, 0); const ext2 = clamp(cam.position.distanceTo(tgt) * 1.2, 25, 170);
     sun.position.set(tgt.x + 40, tgt.y + 70, tgt.z + 35); sun.target.position.copy(tgt);
     const sc2 = sun.shadow.camera; sc2.left = sc2.bottom = -ext2; sc2.right = sc2.top = ext2; sc2.near = 1; sc2.far = 300; sc2.updateProjectionMatrix();
-    renderer.render(scene, cam);
-    X.drawImage(glc, 0, 0, W_OUT, H_OUT);
+    const faders = [C.sean, C.gone].filter((c) => used.has(c) && c.group.visible && c.fadeA < 0.999);
+    if (!faders.length) { renderer.render(scene, cam); X.drawImage(glc, 0, 0, W_OUT, H_OUT); }
+    else {
+      faders.forEach((c) => (c.group.visible = false));
+      renderer.render(scene, cam); X.drawImage(glc, 0, 0, W_OUT, H_OUT);
+      for (const c of faders) {
+        c.group.visible = true;
+        if (Math.abs(c.fadeT - c.fadeA) > 0.01) { c.onlyTorso(true); renderer.render(scene, cam); X.globalAlpha = c.fadeT; X.drawImage(glc, 0, 0, W_OUT, H_OUT); c.onlyTorso(false); }
+        renderer.render(scene, cam); X.globalAlpha = c.fadeA; X.drawImage(glc, 0, 0, W_OUT, H_OUT); X.globalAlpha = 1;
+        c.group.visible = false;
+      }
+      faders.forEach((c) => (c.group.visible = true));
+    }
     const vg = X.createRadialGradient(W_OUT / 2, H_OUT / 2, H_OUT * 0.35, W_OUT / 2, H_OUT / 2, H_OUT * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.25)'); X.fillStyle = vg; X.fillRect(0, 0, W_OUT, H_OUT);
     OV.forEach((f) => f());
     drawCaption(si, t);
