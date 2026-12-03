@@ -1,5 +1,10 @@
 # Next up (saved for later)
 
+## Main character: Sean (locked in)
+- Look is defined once in `roblox-film/src/cast.js` (`SEAN`) and reused in every video.
+- Coily black hair, black rectangular glasses with silver hinges, toon face (signature: unimpressed side-eye + grimace), black knit tee.
+- Art: `sean/` (character sheet + 3 profile pics).
+
 ## Open decisions
 - **Leo's new look:** not picked yet. Options are on `leo-looks-black.png` (A Fade, B Afro, C Twists,
   D Curls, E Fade + Gamer, F Afro + Star). All characters now have square heads.

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 await document.fonts.load('100px "Luckiest Guy"');
 const { Char, canvasTex } = await import('./src/kit.js');
-const HERO = { skin: '#6b4026', shirt: '#1c1c1e', decal: 'knit', pants: '#232326', hair: 'coils', hairColor: '#141414', shoes: '#f4f4f4', rectGlasses: true, faceStyle: 'toon', expr: 'unimpressed' };
+const { SEAN: HERO } = await import('./src/cast.js');
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true;
 function shot(w, h, expr, camPos, look, fov, bg, yaw = -0.35, roll = 0.1) {
   r.setSize(w, h); const sc = new THREE.Scene(); sc.background = new THREE.Color(bg);
