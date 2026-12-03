@@ -268,6 +268,25 @@ export function faceTex(expr, open, old, skin, style = null, eyeColor = '#2fae6a
   return t;
 }
 
+
+// ---------- dirt splats (irregular brown blotches on flat planes) ----------
+const dirtTexes = [];
+function dirtTex(i) {
+  if (!dirtTexes[i]) {
+    let seed = 7 + i * 31; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    dirtTexes[i] = canvasTex(128, 128, (g, w, h) => {
+      const cols = ['rgba(74,52,30,0.85)', 'rgba(96,70,40,0.8)', 'rgba(55,42,28,0.75)'];
+      for (let k = 0; k < 9; k++) { g.fillStyle = cols[k % 3]; g.beginPath();
+        g.ellipse(64 + (rnd() - 0.5) * 60, 64 + (rnd() - 0.5) * 60, 10 + rnd() * 22, 8 + rnd() * 18, rnd() * 3, 0, Math.PI * 2); g.fill(); }
+      for (let k = 0; k < 14; k++) { g.fillStyle = cols[k % 3]; g.beginPath(); g.arc(64 + (rnd() - 0.5) * 110, 64 + (rnd() - 0.5) * 110, 2 + rnd() * 5, 0, Math.PI * 2); g.fill(); }
+    });
+  }
+  return dirtTexes[i];
+}
+function splat(parent, x, y, z, size, i = 0, ry = 0) {
+  const m = new THREE.MeshStandardMaterial({ map: dirtTex(i % 3), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m); pl.position.set(x, y, z); pl.rotation.set(0, ry, (i * 1.7) % 6.28); pl.renderOrder = 5; parent.add(pl); return pl;
+}
 // ---------- torso decals ----------
 export function shirtTex(kind, color) {
   return canvasTex(256, 256, (g, W, H) => {
@@ -374,6 +393,19 @@ export class Char {
     if (o.scarf) { const sm = new THREE.MeshStandardMaterial({ map: canvasTex(64, 256, (g2, w, h) => { for (let y = 0; y < h; y += 32) { g2.fillStyle = (y / 32) % 2 ? o.scarf[0] : o.scarf[1]; g2.fillRect(0, y, w, 32); } g2.fillStyle = 'rgba(255,255,255,0.15)'; g2.fillRect(0, 0, 6, h); }), roughness: 0.95 });
       this.upper.add(box(2.1, 0.4, 1.15, sm, 0, 1.95, 0, 0.15)); const tail = box(0.42, 2.4, 0.12, sm, 0.35, 0.55, 0.62, 0.05); tail.rotation.z = 0.06; this.upper.add(tail); const tail2 = box(0.42, 1.8, 0.12, sm, -0.25, 0.85, 0.6, 0.05); tail2.rotation.z = -0.08; this.upper.add(tail2);
       for (let i = 0; i < 5; i++) { this.upper.add(box(0.05, 0.25, 0.05, o.scarf[1], 0.2 + i * 0.07, -0.77, 0.63, 0)); } }
+
+    if (o.dirty) { const Z = 0.575, H = Math.PI / 2;
+      // coat front panels + shirt
+      splat(this.upper, -0.7, 0.35, Z, 0.55, 0); splat(this.upper, 0.75, 1.55, Z, 0.4, 1); splat(this.upper, -0.45, 1.7, Z, 0.3, 2); splat(this.upper, 0.05, 0.6, 0.51, 0.35, 1); splat(this.upper, 0.62, 0.15, Z, 0.35, 2);
+      // back of coat
+      splat(this.upper, 0.4, 0.8, -0.505, 0.6, 0, Math.PI); splat(this.upper, -0.5, 1.5, -0.505, 0.4, 2, Math.PI);
+      // sleeves (front + outer side)
+      splat(this.armL, 0.1, -0.5, 0.545, 0.4, 1); splat(this.armR, -0.15, -1.2, 0.545, 0.45, 0); splat(this.armL, -0.535, -1.1, 0, 0.5, 2, -H); splat(this.armR, 0.535, -0.4, 0, 0.45, 1, H);
+      // coat flaps + muddy pant cuffs + dirty feet
+      splat(this.legL, 0.15, -0.9, 0.545, 0.45, 2); splat(this.legR, -0.1, -0.35, 0.545, 0.35, 0);
+      for (const [lg, k] of [[this.legL, 0], [this.legR, 1]]) { splat(lg, (k ? 0.2 : -0.2), -1.45, 0.505, 0.5, k + 1); splat(lg, 0, -1.6, 0.505, 0.6, k); splat(lg, (k ? -0.15 : 0.2), -1.83, 0.585, 0.4, 2); splat(lg, k ? 0.495 : -0.495, -1.5, 0, 0.55, k, k ? H : -H); }
+      // smudge on the cheek
+      splat(this.neck, 0.4, 0.56, 0.612, 0.17, 2); }
     if (o.cup) { const cp = new THREE.Group(); cp.add(cyl(0.24, 0.18, 0.5, '#ffffff', 0, 0, 0, 14), cyl(0.245, 0.245, 0.14, '#2f6fdc', 0, -0.06, 0, 14)); cp.position.set(0, -0.05, 0.25); this.handL.add(cp); }
     if (o.bigBeard) { const bm = mat(o.bigBeard); const bd = new THREE.Group(); bd.add(box(1.2, 0.3, 0.42, bm, 0, 0.1, 0.48, 0.14), box(0.36, 0.5, 0.42, bm, -0.44, 0.22, 0.48, 0.12), box(0.36, 0.5, 0.42, bm, 0.44, 0.22, 0.48, 0.12), box(1.0, 0.8, 0.38, bm, 0, -0.42, 0.45, 0.2), box(0.7, 0.55, 0.32, bm, 0, -0.98, 0.42, 0.16)); for (const sx of [-1, 1]) { const mu = box(0.42, 0.12, 0.12, bm, sx * 0.2, 0.47, 0.64, 0.05); mu.rotation.z = -sx * 0.25; bd.add(mu); } for (let i = 0; i < 10; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 6), bm); t.position.set(-0.45 + i * 0.1, -1.1 - (i % 3) * 0.12, 0.45); t.rotation.set(Math.PI, 0, (i - 5) * 0.06); bd.add(t); } this.neck.add(bd); }
     if (o.rectGlasses) {
