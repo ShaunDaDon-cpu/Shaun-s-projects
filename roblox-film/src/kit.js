@@ -154,6 +154,8 @@ function toonFace(expr, open, skin, extras = '') {
       closed: { lid: 1.0, look: 0, bL: 0, bR: 0, tilt: 0, m: 'flat' },
       crazy: { lid: 0.0, look: 0, bL: 36, bR: -4, tilt: 0, m: 'teeth', crazy: true },
       rant: { lid: 0.0, look: 0, bL: 34, bR: 30, tilt: 14, m: 'yell', crazy: true },
+      toowide: { lid: 0.0, look: 0, bL: 16, bR: 16, tilt: 0, m: 'wide', stare: true }, // replacement: unblinking pinprick stare, smile ear to ear
+      hollow: { lid: 0.1, look: 0, bL: 4, bR: 4, tilt: -6, m: 'flat', stare: true },
     }[expr] || { lid: 0.45, look: 6, bL: 0, bR: 0, tilt: 0, m: 'flat' };
     // eyes
     for (const sd of [-1, 1]) {
@@ -167,8 +169,9 @@ function toonFace(expr, open, skin, extras = '') {
       g.save(); g.beginPath(); g.ellipse(x, ey, rx, ry, 0, 0, 7); g.clip();
       g.fillStyle = '#f7f7f2'; g.fillRect(x - rx, ey - ry, rx * 2, ry * 2);
       if (extras.includes('amber')) { const gx = x + P.look * 1.3; const gl = g.createRadialGradient(gx, ey + 6, 4, gx, ey + 6, 46); gl.addColorStop(0, '#fff3a0'); gl.addColorStop(0.45, '#ffb21e'); gl.addColorStop(1, '#c46a00'); g.fillStyle = gl; g.beginPath(); g.ellipse(gx, ey + 6, 40, 44, 0, 0, 7); g.fill(); g.fillStyle = '#1a0d00'; g.beginPath(); g.ellipse(gx, ey + 6, 13, 26, 0, 0, 7); g.fill(); }
+      else if (P.stare) { g.fillStyle = '#0d0d0d'; g.beginPath(); g.arc(x, ey + 4, 13, 0, 7); g.fill(); }
       else { g.fillStyle = '#0d0d0d'; g.beginPath(); g.ellipse(x + P.look * 1.3, ey + 6, 40, 44, 0, 0, 7); g.fill(); }
-      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x + P.look * 1.3 + 13, ey - 6, 9, 10, 0, 0, 7); g.fill();
+      if (!P.stare) { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(x + P.look * 1.3 + 13, ey - 6, 9, 10, 0, 0, 7); g.fill(); }
       // heavy upper lid in skin colour
       const lidY = ey - ry + P.lid * ry * 1.6;
       g.fillStyle = skin; g.fillRect(x - rx - 2, ey - ry - 2, rx * 2 + 4, lidY - (ey - ry) + 2);
@@ -189,7 +192,8 @@ function toonFace(expr, open, skin, extras = '') {
     // mouth
     g.strokeStyle = '#0d0d0d'; g.lineWidth = 9;
     const teeth = (w2, h2, off = 0) => { g.save(); g.translate(cx + off, my); g.fillStyle = '#0d0d0d'; roundRect(g, -w2 / 2, -h2 / 2, w2, h2, h2 / 2); g.fill(); g.fillStyle = '#f4f4f0'; roundRect(g, -w2 / 2 + 8, -h2 / 2 + 7, w2 - 16, h2 - 14, (h2 - 14) / 2); g.fill(); g.fillStyle = '#0d0d0d'; g.fillRect(-w2 / 2 + 8, -2, w2 - 16, 5); g.restore(); };
-    const m = open && !['o', 'wail', 'yell'].includes(P.m) ? 'talk' : P.m;
+    const m = open && !['o', 'wail', 'yell', 'wide'].includes(P.m) ? 'talk' : P.m;
+    if (m === 'wide') { const hh = open ? 70 : 44; g.save(); g.fillStyle = '#0d0d0d'; g.beginPath(); g.moveTo(cx - 205, my - 70); g.quadraticCurveTo(cx, my + hh * 1.9, cx + 205, my - 70); g.quadraticCurveTo(cx, my + hh * 0.2, cx - 205, my - 70); g.fill(); g.fillStyle = '#f4f4f0'; g.beginPath(); g.moveTo(cx - 180, my - 58); g.quadraticCurveTo(cx, my + hh * 1.3, cx + 180, my - 58); g.quadraticCurveTo(cx, my + hh * 0.45, cx - 180, my - 58); g.fill(); g.strokeStyle = '#0d0d0d'; g.lineWidth = 4; for (let k = -6; k <= 6; k++) { const tx = cx + k * 26; g.beginPath(); g.moveTo(tx, my - 40 + Math.abs(k) * -2); g.lineTo(tx, my + hh * 0.9 - k * k * 1.6); g.stroke(); } g.restore(); }
     if (m === 'grimace') teeth(130, 52, 8);
     else if (m === 'teeth') { g.save(); g.fillStyle = '#0d0d0d'; g.beginPath(); g.moveTo(cx - 80, my - 18); g.quadraticCurveTo(cx, my + 60, cx + 80, my - 18); g.closePath(); g.fill(); g.fillStyle = '#f4f4f0'; g.beginPath(); g.moveTo(cx - 66, my - 10); g.quadraticCurveTo(cx, my + 14, cx + 66, my - 10); g.closePath(); g.fill(); g.restore(); }
     else if (m === 'talk') { g.fillStyle = '#0d0d0d'; roundRect(g, cx - 52, my - 24, 104, 60, 26); g.fill(); g.fillStyle = '#f4f4f0'; g.fillRect(cx - 40, my - 18, 80, 12); g.fillStyle = '#c2495a'; g.beginPath(); g.ellipse(cx, my + 24, 30, 10, 0, 0, 7); g.fill(); }

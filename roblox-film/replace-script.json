@@ -1,0 +1,39 @@
+{
+ "voices": {
+  "N": {"sid": 459, "len": 0.92, "fx": "asetrate=22050*0.94,aresample=22050,atempo=1.08"},
+  "FAKEDAD": {"sid": 400, "len": 0.95, "fx": "asetrate=22050*0.95,aresample=22050,atempo=1.05,volume=1.2"},
+  "REALDAD": {"sid": 400, "len": 1.15, "fx": "asetrate=22050*0.88,aresample=22050,atempo=1.12,highpass=f=350,lowpass=f=5000,volume=0.9"},
+  "MOM": {"sid": 18, "len": 1.05, "fx": "asetrate=22050*1.02,aresample=22050,atempo=0.98"}
+ },
+ "shots": [
+  {"id": 1, "who": "N", "text": "In my town, if you miss one day of work, someone replaces you.", "hl": ["one", "day", "replaces"], "pad": 0.5},
+  {"id": 2, "who": "N", "text": "Not your job. Your whole life.", "hl": ["whole", "life"], "pad": 0.5},
+  {"id": 3, "who": "N", "text": "They get your house. Your name. Your family.", "hl": ["house", "name", "family"], "pad": 0.4},
+  {"id": 4, "who": "N", "text": "And nobody notices.", "hl": ["nobody"], "pad": 0.7},
+  {"id": 5, "who": "N", "text": "So nobody here ever calls in sick.", "hl": ["sick"], "pad": 0.3},
+  {"id": 6, "who": "N", "text": "The baker works with a fever.", "hl": ["fever"], "pad": 0.4},
+  {"id": 7, "who": "N", "text": "The mailman delivers with a broken leg.", "hl": ["broken", "leg"], "pad": 0.4},
+  {"id": 8, "who": "N", "text": "Kids go to school even on their birthdays.", "hl": ["birthdays"], "pad": 0.6},
+  {"id": 9, "who": "N", "text": "But last week, my dad stayed home to take care of me.", "hl": ["stayed", "home"], "pad": 0.6},
+  {"id": 10, "who": "N", "text": "The next morning, a man was making pancakes in our kitchen.", "hl": ["pancakes"], "pad": 0.4},
+  {"id": 11, "who": "N", "text": "He had my dad's face. And my dad's voice.", "hl": ["face", "voice"], "pad": 0.4},
+  {"id": 12, "who": "FAKEDAD", "text": "Morning, champ!", "hl": ["champ"], "pad": 0.7},
+  {"id": 13, "who": "N", "text": "Mom kissed him goodbye like nothing was wrong.", "hl": ["nothing"], "pad": 0.4},
+  {"id": 14, "who": "N", "text": "But he put syrup on his eggs.", "hl": ["syrup", "eggs"], "pad": 0.3},
+  {"id": 15, "who": "N", "text": "My dad HATES syrup.", "hl": ["hates"], "say": "My dad hates syrup.", "pad": 1.0},
+  {"id": 16, "who": "N", "text": "So I skipped school to find my real dad.", "hl": ["real", "dad"], "pad": 0.4},
+  {"id": 17, "who": "N", "text": "I followed the delivery truck that brings the new people.", "hl": ["new", "people"], "pad": 0.9},
+  {"id": 18, "who": "N", "text": "It drove to a factory at the edge of town.", "hl": ["factory"], "pad": 0.5},
+  {"id": 19, "who": "N", "text": "Inside, hundreds of workers were building people.", "hl": ["building", "people"], "pad": 0.4},
+  {"id": 20, "who": "N", "text": "Arms. Faces. Smiles.", "hl": ["arms", "faces", "smiles"], "pad": 0.5},
+  {"id": 21, "who": "N", "text": "And every worker was someone who missed a day.", "hl": ["missed"], "pad": 0.6},
+  {"id": 22, "who": "N", "text": "My dad was there... painting a face.", "hl": ["painting"], "say": "My dad was there. Painting a face.", "pad": 0.5},
+  {"id": 23, "who": "REALDAD", "text": "Go home. Now.", "hl": ["now"], "pad": 1.0},
+  {"id": 24, "who": "N", "text": "Then I understood.", "hl": ["understood"], "pad": 0.4},
+  {"id": 25, "who": "N", "text": "The town doesn't replace you to punish you.", "hl": ["punish"], "pad": 0.3},
+  {"id": 26, "who": "N", "text": "It replaces you because the factory needs workers.", "hl": ["needs", "workers"], "pad": 0.6},
+  {"id": 27, "who": "N", "text": "I ran all the way home.", "hl": ["ran"], "pad": 0.4},
+  {"id": 28, "who": "N", "text": "Through the window, I saw a boy at the dinner table... wearing my clothes.", "hl": ["my", "clothes"], "say": "Through the window, I saw a boy at the dinner table. Wearing my clothes.", "pad": 0.7},
+  {"id": 29, "who": "MOM", "text": "There you are, sweetie.", "hl": ["sweetie"], "pad": 5.0}
+ ]
+}
