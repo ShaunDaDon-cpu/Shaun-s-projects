@@ -554,14 +554,8 @@ export async function init(timing) {
     place(cart, cx + 1.2, 0, cz + 2.6, 0.9); cart.userData.bad.rotation.y = 0.9;
     const sp = ex(cx + 3.6, 0, cz - 0.35); const s = put(SEAN, sp, Math.atan2(cam0.x - sp.x, cam0.z - sp.z) - 0.25);
     s.expr = 'smug'; s.armR = [-1.3, 0.35]; s.armL = [-0.15, 0.2]; s.headYaw = 0.25; s.tilt = 0.05;
-    camSet(cam0, ex(cx - 4, 4.2, cz), 44);
-    ov(() => {
-      txt('MY WHIP', W_OUT / 2, 250, 190, '#ffe14d', '#000', 0.2);
-      txt('IS A', W_OUT / 2, 400, 110, '#ffffff', '#000', 0.22);
-      X.save(); X.translate(W_OUT / 2, 545); X.rotate(-0.04); txt('SHOPPING CART', 0, 0, 132, '#ff4f6d', '#000', 0.2); X.restore();
-    });
+    camSet(cam0, ex(cx - 3, 3.3, cz - 0.4), 36);
     const [ax, ay] = scr(V(cx + 0.6, 3.4, cz)); ov(() => { X.save(); X.translate(ax + 150, ay - 190); X.rotate(2.25); X.fillStyle = '#ffe14d'; X.strokeStyle = '#000'; X.lineWidth = 12; X.beginPath(); X.moveTo(0, -36); X.lineTo(90, -36); X.lineTo(90, -80); X.lineTo(170, 0); X.lineTo(90, 80); X.lineTo(90, 36); X.lineTo(0, 36); X.closePath(); X.stroke(); X.fill(); X.restore(); });
-    for (let i = 0; i < 4; i++) sparkle(90 + i * 150, 660 + (i % 2) * 50, 28, i * 1.3);
     vignette(0.35);
   };
   const SEAN = C.sean;
