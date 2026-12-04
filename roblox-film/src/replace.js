@@ -60,10 +60,12 @@ export async function init(timing) {
   // ================= THE TOWN around the school (blocky pastel city) =================
   function buildTown(parent) {
     const town = new THREE.Group(); parent.add(town);
-    const winT = rep(canvasTex(128, 128, (g, w) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, w); g.fillStyle = '#7f95ab'; g.fillRect(26, 34, 76, 54); g.fillStyle = '#a9bdd0'; g.fillRect(26, 34, 76, 18); g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(22, 88, 84, 6); }), 1, 1);
+    const lit = [1, 1, 0, 1], wcol = ['#ffc468', '#ffb050', '#3a4458', '#ffd890'];
+    const winT = rep(canvasTex(128, 128, (g, w) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, w); for (let k = 0; k < 4; k++) { const x = (k % 2) * 64, y = Math.floor(k / 2) * 64; g.fillStyle = wcol[k]; g.fillRect(x + 14, y + 16, 36, 30); g.fillStyle = 'rgba(0,0,0,0.15)'; g.fillRect(x + 12, y + 46, 40, 4); } }), 1, 1);
+    const winE = rep(canvasTex(128, 128, (g, w) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, w); for (let k = 0; k < 4; k++) if (lit[k]) { const x = (k % 2) * 64, y = Math.floor(k / 2) * 64; g.fillStyle = wcol[k]; g.fillRect(x + 14, y + 16, 36, 30); } }), 1, 1);
     const PAL = ['#f4b8b8', '#f3e9a6', '#c8b6ee', '#bfe3c6', '#b9d3ee', '#f6d0a8', '#e6e6ea', '#8f86c8', '#f7c6d9'];
-    const wallM = PAL.map((c) => new THREE.MeshStandardMaterial({ color: c, map: winT, roughness: 0.85 }));
-    const towerM = new THREE.MeshStandardMaterial({ color: '#eef3fa', map: winT, roughness: 0.6, emissive: '#3a4a60', emissiveIntensity: 0.12 });
+    const wallM = PAL.map((c) => new THREE.MeshStandardMaterial({ color: c, map: winT, roughness: 0.85, emissive: '#ffffff', emissiveMap: winE, emissiveIntensity: 1.3 }));
+    const towerM = new THREE.MeshStandardMaterial({ color: '#c8ccd8', map: winT, roughness: 0.6, emissive: '#ffffff', emissiveMap: winE, emissiveIntensity: 1.1 });
     const roofM = mat('#6c6f78'), roofEdge = mat('#e9e6df'), road = mat('#24242a', { roughness: 0.9 }), line = mat('#f4f4f0'), walk = mat('#cfcdc6'), green = mat('#5aa04a'), dark = mat('#2e3a2a');
     const B = (w, h, d, m, x, y, z, ry = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof m === 'string' ? mat(m) : m); b.position.set(x, y, z); b.rotation.y = ry; town.add(b); return b; };
     // box whose window texture repeats every 4 units
@@ -90,7 +92,7 @@ export async function init(timing) {
       for (const [lw, ld, lx, lz] of [[w, 0.5, cx, z0 + 0.6], [w, 0.5, cx, z1 - 0.6], [0.5, d, x0 + 0.6, cz], [0.5, d, x1 - 0.6, cz]]) B(lw, 0.08, ld, line, lx, 0.07, lz);
       if (i === 1 && j === 1) continue;  // the school's own block
       B(w - 2, 0.3, d - 2, walk, cx, 0.15, cz);
-      const kind = { '1,0': 'towers', '2,0': 'hospital', '2,2': 'park', '0,2': 'cemetery' }[i + ',' + j] || 'mixed';
+      const kind = { '1,0': 'towers', '2,0': 'hospital', '2,2': 'park', '0,2': 'cemetery', '1,2': 'street' }[i + ',' + j] || 'mixed';
       if (kind === 'mixed') {
         for (let gx = x0 + 18; gx < x1 - 12; gx += 30) for (let gz = z0 + 18; gz < z1 - 12; gz += 30) {
           const q = r(); if (q < 0.15) { tree(gx, gz, 1.2); tree(gx + 8, gz + 6, 1); continue; }
@@ -148,7 +150,7 @@ export async function init(timing) {
   const SKY2 = { gloom: sky([[0, '#0e1222'], [0.55, '#232a40'], [0.85, '#3a3a4e'], [1, '#4a4250']]), fdusk: sky([[0, '#2a2140'], [0.5, '#7a3a4a'], [0.8, '#c8603a'], [1, '#e8904a']]) };
   const mood2 = (m) => {
     if (m === 'factory') { scene.background = new THREE.Color('#0e0806'); sun.color.set('#ff8a40'); sun.intensity = 0.35; hemi.color.set('#ff9a50'); hemi.groundColor.set('#1a0e08'); hemi.intensity = 0.6; scene.fog.color.set('#1a0d06'); scene.fog.near = 40; scene.fog.far = 170; }
-    else if (m === 'gloom') { scene.background = SKY2.gloom; sun.color.set('#8a9ac8'); sun.intensity = 0.45; hemi.color.set('#5a6a90'); hemi.groundColor.set('#14141c'); hemi.intensity = 0.5; scene.fog.color.set('#262b3c'); scene.fog.near = 25; scene.fog.far = 160; W.winM.emissiveIntensity = 2.6; W.lampM.emissiveIntensity = 2.2; }
+    else if (m === 'gloom') { W.street.forEach((l) => (l.intensity = 55)); scene.background = SKY2.gloom; sun.color.set('#8a9ac8'); sun.intensity = 0.45; hemi.color.set('#5a6a90'); hemi.groundColor.set('#14141c'); hemi.intensity = 0.5; scene.fog.color.set('#262b3c'); scene.fog.near = 25; scene.fog.far = 160; W.winM.emissiveIntensity = 2.6; W.lampM.emissiveIntensity = 2.2; }
     else if (m === 'fdusk') { scene.background = SKY2.fdusk; sun.color.set('#ff8a5a'); sun.intensity = 1.3; hemi.color.set('#c07a8a'); hemi.groundColor.set('#3a2a2a'); hemi.intensity = 1.0; scene.fog.color.set('#8a4a4a'); scene.fog.near = 60; scene.fog.far = 300; }
     else mood(m);
   };
@@ -187,19 +189,56 @@ export async function init(timing) {
     const bak = shop(-60, 42, 16, 11, 12, '#f6c6d4', 'BAKERY', '#c0392b', '#ffffff', '#e8607a');
     for (let k = 0; k < 5; k++) bak.add(box(0.9, 0.5, 0.6, '#d9944a', -5.6 + k * 0.85, 1.6, 0.3, 0.2));
     shop(-40, 42, 14, 10, 12, '#9aa8c0', 'POST OFFICE', '#1f3b5c', '#ffffff', '#3a5a9a');
-    const house = (x, z, col, roofCol, shut) => {
-      const g = new THREE.Group(); g.position.set(x, 0, z); T2.add(g);
-      g.add(tbox(14, 8, 12, sidingM(col), 0, 4, -6), box(14.4, 0.8, 12.4, '#7a7570', 0, 0.4, -6, 0.03));
-      for (const sx of [-1, 1]) g.add(box(0.45, 8, 0.45, '#f4f1e6', sx * 7, 4, 0.02, 0.03));
-      for (const sd of [-1, 1]) { const r = tbox(15, 0.5, 7.8, shingleM(roofCol), 0, 10.1, -6 + sd * 3.1, 2); r.rotation.x = sd * 0.6; g.add(r); }
-      for (const zz of [0, -12]) { const sh2 = new THREE.Shape(); sh2.moveTo(-7, 0); sh2.lineTo(7, 0); sh2.lineTo(0, 4.1); sh2.closePath(); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh2, { depth: 0.3, bevelEnabled: false }), mat(col)); m.position.set(0, 8, zz - 0.15); g.add(m); }
-      g.add(box(1.4, 3.6, 1.4, '#7a4a3a', 4, 11.4, -8, 0.05));
-      g.add(box(2.6, 5.2, 0.25, '#5a3a2a', -3, 2.6, 0.08, 0.03), box(3.2, 0.3, 0.4, '#f4f1e6', -3, 5.35, 0.1, 0.03), box(0.2, 0.2, 0.3, '#e8c34a', -2.1, 2.6, 0.25, 0.02));
-      { const tr = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), W.winM); tr.position.set(-3, 4.2, 0.23); g.add(tr); }
-      g.add(box(3.6, 0.3, 2.2, '#9a948a', -3, 0.15, 1.1, 0.03));
-      windowAt(g, 3.3, 4.4, 0.08, 3.2, 2.6, shut); windowAt(g, -5.8, 4.4, 0.08, 1.4, 2.2);
+    // every house different: width, depth, stories, roof style, colours, porch, garage -- all with warm lit windows
+    const house = (x, z, o) => {
+      const { w = 14, d = 12, st = 1, col, roofCol = '#4a3e3a', shut, roof = 'side', ry = 0, doorX = -3, ww = 2.4, wh = 2.6, garage = null, porch = false, chim = true } = o;
+      const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; T2.add(g);
+      const SH = 6.4, h = 0.8 + st * SH;
+      g.add(tbox(w, h, d, sidingM(col), 0, h / 2, -d / 2), box(w + 0.4, 0.8, d + 0.4, '#6a6560', 0, 0.4, -d / 2, 0.03));
+      for (const sx of [-1, 1]) g.add(box(0.45, h, 0.45, '#f4f1e6', sx * w / 2, h / 2, 0.02, 0.03));
+      if (st > 1) g.add(box(w + 0.2, 0.35, 0.35, '#f4f1e6', 0, 0.8 + SH, 0.05, 0.03));
+      if (roof === 'side') {
+        const rise = d * 0.34, run = d / 2 + 0.4, L = Math.hypot(run, rise) + 0.3, ang = Math.atan2(rise, run);
+        for (const sd of [-1, 1]) { const r = tbox(w + 1, 0.5, L, shingleM(roofCol), 0, h + rise / 2, -d / 2 + sd * run / 2, 2); r.rotation.x = sd * ang; g.add(r); }
+        for (const sx of [-1, 1]) { const sh2 = new THREE.Shape(); sh2.moveTo(-d / 2, 0); sh2.lineTo(d / 2, 0); sh2.lineTo(0, rise); sh2.closePath(); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh2, { depth: 0.3, bevelEnabled: false }), mat(col)); m.rotation.y = Math.PI / 2; m.position.set(sx * w / 2 - 0.15, h, -d / 2); g.add(m); }
+        if (chim) g.add(box(1.4, rise + 2, 1.4, '#7a4a3a', w * 0.28, h + rise / 2 + 0.6, -d * 0.7, 0.05));
+      } else if (roof === 'front') {
+        const rise = w * 0.32, run = w / 2 + 0.4, L = Math.hypot(run, rise) + 0.3, ang = Math.atan2(rise, run);
+        for (const sd of [-1, 1]) { const r = tbox(L, 0.5, d + 1, shingleM(roofCol), sd * run / 2, h + rise / 2, -d / 2, 2); r.rotation.z = -sd * ang; g.add(r); }
+        for (const zz of [0.05, -d - 0.35]) { const sh2 = new THREE.Shape(); sh2.moveTo(-w / 2, 0); sh2.lineTo(w / 2, 0); sh2.lineTo(0, rise); sh2.closePath(); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh2, { depth: 0.3, bevelEnabled: false }), mat(col)); m.position.set(0, h, zz - 0.3); g.add(m); }
+        windowAt(g, 0, h + rise * 0.38, 0.08, 1.3, 1.3);
+      } else { g.add(box(w + 0.6, 0.7, d + 0.6, '#3a3a40', 0, h + 0.35, -d / 2, 0.03), box(w + 0.8, 0.3, 0.5, '#f4f1e6', 0, h + 0.75, 0.1, 0.03)); }
+      // door (+ glowing transom), step, optional porch roof
+      g.add(box(2.6, 5.2, 0.25, '#4a2e22', doorX, 3.4, 0.08, 0.03), box(3.2, 0.3, 0.4, '#f4f1e6', doorX, 6.15, 0.1, 0.03), box(0.2, 0.2, 0.3, '#e8c34a', doorX + 0.9, 3.4, 0.25, 0.02));
+      { const tr = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), W.winM); tr.position.set(doorX, 5.5, 0.23); g.add(tr); }
+      g.add(box(3.6, 0.8, 2.2, '#8a847a', doorX, 0.4, 1.1, 0.03));
+      if (porch) { g.add(box(5, 0.3, 3, '#f4f1e6', doorX, 6.6, 1.4, 0.03)); for (const px of [-2.2, 2.2]) g.add(box(0.3, 5.8, 0.3, '#f4f1e6', doorX + px, 3.7, 2.7, 0.02)); }
+      if (garage !== null) g.add(box(5, 4.4, 0.25, '#d8d4cc', garage, 3.0, 0.08, 0.03), box(5.4, 0.3, 0.35, '#f4f1e6', garage, 5.35, 0.1, 0.02));
+      // windows on every storey
+      const n = Math.max(1, Math.floor((w - 1) / 4));
+      for (let s2 = 0; s2 < st; s2++) for (let i = 0; i < n; i++) {
+        const wx = -w / 2 + (i + 0.5) * w / n; if (s2 === 0 && (Math.abs(wx - doorX) < 2.4 || (garage !== null && Math.abs(wx - garage) < 3.4))) continue;
+        windowAt(g, wx, 0.8 + s2 * SH + 3.8, 0.08, ww, wh, shut);
+      }
       return g; };
-    house(-21, 40, '#e8dca0', '#6a4a3e', '#3f5a3a'); house(26, 40, '#e8b8c8', '#4e5058', '#5a3a4a');
+    // north side of main street
+    house(-86, 42, { w: 16, d: 12, st: 2, col: '#c8b49a', roofCol: '#4a3a34', shut: '#2a3a4a', porch: true, doorX: -4 });
+    house(-21, 40, { w: 14, d: 12, st: 1, col: '#e8dca0', roofCol: '#6a4a3e', shut: '#3f5a3a', ww: 3.0 });
+    house(26, 41, { w: 10, d: 12, st: 3, col: '#b8c8d8', roof: 'flat', doorX: -2, ww: 2.0, wh: 2.8 });
+    house(38.6, 41, { w: 8, d: 9, st: 1, col: '#e8b8c8', roof: 'front', roofCol: '#4e5058', doorX: -1.6, ww: 1.8 });
+    // south side (facing the street)
+    [[-92, 77, { w: 12, st: 2, col: '#d8c8a8', roof: 'front', roofCol: '#5a4a44', doorX: 2.5 }],
+     [-76, 78.5, { w: 16, st: 1, col: '#a8b8a0', roofCol: '#3e4448', garage: 4, doorX: -3.5, shut: '#5a3a2a' }],
+     [-58, 76, { w: 10, st: 3, col: '#b8a8c8', roof: 'flat', doorX: 0, ww: 2.0 }],
+     [-44, 76, { w: 10, st: 3, col: '#c8a898', roof: 'flat', doorX: 0, ww: 2.0, wh: 3.0 }],
+     [-28, 77.5, { w: 14, st: 2, col: '#e0d0b0', roofCol: '#6a3e34', porch: true, shut: '#2a4a3a' }],
+     [-11, 79, { w: 12, st: 1, col: '#a8c0c8', roof: 'front', roofCol: '#4a4a52', doorX: 2.6 }],
+     [5, 77, { w: 16, st: 2, col: '#d8b0a0', roofCol: '#4a3a3a', doorX: -5, chim: false }],
+     [22, 78, { w: 10, st: 2, col: '#c8c8a0', roof: 'front', roofCol: '#5a5048', doorX: 2.2 }],
+     [37, 79.5, { w: 14, st: 1, col: '#b0a8b8', roofCol: '#3e3a44', garage: -3, doorX: 3.5 }],
+     [54, 77, { w: 12, st: 2, col: '#d0b8b8', roof: 'front', roofCol: '#4a3a3a', doorX: -2.5, shut: '#3a3a5a' }],
+     [69, 78, { w: 10, st: 1, col: '#a8b8c8', roofCol: '#5a4a3a', doorX: 2 }]].forEach(([x, z, o]) => house(x, z, { ...o, ry: Math.PI }));
+    for (const tx of [-99, -84, -66, -51, -32, -20, -3, 14, 30, 45, 62]) town.add(makeTree(tx, 74 + (tx % 3), 0.75, Math.abs(tx) % 3));
     // school at the east end
     const sch = new THREE.Group(); sch.position.set(58, 0, 42); T2.add(sch);
     sch.add(box(28, 13, 14, new THREE.MeshStandardMaterial({ map: brickTex(7, 3), roughness: 0.9 }), 0, 6.5, -7, 0.1), box(28.6, 0.8, 14.6, '#e9e4da', 0, 13.2, -7, 0.05));
@@ -263,6 +302,10 @@ export async function init(timing) {
   // mailbox out front
   W.porch = new THREE.PointLight('#ffb050', 0, 16, 1.3); W.porch.position.set(-23, 5.8, 42.5); town.add(W.porch);
   W.winSpill = new THREE.PointLight('#ffa040', 0, 14, 1.4); W.winSpill.position.set(-17.7, 4.4, 41.6); town.add(W.winSpill);
+  // streetlight pools (warm) -- one right over Bob's spot on the far sidewalk
+  W.street = [];
+  for (const [x, z] of [[-68, 52.2], [-46, 52.2], [20, 52.2], [-41, 68.6], [-4, 50]]) { const pl = new THREE.PointLight('#ffc070', 0, 24, 1.3); pl.position.set(x, 7.6, z); town.add(pl); W.street.push(pl); }
+  town.add(box(0.35, 8, 0.35, '#55585e', -36.5, 4, 68.2, 0.05), box(3.6, 0.3, 0.3, '#55585e', -38.3, 8.2, 68.4, 0.03), box(1.4, 0.5, 0.8, W.lampM, -40.4, 8, 68.6, 0.1));
   const mbox = new THREE.Group(); town.add(mbox); mbox.position.set(HX - 9, 0, 44.6);
   mbox.add(box(0.35, 3.4, 0.35, '#7a4a2a', 0, 1.7, 0, 0.03), box(1.3, 1.1, 2.0, '#2a5a8a', 0, 3.8, 0, 0.45), box(0.1, 0.8, 0.12, '#e02b2b', 0.7, 4.3, 0.4, 0.02));
   { const nm = plane(1.7, 0.6, signTex('SEAN', '#ffffff', '#1f3b5c', 512, 180, 'Fredoka')); nm.position.set(0.66, 3.8, 0); nm.rotation.y = Math.PI / 2; mbox.add(nm); }
@@ -289,6 +332,7 @@ export async function init(timing) {
     const winM = mat('#ffb060', { emissive: '#ff8a2a', emissiveIntensity: 1.4 });
     for (let k = -3; k <= 3; k++) if (k) for (const y of [8, 17]) fext.add(box(6, 4, 0.3, winM, k * 10.5, y, 10.1, 0.02));
     fext.add(box(16, 13, 0.3, mat('#ff9a40', { emissive: '#ff7a1a', emissiveIntensity: 1.8 }), 0, 6.5, 10.0, 0.02), box(17.6, 1, 1, '#2a2a2e', 0, 13.4, 10.5, 0.05));
+    { const gl = new THREE.PointLight('#ff9a40', 120, 60, 1.2); gl.position.set(0, 9, 20); fext.add(gl); }
     { const sg = plane(22, 3.4, signTex('THE FACTORY', '#2a2a2e', '#ffb060', 1024, 160, 'Fredoka')); sg.position.set(0, 20.5, 10.2); fext.add(sg); }
     for (const [x, z, h] of [[-28, -20, 48], [-14, -24, 56], [22, -22, 44]]) { fext.add(cyl(2.4, 3, h, '#6a5048', x, h / 2, z, 16)); fext.add(cyl(2.6, 2.6, 1.4, '#c0392b', x, h - 4, z, 16)); }
     W.stacks = [[-28, 48, -20], [-14, 56, -24], [22, 44, -22]];
@@ -370,7 +414,7 @@ export async function init(timing) {
     { const sh = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.9, 16, 1, true), mat('#ffe0a0', { emissive: '#ffb860', emissiveIntensity: 1.2, side: THREE.DoubleSide })); sh.position.set(2.6, 3.6, -6); bed.add(sh); }
     W.bedLamp = new THREE.PointLight('#ffc070', 0, 16, 1.4); W.bedLamp.position.set(2.6, 3.4, -5.4); bed.add(W.bedLamp);
     bed.add(cyl(0.3, 0.3, 0.2, '#ffffff', 2.0, 2.3, -5.6, 12), box(0.25, 0.04, 0.8, '#e02b2b', 3.0, 2.25, -5.6, 0.01));
-    { const win = plane(3.6, 3.2, canvasTex(64, 64, (g, w2, h2) => { const gr = g.createLinearGradient(0, 0, 0, h2); gr.addColorStop(0, '#3b3f78'); gr.addColorStop(0.6, '#c07a9a'); gr.addColorStop(1, '#f2a772'); g.fillStyle = gr; g.fillRect(0, 0, w2, h2); }), { glow: 0.8 }); win.position.set(5, 5.2, -6.98); bed.add(win); for (const [w2, h2, x, y] of [[4, 0.3, 5, 6.9], [4, 0.3, 5, 3.5], [0.3, 3.6, 3.15, 5.2], [0.3, 3.6, 6.85, 5.2], [0.2, 3.2, 5, 5.2]]) bed.add(box(w2, h2, 0.3, '#ffffff', x, y, -6.9, 0.03)); }
+    { const win = plane(3.6, 3.2, canvasTex(64, 64, (g, w2, h2) => { const gr = g.createLinearGradient(0, 0, 0, h2); gr.addColorStop(0, '#0a0e20'); gr.addColorStop(0.7, '#1d2440'); gr.addColorStop(1, '#3a3450'); g.fillStyle = gr; g.fillRect(0, 0, w2, h2); g.fillStyle = '#fff'; for (let k = 0; k < 12; k++) g.fillRect(rnd(k) * w2, rnd(k + 5) * h2 * 0.6, 1, 1); }), { glow: 0.6 }); win.position.set(5, 5.2, -6.98); bed.add(win); for (const [w2, h2, x, y] of [[4, 0.3, 5, 6.9], [4, 0.3, 5, 3.5], [0.3, 3.6, 3.15, 5.2], [0.3, 3.6, 6.85, 5.2], [0.2, 3.2, 5, 5.2]]) bed.add(box(w2, h2, 0.3, '#ffffff', x, y, -6.9, 0.03)); }
     { const po = plane(2.4, 3.2, canvasTex(240, 320, (g, w2, h2) => { g.fillStyle = '#1d2a5a'; g.fillRect(0, 0, w2, h2); g.fillStyle = '#fff'; for (let k = 0; k < 30; k++) g.fillRect(rnd(k) * w2, rnd(k + 9) * h2, 3, 3); g.fillStyle = '#e0e0e8'; g.beginPath(); g.moveTo(120, 50); g.lineTo(160, 160); g.lineTo(160, 240); g.lineTo(80, 240); g.lineTo(80, 160); g.closePath(); g.fill(); g.fillStyle = '#e02b2b'; g.beginPath(); g.moveTo(120, 50); g.lineTo(150, 130); g.lineTo(90, 130); g.closePath(); g.fill(); g.fillStyle = '#ffb020'; g.beginPath(); g.moveTo(90, 240); g.lineTo(120, 300); g.lineTo(150, 240); g.fill(); })); po.position.set(-7.98, 5.4, -2.5); po.rotation.y = Math.PI / 2; bed.add(po); }
     { const rug = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), mat('#e8a0b0')); rug.rotation.x = -Math.PI / 2; rug.position.set(3.6, 0.04, 0.5); bed.add(rug); }
     noShadow(bed);
@@ -487,7 +531,7 @@ export async function init(timing) {
   const shots = timing.shots;
   const tw = (x, y, z) => V(x, y, z);
   const fx = at(FEXT), fi = at(FIN);
-  const townOn = (m = 'day') => { P.town.visible = true; mood2(m); if (m === 'night') { W.nightKey = true; W.winM.emissiveIntensity = 2.0; } };
+  const townOn = (m = 'day') => { P.town.visible = true; mood2('gloom'); W.gloomKey = true; if (m === 'night') W.nightKey = true; if (m === 'morning' || m === 'dusk' || m === 'in') nightLamps(1); };
   const nightLamps = (k) => { W.lamp.intensity = 70 * k; W.fill.intensity = 25 * k; W.bulbM.emissiveIntensity = 0.3 + 2.2 * k; };
   // townsfolk strolling the sidewalks
   const stroll = (list, opts = {}) => list.forEach((c, i) => {
@@ -518,7 +562,7 @@ export async function init(timing) {
   // 1  aerial over the bright little town, settling onto main street
   // 1  the example: the neighbor stays home sick... the truck pulls up... his replacement walks in
   SH[1] = (u, d, S) => {
-    townOn('gloom'); W.porch.intensity = 14; W.winSpill.intensity = 16; W.gloomKey = true; const tr = w(S, 'replaces');
+    townOn('gloom'); W.porch.intensity = 14; W.winSpill.intensity = 16; W.gloomKey = true; W.keyI = 9; const tr = w(S, 'replaces');
     place(P.truck, -33, 0, 60, 0);
     if (u < tr) { const g = put(C.gary, tw(-24, 0.12, 41.4), 0.25); g.expr = u > 1.2 ? 'worried' : 'sad'; g.headYaw = u > 1.2 ? -0.6 : 0; g.hunch = 0.2; attach(P.thermoA, C.gary.neck, 0.3, 0.32, 0.7, 0.3, 0, 1.3); g.armL = [-0.5, 0.1]; }
     const k = seg(u, 0.1, tr), k1 = seg(k, 0, 0.6), k2 = seg(k, 0.6, 1);
@@ -583,7 +627,7 @@ export async function init(timing) {
   // 9  Dad stayed home to take care of me (dusk, lamp on)
   // Sean sick in bed; Dad opens the door, peeks in, then comes over and feels his forehead
   SH[9] = (u, d) => {
-    P.bed.visible = true; mood2('dusk'); const br = at(BEDR);
+    P.bed.visible = true; mood2('gloom'); W.gloomKey = false; const br = at(BEDR);
     W.bedLamp.intensity = 45; const ko = ease(seg(u, 0.15, 0.75)); W.bdoor.rotation.y = 1.35 * ko; W.hallLight.intensity = 40 * ko;
     const s = put(SEAN, br(-1, 2.75, -0.7), 0); SEAN.group.rotation.set(-Math.PI / 2, 0, 0, 'YXZ'); s.expr = u > 2.6 ? 'closed' : 'sad'; s.headYaw = -0.75;
     attach(P.thermoB, SEAN.neck, 0.3, 0.32, 0.7, 0.3, 0, 1.3);
@@ -598,7 +642,7 @@ export async function init(timing) {
   };
   // 10  next morning: a man making pancakes, back to us
   SH[10] = (u, d) => {
-    townOn('morning'); nightLamps(0.15);
+    townOn('morning'); nightLamps(1);
     const s = put(C.fake, hs(-4.4, 0, -3.4), Math.PI); s.armR = [-1.3, 0.1]; attach(P.pan, C.fake.handR, 0, -0.4, 0.4, Math.PI / 2, 0, 0);
     const fl = (u * 0.9) % 1; place(P.pancake, HX - 4.4, 3.9 + Math.sin(fl * Math.PI) * 2.2, HZ - 4.6, 0); P.pancake.rotation.x = fl * Math.PI * 2;
     place(P.stack, HX - 1.2, 3.35, HZ - 5.6, 0);
@@ -606,7 +650,7 @@ export async function init(timing) {
   };
   // 11  he turns around: Dad's face, Dad's voice... but wrong
   SH[11] = (u, d, S) => {
-    townOn('morning'); nightLamps(0.15);
+    townOn('morning'); nightLamps(1);
     const k = ease(seg(u, 0.2, 1.4)); const s = put(C.fake, hs(-4.4, 0, -3.4), lerp(Math.PI, 0.35, k)); s.expr = 'toowide'; s.armR = [-1.0, 0.1]; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
     place(P.stack, HX - 1.2, 3.35, HZ - 5.6, 0);
     const tv = w(S, 'voice');
@@ -615,13 +659,13 @@ export async function init(timing) {
   };
   // 12  "Morning, champ!"
   SH[12] = (u, d) => {
-    townOn('morning'); nightLamps(0.15);
+    townOn('morning'); nightLamps(1);
     const s = put(C.fake, hs(-3.8, 0, -2.6), 0.5); s.expr = 'toowide'; s.headRoll = 0.18 + Math.sin(T * 1.3) * 0.03; s.armR = [-2.4, 0.3]; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
     camLerp([hs(-1.2, 5.6, 3.8), hs(-3.8, 5.0, -2.6), 36], [hs(-1.6, 5.5, 2.8), hs(-3.8, 5.1, -2.6), 34], ease(u / d));
   };
   // 13  Mom kisses him goodbye like nothing's wrong; Sean watches from the table
   SH[13] = (u, d, S) => {
-    townOn('morning'); nightLamps(0.15);
+    townOn('morning'); nightLamps(1);
     const f = put(C.fake, hs(-0.6, 0, -1.8), -0.5); f.expr = 'toowide'; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
     const tk = w(S, 'kissed'); const kk = seg(u, tk - 0.3, tk + 0.1) - seg(u, tk + 0.6, tk + 0.9);
     const m = put(C.mom, hs(-2.6, 0, -1.9), 1.4); m.expr = kk > 0.5 ? 'closed' : 'happy'; m.tilt = -0.25 * kk; m.headPitch = 0.1 * kk; m.armL = [-0.4, -0.1]; attach(P.purse, C.mom.handL, 0, -0.5, 0, 0, 0, 0);
@@ -632,7 +676,7 @@ export async function init(timing) {
   };
   // 14  syrup... on his eggs
   SH[14] = (u, d, S) => {
-    townOn('morning'); nightLamps(0.15);
+    townOn('morning'); nightLamps(1);
     place(P.eggs, HX + 2.8, 3.27, HZ + 1.5, 0); const ts = w(S, 'syrup'); const pk = seg(u, ts - 0.2, ts + 0.3);
     const bottle = hs(3.1, 5.6, 1.3); place(P.syrup, bottle.x, bottle.y, bottle.z, 0); P.syrup.rotation.set(0, 0, lerp(0.2, 2.3, ease(pk)));
     const pour = seg(u, ts + 0.2, ts + 0.5);
@@ -643,7 +687,7 @@ export async function init(timing) {
   };
   // 15  My dad HATES syrup
   SH[15] = (u, d, S) => {
-    townOn('morning'); nightLamps(0.15);
+    townOn('morning'); nightLamps(1);
     const s = sitAt(SEAN, hs(5, 0, 4.2), Math.PI); const th = w(S, 'hates'); s.expr = u > th ? 'shock' : 'worried';
     const k = ease(seg(u, th - 0.05, th + 0.18));
     camLerp([hs(5, 5.8, -2.4), hs(5, 4.8, 4.2), 42], [hs(5, 5.4, -0.2), hs(5, 4.9, 4.2), 34], k);
@@ -667,7 +711,7 @@ export async function init(timing) {
   };
   // 18  the factory at the edge of town (dusk), the truck rolls in, Sean peeks from the crates
   SH[18] = (u, d) => {
-    P.fext.visible = true; mood2('fdusk');
+    P.fext.visible = true; mood2('gloom');
     const k = seg(u, 0, d); place(P.truck, FEXT.x, 0, FEXT.z + lerp(52, 14, k), -Math.PI / 2); roll(P.truck, u * 6);
     const s = put(SEAN, fx(13, 0, 47.5), Math.PI + 0.35); s.expr = 'worried'; s.hunch = 0.35;
     W.stacks.forEach(([x, h, z], i) => { for (let j = 0; j < 5; j++) { const q = (T * 0.25 + j / 5 + i * 0.3) % 1; puff(fx(x + q * 8, h + q * 14, z), 2.4 + q * 5, (1 - q) * 0.55, '#5a4a4a'); } });
@@ -807,16 +851,16 @@ export async function init(timing) {
 
   // ---------------- frame ----------------
   async function renderFrame(t) {
-    T = t; shake = 0; OV = []; puffI = 0; W.reflect = 0; W.nightKey = false; W.bedKey = false; W.gloomKey = false;
+    T = t; shake = 0; OV = []; puffI = 0; W.reflect = 0; W.nightKey = false; W.bedKey = false; W.gloomKey = false; W.keyI = 0;
     let si = shots.findIndex((S) => t >= S.start && t < S.start + S.dur); if (si < 0) si = shots.length - 1;
     const S = shots[si]; const u = t - S.start;
     used.clear(); allChars.forEach((c) => { c.group.visible = false; c.reset(); c.group.rotation.set(0, 0, 0, 'YXZ'); c.group.scale.setScalar(1); });
     dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => (o.visible = false)); W.bedLamp.intensity = 0; W.hallLight.intensity = 0; W.bdoor.rotation.y = 0;
-    nightLamps(0); W.lampM.emissiveIntensity = 0.4; W.winM.emissiveIntensity = 0.15; W.porch.intensity = 0; W.winSpill.intensity = 0; W.nearChair.visible = true; W.tagSean.visible = false; W.tagBlank.visible = true; W.paintFace.material.map = paintStages[0]; syrupPool.scale.setScalar(0.01);
+    nightLamps(0); W.lampM.emissiveIntensity = 0.4; W.winM.emissiveIntensity = 0.15; W.porch.intensity = 0; W.winSpill.intensity = 0; W.street.forEach((l) => (l.intensity = 0)); W.nearChair.visible = true; W.tagSean.visible = false; W.tagBlank.visible = true; W.paintFace.material.map = paintStages[0]; syrupPool.scale.setScalar(0.01);
     mood('day'); scene.fog.near = 90; scene.fog.far = 380;
     if (t < 0) { SH.cover(); used.forEach((c) => c.apply(1.3)); renderer.render(scene, cam); X.drawImage(glc, 0, 0, W_OUT, H_OUT); OV.forEach((f) => f()); return; }
     key.intensity = 0; SH[S.id](u, S.dur, S);
-    if (W.gloomKey) { key.color.set('#ffc890'); key.intensity = 9; key.position.copy(cam.position).add(V(2, 1.5, 0)); }
+    if (W.gloomKey) { key.color.set('#ffd0a0'); key.intensity = W.keyI || 30; key.distance = W.keyI ? 16 : 40; key.position.copy(cam.position).add(V(2, 1.5, 0)); } else key.distance = 16;
     if (W.bedKey) { key.color.set('#ffd8b0'); key.intensity = 30; key.position.copy(cam.position).add(V(0, 1.2, 0)); }
     if (P.fin.visible || W.nightKey) { key.color.set(P.fin.visible ? '#ffb070' : '#b8c8ff'); key.intensity = P.fin.visible ? 40 : 22; key.position.copy(cam.position).add(V(0, 1.2, 0)); }
     const sp2 = SPEAKER[S.who];
