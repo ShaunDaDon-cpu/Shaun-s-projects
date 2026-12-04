@@ -10,6 +10,7 @@ const W_OUT = 1080, H_OUT = 1920;
 const RS = parseFloat(new URLSearchParams(location.search).get('rs') || '0.75');
 const FEXT = new THREE.Vector3(2000, 0, 0); // factory, outside
 const FIN = new THREE.Vector3(2600, 0, 0);  // factory, inside
+const BEDR = new THREE.Vector3(3300, 0, 0); // Sean's bedroom
 
 export async function init(timing) {
   const glc = document.createElement('canvas');
@@ -323,6 +324,31 @@ export async function init(timing) {
     W.tagSean = plane(0.9, 0.38, signTex('SEAN', '#f4f1e6', '#c0392b', 512, 210, 'Luckiest Guy')); W.tagSean.position.set(-12.4, 6.0, 24.37); fin.add(W.tagSean);
     noShadow(fin);
   }
+  // ================= SEAN'S BEDROOM =================
+  const bed = new THREE.Group(); bed.position.copy(BEDR); prop(bed, 'bed');
+  {
+    const wc = '#b9d3ee';
+    floor(bed, 16, 14, rep(canvasTex(128, 128, (g, w2) => { g.fillStyle = '#b98a58'; g.fillRect(0, 0, w2, w2); g.fillStyle = 'rgba(0,0,0,0.12)'; for (let k = 0; k < 4; k++) g.fillRect(0, k * 32, w2, 2); }), 4, 4), 0.02);
+    bed.add(box(16.4, 9, 0.4, wc, 0, 4.5, -7.2, 0.02), box(0.4, 9, 14.4, wc, -8.2, 4.5, 0, 0.02));
+    bed.add(box(0.4, 9, 6.7, wc, 8.2, 4.5, 3.35, 0.02), box(0.4, 9, 3.7, wc, 8.2, 4.5, -5.35, 0.02), box(0.4, 2.4, 3, wc, 8.2, 7.8, -2, 0.02));
+    bed.add(box(16.4, 0.3, 14.4, '#f4f4f0', 0, 9.1, 0, 0.02));
+    const hall = plane(3, 6.6, canvasTex(64, 128, (g, w2, h2) => { const gr = g.createLinearGradient(0, 0, 0, h2); gr.addColorStop(0, '#ffe8b8'); gr.addColorStop(1, '#f0c890'); g.fillStyle = gr; g.fillRect(0, 0, w2, h2); }), { glow: 0.9 }); hall.position.set(9.2, 3.3, -2); hall.rotation.y = -Math.PI / 2; bed.add(hall);
+    W.bdoor = new THREE.Group(); W.bdoor.position.set(8.0, 0, -0.5); W.bdoor.add(box(0.25, 6.6, 3, '#f4f4f0', 0, 3.3, -1.5, 0.04), box(0.35, 0.3, 0.3, '#e8c34a', -0.2, 3.2, -2.6, 0.05)); bed.add(W.bdoor);
+    W.hallLight = new THREE.PointLight('#ffd8a0', 0, 18, 1.3); W.hallLight.position.set(9.5, 5, -2); bed.add(W.hallLight);
+    // bed, pillow, blanket
+    bed.add(box(4.6, 1.4, 7.4, '#6a4a7a', -1, 0.7, -3.4, 0.08), box(4.2, 0.8, 7.0, '#f4f4f0', -1, 1.8, -3.4, 0.2), box(4.8, 4, 0.4, '#6a4a7a', -1, 2.0, -7.0, 0.1));
+    bed.add(box(2.6, 0.6, 1.3, '#ffffff', -1, 2.45, -6.0, 0.25));
+    bed.add(box(4.4, 1.25, 4.6, '#3a7bbf', -1, 2.75, -1.9, 0.3), box(4.45, 0.3, 0.5, '#f4f4f0', -1, 3.3, -4.15, 0.12));
+    // nightstand + lamp, window, poster, rug
+    bed.add(box(2, 2.2, 2, '#c08a52', 2.6, 1.1, -6, 0.05), cyl(0.3, 0.4, 0.3, '#444', 2.6, 2.35, -6, 12), cyl(0.06, 0.06, 1.0, '#444', 2.6, 2.9, -6, 6));
+    { const sh = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.9, 16, 1, true), mat('#ffe0a0', { emissive: '#ffb860', emissiveIntensity: 1.2, side: THREE.DoubleSide })); sh.position.set(2.6, 3.6, -6); bed.add(sh); }
+    W.bedLamp = new THREE.PointLight('#ffc070', 0, 16, 1.4); W.bedLamp.position.set(2.6, 3.4, -5.4); bed.add(W.bedLamp);
+    bed.add(cyl(0.3, 0.3, 0.2, '#ffffff', 2.0, 2.3, -5.6, 12), box(0.25, 0.04, 0.8, '#e02b2b', 3.0, 2.25, -5.6, 0.01));
+    { const win = plane(3.6, 3.2, canvasTex(64, 64, (g, w2, h2) => { const gr = g.createLinearGradient(0, 0, 0, h2); gr.addColorStop(0, '#3b3f78'); gr.addColorStop(0.6, '#c07a9a'); gr.addColorStop(1, '#f2a772'); g.fillStyle = gr; g.fillRect(0, 0, w2, h2); }), { glow: 0.8 }); win.position.set(5, 5.2, -6.98); bed.add(win); for (const [w2, h2, x, y] of [[4, 0.3, 5, 6.9], [4, 0.3, 5, 3.5], [0.3, 3.6, 3.15, 5.2], [0.3, 3.6, 6.85, 5.2], [0.2, 3.2, 5, 5.2]]) bed.add(box(w2, h2, 0.3, '#ffffff', x, y, -6.9, 0.03)); }
+    { const po = plane(2.4, 3.2, canvasTex(240, 320, (g, w2, h2) => { g.fillStyle = '#1d2a5a'; g.fillRect(0, 0, w2, h2); g.fillStyle = '#fff'; for (let k = 0; k < 30; k++) g.fillRect(rnd(k) * w2, rnd(k + 9) * h2, 3, 3); g.fillStyle = '#e0e0e8'; g.beginPath(); g.moveTo(120, 50); g.lineTo(160, 160); g.lineTo(160, 240); g.lineTo(80, 240); g.lineTo(80, 160); g.closePath(); g.fill(); g.fillStyle = '#e02b2b'; g.beginPath(); g.moveTo(120, 50); g.lineTo(150, 130); g.lineTo(90, 130); g.closePath(); g.fill(); g.fillStyle = '#ffb020'; g.beginPath(); g.moveTo(90, 240); g.lineTo(120, 300); g.lineTo(150, 240); g.fill(); })); po.position.set(-7.98, 5.4, -2.5); po.rotation.y = Math.PI / 2; bed.add(po); }
+    { const rug = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), mat('#e8a0b0')); rug.rotation.x = -Math.PI / 2; rug.position.set(3.6, 0.04, 0.5); bed.add(rug); }
+    noShadow(bed);
+  }
   // the head Dad is painting: smile drawn in stages
   const paintHead = new THREE.Group(); fin.add(paintHead); paintHead.position.set(7.6, 3.05, 25.2);
   const paintStages = [];
@@ -519,12 +545,20 @@ export async function init(timing) {
     const kx = 34 + u * 2.6 + 6; camSet(tw(kx + 9, 4.2, 56), tw(kx, 4.2, 49.5), 46);
   };
   // 9  Dad stayed home to take care of me (dusk, lamp on)
+  // Sean sick in bed; Dad opens the door, peeks in, then comes over and feels his forehead
   SH[9] = (u, d) => {
-    townOn('dusk'); nightLamps(0.6);
-    const s = sitAt(SEAN, hs(5, 0, -1.2), 0); s.expr = 'sad'; attach(P.blanket, SEAN.group, 0, 3.2, -0.1, 0, 0, 0); attach(P.thermoB, SEAN.neck, 0.3, 0.32, 0.7, 0.3, 0, 1.3);
-    const k = ease(seg(u, 0, 1.8)); const sd = put(C.dad, hs(lerp(-2, 3.2, k), 0, lerp(2.5, 0.4, k)), lerp(Math.PI / 2, 0.9, k)); if (k < 1) walkS(sd, 8, 1 - k); sd.expr = 'smile';
-    sd.armL = [-1.3, 0]; attach(P.soup, C.dad.handL, 0, -0.4, 0.5, 0, 0, 0); if (k >= 1) { sd.armR = [-1.4, -0.2]; }
-    camLerp([hs(9.2, 6.8, 6.4), hs(3.4, 3.9, -0.4), 56], [hs(8.8, 6.5, 6.0), hs(3.6, 3.9, -0.4), 52], ease(u / d));
+    P.bed.visible = true; mood2('dusk'); const br = at(BEDR);
+    W.bedLamp.intensity = 45; const ko = ease(seg(u, 0.15, 0.75)); W.bdoor.rotation.y = 1.35 * ko; W.hallLight.intensity = 40 * ko;
+    const s = put(SEAN, br(-1, 2.75, -0.7), 0); SEAN.group.rotation.set(-Math.PI / 2, 0, 0, 'YXZ'); s.expr = u > 2.6 ? 'closed' : 'sad'; s.headYaw = -0.75;
+    attach(P.thermoB, SEAN.neck, 0.3, 0.32, 0.7, 0.3, 0, 1.3);
+    const kw = ease(seg(u, 1.25, 2.3));
+    const sd = put(C.dad, br(lerp(9.4, 1.6, kw), 0, lerp(-2.0, -3.9, kw)), -Math.PI / 2); sd.expr = u < 2.3 ? 'smile' : 'worried';
+    if (u < 1.25) { sd.tilt = 0.25 * ease(seg(u, 0.6, 1.0)); sd.headYaw = -0.2; sd.armR = [-0.6, 0.1]; }
+    else if (kw < 1) walkS(sd, 8, 1);
+    else { const kr = ease(seg(u, 2.3, 2.7)); sd.tilt = 0.32 * kr; sd.armL = [lerp(0, -1.15, kr), 0.15 * kr]; sd.headPitch = 0.35 * kr; }
+    W.bedKey = true;
+    if (u < 2.2) camLerp([br(-6.8, 7.4, -6.6), br(5.5, 0.6, -0.8), 64], [br(-6.6, 7.2, -6.4), br(5.0, 0.8, -1.2), 60], ease(u / 2.2));
+    else camLerp([br(-5.8, 6.4, -0.4), br(0.2, 3.4, -4.8), 50], [br(-5.4, 6.2, -1.0), br(0.0, 3.3, -4.8), 46], seg(u, 2.2, d));
   };
   // 10  next morning: a man making pancakes, back to us
   SH[10] = (u, d) => {
@@ -737,15 +771,16 @@ export async function init(timing) {
 
   // ---------------- frame ----------------
   async function renderFrame(t) {
-    T = t; shake = 0; OV = []; puffI = 0; W.reflect = 0; W.nightKey = false;
+    T = t; shake = 0; OV = []; puffI = 0; W.reflect = 0; W.nightKey = false; W.bedKey = false;
     let si = shots.findIndex((S) => t >= S.start && t < S.start + S.dur); if (si < 0) si = shots.length - 1;
     const S = shots[si]; const u = t - S.start;
     used.clear(); allChars.forEach((c) => { c.group.visible = false; c.reset(); c.group.rotation.set(0, 0, 0, 'YXZ'); c.group.scale.setScalar(1); });
-    dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => (o.visible = false));
+    dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => (o.visible = false)); W.bedLamp.intensity = 0; W.hallLight.intensity = 0; W.bdoor.rotation.y = 0;
     nightLamps(0); W.lampM.emissiveIntensity = 0.4; W.nearChair.visible = true; W.tagSean.visible = false; W.tagBlank.visible = true; W.paintFace.material.map = paintStages[0]; syrupPool.scale.setScalar(0.01);
     mood('day'); scene.fog.near = 90; scene.fog.far = 380;
     if (t < 0) { SH.cover(); used.forEach((c) => c.apply(1.3)); renderer.render(scene, cam); X.drawImage(glc, 0, 0, W_OUT, H_OUT); OV.forEach((f) => f()); return; }
     key.intensity = 0; SH[S.id](u, S.dur, S);
+    if (W.bedKey) { key.color.set('#ffd8b0'); key.intensity = 30; key.position.copy(cam.position).add(V(0, 1.2, 0)); }
     if (P.fin.visible || W.nightKey) { key.color.set(P.fin.visible ? '#ffb070' : '#b8c8ff'); key.intensity = P.fin.visible ? 40 : 22; key.position.copy(cam.position).add(V(0, 1.2, 0)); }
     const sp2 = SPEAKER[S.who];
     if (sp2 && sp2[2] && t >= S.vo_start && t < S.vo_start + S.vo_dur) { const c = sp2[2](); const e = S.env[Math.floor((t - S.vo_start) * 60)] || 0; c.s.talk = e > 0.22 ? 'open' : false; }
