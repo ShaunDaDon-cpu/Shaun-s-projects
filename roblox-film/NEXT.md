@@ -30,3 +30,12 @@
 
 ## How to pick this back up
 Open this repo branch (`claude/cool-carson-60ftfd`) in a new session and say "read roblox-film/NEXT.md".
+
+## Saved idea: "One Block" (blocky voxel style, not Roblox)
+- Hook: "In my server, everybody spawns with ONE block."
+- Rule: rich kid = gold block ("Built different"), Amara = shiny gem block, kid = TNT (sweating), Sean: "Me?" ... "Dirt."
+- Bob lands on a "?" mystery block: "I traded my block for THIS." / "What does it do?" / "Nobody knows. That's the fun part." / licks it: "Tastes like Tuesday."
+- Flood hits; gold sinks, gem slides off, TNT fizzles, Sean's one dirt block isn't enough. Bob's block pops into a floating trash-can boat: "Need a ride, kid?"
+- Twist: everybody clings to the trash can. Rich kid: "Is that... a TRASH CAN?!" Bob: "It's a YACHT." Sean: "Best block in the server." Bob: "Worth it."
+- Optional stinger: water drains, the trash can is stuck on top of the rich kid's gold mansion.
+- End card: "What's YOUR block? Comment it". Voxel look test: `voxel-duo.html` -> `covers/sean-bob-voxel.png` (original pixel art, no real game assets).
