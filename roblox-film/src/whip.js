@@ -643,13 +643,13 @@ export async function init(timing) {
     pill('FRIDAY', W_OUT / 2, 420, u - tf, '#3bb4ff', '#ffffff', 90);
     if (u > tb) { const [x, y] = scr(ex(0, 29, -20)); bigText('DING!', x + 180, y - 40, u - tb, '#ffe14d', 110, 0.12); }
   };
-  // 14: last one there gets detention. FOR LIFE. (he's still there)
+  // 14: last one there gets detention. FOR A WEEK.
   SH[14] = (u, d, S) => {
-    mood('in'); P.cls.visible = true; const dk = desks[5]; const td = w(S, 'detention'), tl = w(S, 'life');
-    const s = sitAt(C.oldkid, V(dk.x, 0, dk.z + 0.9), Math.PI); s.expr = 'sad'; s.armL = [-1.3, 0]; s.armR = [-1.3, 0]; s.headPitch = 0.15 + Math.sin(T * 1.2) * 0.05;
+    mood('in'); P.cls.visible = true; const dk = desks[5]; const td = w(S, 'detention'), tl = w(S, 'week');
+    const s = sitAt(npcs[14], V(dk.x, 0, dk.z + 0.9), Math.PI); s.expr = 'sad'; s.armL = [-1.3, 0]; s.armR = [-1.3, 0]; s.headPitch = 0.15 + Math.sin(T * 1.2) * 0.05;
     camLerp([cl(dk.x - CLASS.x + 2.5, 5.6, dk.z - 7), cl(dk.x - CLASS.x, 5.0, dk.z + 0.9), 46], [cl(dk.x - CLASS.x + 1.2, 5.5, dk.z - 4.2), cl(dk.x - CLASS.x, 5.3, dk.z + 0.9), 42], ease(u / d));
     bigText('DETENTION', W_OUT / 2, 430, u - td, '#ff3b3b', 140, -0.12);
-    bigText('FOR LIFE', W_OUT / 2, 600, u - tl, '#ffffff', 130, 0.06);
+    bigText('FOR A WEEK', W_OUT / 2, 600, u - tl, '#ffffff', 130, 0.06);
     if (u > tl) vignette(0.5);
   };
   // the starting grid (race morning)

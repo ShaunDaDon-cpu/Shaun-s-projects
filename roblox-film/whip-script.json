@@ -187,10 +187,10 @@
   {
    "id": 14,
    "who": "N",
-   "text": "Last one there gets detention. For life.",
+   "text": "Last one there gets detention. For a week.",
    "hl": [
     "detention",
-    "life"
+    "week"
    ],
    "pad": 0.9
   },
