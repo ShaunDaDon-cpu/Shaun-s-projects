@@ -282,7 +282,9 @@ add(sfx, st(9) + 0.2, downer(), 0.8); add(sfx, st(9), murmur(1.6), 0.6)
 add(sfx, wt(10, 'tripped') + 0.5, thud(), 1.4); add(sfx, wt(10, 'tripped') + 0.6, downer(), 0.8)
 add(sfx, wt(11, 'ringtone') - 0.6, ringtone(wt(11, 'shark') - wt(11, 'ringtone') + 1.6), 0.9)
 add(sfx, st(12), boom(), 0.35)
-add(sfx, wt(16, 'landed'), crack(), 1.4); add(sfx, wt(16, 'landed'), thud(), 1.0); add(sfx, wt(16, 'backflip') + 0.1, whoosh(0.5, 0.5), 0.8)
+def load_wav(path):
+    w = wave.open(path); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768; return a
+add(sfx, wt(16, 'landed') - 0.15, load_wav(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'sfx', 'neck-landing.wav')), 1.0)  # the user's landing sound add(sfx, wt(16, 'backflip') + 0.1, whoosh(0.5, 0.5), 0.8)
 add(sfx, st(18) + shots[18]['dur'] * 0.6, downer(), 0.6)
 add(sfx, st(21) + 0.3, sting(), 0.9); add(sfx, st(21) + 0.3, glitch(0.4), 0.5)
 def clang():
