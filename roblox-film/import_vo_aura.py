@@ -1,7 +1,7 @@
 """Cut the uploaded Adam narration (all lines read in order) into build/aura/vo/lNN.wav.
 usage: ffmpeg -i assets/vo/adam-aura.m4a -ac 1 -ar 48000 adam.wav && python3 import_vo_aura.py adam.wav
 Line ranges (shot id, start, end in seconds of the recording) come from a faster-whisper transcript of it.
-Shot 9 (the crowd's "OHHHH!") keeps the multi-voice crowd take."""
+Only Sean's lines are used: shot 9 (crowd), Bob (22, 23, 33), Amara (18, 29) and the kid (14) keep their own voices."""
 import sys, wave
 import numpy as np
 SR = 48000
@@ -24,7 +24,7 @@ def quietest(t0, t1, win=0.02):
 
 cuts = [0.0] + [quietest(R[k][2] - 0.12, R[k + 1][1] + 0.08) for k in range(len(R) - 1)] + [dur]
 for k, (sid, s, e) in enumerate(R):
-    if sid is None: continue
+    if sid is None or sid in (14, 18, 22, 23, 29, 33): continue
     seg = a[int(cuts[k] * SR):int(cuts[k + 1] * SR)].copy()
     env = np.convolve(np.abs(seg), np.ones(480) / 480, mode='same')
     idx = np.where(env > 0.012)[0]
