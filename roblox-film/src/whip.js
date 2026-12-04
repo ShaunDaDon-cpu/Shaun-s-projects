@@ -547,6 +547,23 @@ export async function init(timing) {
 
   // ================= SHOTS =================
   const SH = {};
+  // TikTok cover (rendered with t < 0): Sean, proud as can be, posing with his shopping cart in front of everybody's real whips
+  SH.cover = () => {
+    P.ext.visible = true; mood('day'); parked(); owners((s2, L, i) => { s2.expr = ['grin', 'shock', 'grin', 'smug', 'shock', 'grin', 'smug', 'shock'][i]; s2.armR = [-2.4, 0.3]; s2.headYaw = 0.5; });
+    const cx = CARTX + 2, cz = LANE + 0.5; const cam0 = ex(cx + 16, 2.4, cz + 3.2);
+    place(cart, cx + 1.2, 0, cz + 2.6, 0.9); cart.userData.bad.rotation.y = 0.9;
+    const sp = ex(cx + 3.6, 0, cz - 0.35); const s = put(SEAN, sp, Math.atan2(cam0.x - sp.x, cam0.z - sp.z) - 0.25);
+    s.expr = 'smug'; s.armR = [-1.3, 0.35]; s.armL = [-0.15, 0.2]; s.headYaw = 0.25; s.tilt = 0.05;
+    camSet(cam0, ex(cx - 4, 4.2, cz), 44);
+    ov(() => {
+      txt('MY WHIP', W_OUT / 2, 250, 190, '#ffe14d', '#000', 0.2);
+      txt('IS A', W_OUT / 2, 400, 110, '#ffffff', '#000', 0.22);
+      X.save(); X.translate(W_OUT / 2, 545); X.rotate(-0.04); txt('SHOPPING CART', 0, 0, 132, '#ff4f6d', '#000', 0.2); X.restore();
+    });
+    const [ax, ay] = scr(V(cx + 0.6, 3.4, cz)); ov(() => { X.save(); X.translate(ax + 150, ay - 190); X.rotate(2.25); X.fillStyle = '#ffe14d'; X.strokeStyle = '#000'; X.lineWidth = 12; X.beginPath(); X.moveTo(0, -36); X.lineTo(90, -36); X.lineTo(90, -80); X.lineTo(170, 0); X.lineTo(90, 80); X.lineTo(90, 36); X.lineTo(0, 36); X.closePath(); X.stroke(); X.fill(); X.restore(); });
+    for (let i = 0; i < 4; i++) sparkle(90 + i * 150, 660 + (i % 2) * 50, 28, i * 1.3);
+    vignette(0.35);
+  };
   const SEAN = C.sean;
   const standoff = (s, i) => { s.expr = 'determined'; const tw = Math.sin(T * 9 + i * 2) * 0.06; s.armR = [0.1 + tw, 0.42]; s.armL = [0.1 - tw, 0.42]; };
   // 1: western standoff on main street — hands hover by pockets... then everybody looks at the camera
@@ -961,6 +978,7 @@ export async function init(timing) {
     jet.userData.hinge.rotation.x = 0; flame.visible = false; cart.rotation.set(0, 0, 0); cart.userData.bad.rotation.y = 0; cart.userData.bad.position.y = 0.32;
     whips.forEach((o) => { o.rotation.set(0, 0, 0); lightsOn(o, 0); });
     mood('day');
+    if (t < 0) { SH.cover(); used.forEach((c) => c.apply(1.3)); renderer.render(scene, cam); X.drawImage(glc, 0, 0, W_OUT, H_OUT); OV.forEach((f) => f()); return; }
     SH[S.id](u, S.dur, S);
     if (W.flag) W.flag.rotation.y = Math.sin(T * 2) * 0.15;
     const sp2 = SPEAKER[S.who];
