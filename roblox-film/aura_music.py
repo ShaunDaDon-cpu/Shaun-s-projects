@@ -232,7 +232,7 @@ fanfare(wt(30, 'million') - 0.1)
 lofi(st(30) + 2.2, st(32), bpm=82, gain=0.9, mel=MEL1)
 drone(st(32), st(33) + 1.2, 0.25, 38)
 fanfare(st(33) + 1.1, 0.6)
-e0 = st(33) + shots[33]['dur'] - 3.0
+e0 = st(33) + shots[33]['dur'] - 4.5
 lofi(e0, TOTAL - 0.3, bpm=88, gain=0.9, mel=MEL1)
 
 # ---------- SFX ----------

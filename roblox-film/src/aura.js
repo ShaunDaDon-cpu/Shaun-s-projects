@@ -898,7 +898,7 @@ export async function init(timing) {
   };
   // 33: BOB — "Told you, kid." UNKNOWN glitches into ∞, then the end card
   SH[33] = (u, dFull) => {
-    const END = 3.0, d = dFull - END; if (u > d) { endCard(u - d, END); return; }
+    const END = 4.5, d = dFull - END; if (u > d) { endCard(u - d, END); return; }
     mood('dusk'); P.alley.visible = true;
     const b = bobHome(C.bobAura); b.expr = u > 0.5 ? 'crazy' : 'smug'; b.headYaw = 0.25;
     camLerp([al(-1.8, 6.2, 1.2), al(-4.3, 6.0, -6), 32], [al(-2.6, 6.4, -1.0), al(-4.3, 6.4, -6), 28], ease(u / d));
@@ -921,7 +921,11 @@ export async function init(timing) {
       word('+∞ AURA', H_OUT * 0.48, 0.6, '#ffd23b', 120, -0.04);
       const kb = pop(0.9); if (kb > 0) { const press = u > 1.5 && u < 1.75 ? 0.92 : 1; X.save(); X.translate(W_OUT / 2, H_OUT * 0.66); X.scale(kb * press, kb * press); X.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(X, -220, -60, 440, 130, 65); X.fill(); X.fillStyle = u > 1.6 ? '#3a3a44' : '#fe2c55'; roundRect(X, -220, -70, 440, 130, 65); X.fill(); X.font = '70px "Luckiest Guy"'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillStyle = '#fff'; X.fillText(u > 1.6 ? 'FOLLOWING ✓' : '+ FOLLOW', 0, 2); X.restore(); }
       if (u > 1.2) { const hx = W_OUT / 2 + 60, hy = H_OUT * 0.66 + 90 + (u > 1.5 && u < 1.75 ? -20 : 0); X.save(); X.translate(hx, hy); X.rotate(-0.35); X.fillStyle = '#ffe0c0'; X.strokeStyle = '#000'; X.lineWidth = 6; roundRect(X, -24, -90, 48, 110, 24); X.fill(); X.stroke(); roundRect(X, -44, 0, 88, 90, 30); X.fill(); X.stroke(); X.restore(); }
-      for (let i = 0; i < 6; i++) { const x = 150 + i * 160, y = H_OUT * 0.85 + Math.sin(u * 3 + i) * 30; X.save(); X.translate(x, y); X.rotate(u * 2 + i); X.fillStyle = '#ffe14d'; X.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? 8 : 30; const a = k * Math.PI / 4; X.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } X.fill(); X.restore(); }
+      { const kc = pop(1.9); if (kc > 0) { X.save(); X.translate(W_OUT / 2, H_OUT * 0.815); X.scale(kc, kc);
+          X.fillStyle = '#ffffff'; X.strokeStyle = '#000'; X.lineWidth = 8; roundRect(X, -470, -95, 940, 190, 50); X.fill(); X.stroke();
+          X.beginPath(); X.moveTo(-300, 92); X.lineTo(-340, 150); X.lineTo(-240, 92); X.closePath(); X.fill(); X.stroke(); X.fillRect(-306, 84, 72, 14);
+          txt('HAVE AN IDEA YOU WANT MADE?', 0, -38, 62, '#fe2c55', '#000', 0.12); txt('LEAVE IT IN THE COMMENTS!', 0, 42, 62, '#1f3b5c', '#000', 0.0); X.restore(); } }
+      for (let i = 0; i < 6; i++) { const x = 150 + i * 160, y = H_OUT * 0.94 + Math.sin(u * 3 + i) * 30; X.save(); X.translate(x, y); X.rotate(u * 2 + i); X.fillStyle = '#ffe14d'; X.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? 8 : 30; const a = k * Math.PI / 4; X.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } X.fill(); X.restore(); }
       X.fillStyle = '#000'; X.globalAlpha = 1 - clamp(u / 0.25); X.fillRect(0, 0, W_OUT, H_OUT); X.globalAlpha = 1;
     });
   };
