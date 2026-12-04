@@ -1,0 +1,107 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Bob cover</title>
+<style>@font-face{font-family:"Luckiest Guy";src:url(node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+// TikTok cover: Bob standing arms-crossed on a beam jutting out of a gothic spire, cape blowing, dramatic sky, low angle
+import * as THREE from 'three';
+await document.fonts.load('100px "Luckiest Guy"');
+const { Char, canvasTex } = await import('./src/kit.js');
+const { BOB } = await import('./src/cast.js');
+const W = 1080, H = 1920, TEXT = new URLSearchParams(location.search).get('text') !== '0';
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+// ---- painted sky ----
+const out = document.createElement('canvas'); out.width = W; out.height = H; const X = out.getContext('2d');
+let g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3c8f86'); g.addColorStop(0.35, '#5fb5a6'); g.addColorStop(0.7, '#3f8a84'); g.addColorStop(1, '#2a5f60'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+const blob = (x, y, rx, ry, col, blur) => { X.save(); X.filter = `blur(${blur}px)`; X.fillStyle = col; X.beginPath(); X.ellipse(x, y, rx, ry, (rnd() - 0.5) * 0.4, 0, 7); X.fill(); X.restore(); };
+// a bright break in the clouds behind Bob (golden light)
+const sg = X.createRadialGradient(620, 330, 20, 620, 330, 520); sg.addColorStop(0, 'rgba(255,240,190,0.95)'); sg.addColorStop(0.35, 'rgba(250,215,140,0.6)'); sg.addColorStop(1, 'rgba(250,215,140,0)'); X.fillStyle = sg; X.fillRect(0, 0, W, H);
+for (let i = 0; i < 40; i++) blob(rnd() * W, rnd() * 520, 120 + rnd() * 220, 40 + rnd() * 70, `rgba(${240 + rnd() * 15},${200 + rnd() * 30},${130 + rnd() * 40},${0.25 + rnd() * 0.35})`, 14);
+// dark storm-cloud bands
+for (let i = 0; i < 70; i++) { const y = 380 + rnd() * 1500; blob(rnd() * W, y, 140 + rnd() * 260, 30 + rnd() * 60, `rgba(${30 + rnd() * 25},${45 + rnd() * 20},${50 + rnd() * 20},${0.25 + rnd() * 0.3})`, 26); }
+for (let i = 0; i < 40; i++) blob(rnd() * W, 300 + rnd() * 1500, 80 + rnd() * 160, 16 + rnd() * 30, `rgba(${200 + rnd() * 40},${225 + rnd() * 20},${215 + rnd() * 20},${0.15 + rnd() * 0.2})`, 16);
+for (let i = 0; i < 26; i++) blob(rnd() * W, rnd() * 300, 160 + rnd() * 200, 50 + rnd() * 70, `rgba(70,80,82,${0.35 + rnd() * 0.3})`, 12);
+// god rays
+X.save(); X.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { X.fillStyle = 'rgba(255,230,170,0.05)'; X.beginPath(); X.moveTo(620, 300); const a = 1.75 + i * 0.12; X.lineTo(620 + Math.cos(a) * 2200 - 80, 300 + Math.sin(a) * 2200); X.lineTo(620 + Math.cos(a) * 2200 + 80, 300 + Math.sin(a) * 2200); X.fill(); } X.restore();
+
+// ---- 3D: towers + Bob ----
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setClearColor(0x000000, 0);
+r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+const sc = new THREE.Scene(); sc.fog = new THREE.Fog('#4f9a92', 70, 190);
+sc.add(new THREE.HemisphereLight('#bfeee2', '#3a3020', 1.2));
+const sun = new THREE.DirectionalLight('#ffd9a0', 3.2); sun.position.set(10, 40, -30); sc.add(sun);
+const fill = new THREE.DirectionalLight('#9fd8cc', 0.8); fill.position.set(20, 10, 40); sc.add(fill);
+const key = new THREE.SpotLight('#ffe6c8', 260, 60, 0.35, 0.6, 1.4); key.position.set(10, 34, 26); key.target.position.set(2.6, 24.5, 0); sc.add(key, key.target);
+const stoneTex = (cols, rows) => { const t = canvasTex(256, 512, (g2, w, h) => { g2.fillStyle = '#8c7b52'; g2.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 16) for (let x = (y / 16) % 2 ? -20 : 0; x < w; x += 40) { g2.fillStyle = `rgba(${60 + rnd() * 50},${50 + rnd() * 40},${30 + rnd() * 20},0.35)`; g2.fillRect(x + 1, y + 1, 38, 14); }
+  for (let k = 0; k < 2; k++) { const x0 = 40 + k * 110; g2.fillStyle = '#2a2a22'; g2.beginPath(); g2.moveTo(x0, 470); g2.lineTo(x0, 200); g2.quadraticCurveTo(x0, 120, x0 + 33, 90); g2.quadraticCurveTo(x0 + 66, 120, x0 + 66, 200); g2.lineTo(x0 + 66, 470); g2.fill();
+    g2.strokeStyle = '#b9a878'; g2.lineWidth = 6; g2.stroke(); g2.beginPath(); g2.moveTo(x0 + 33, 100); g2.lineTo(x0 + 33, 470); g2.moveTo(x0, 300); g2.lineTo(x0 + 66, 300); g2.lineWidth = 4; g2.stroke(); }
+  g2.fillStyle = 'rgba(30,25,15,0.35)'; g2.fillRect(0, 0, w, 10); g2.fillRect(0, h - 14, w, 14); });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(cols, rows); return t; };
+const stone = (cols, rows) => new THREE.MeshStandardMaterial({ map: stoneTex(cols, rows), roughness: 0.9, color: '#d8c8a0' });
+const plain = new THREE.MeshStandardMaterial({ color: '#8a7850', roughness: 0.85 });
+const tower = (x, z, s, baseY, rotZ = 0) => { const t = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(10, 44, 10), stone(1, 2)); body.position.y = -2; t.add(body);
+  for (const y of [-4, 20]) { const c = new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.2, 11.2), plain); c.position.y = y; t.add(c); }
+  const up = new THREE.Mesh(new THREE.BoxGeometry(8, 9, 8), stone(1, 0.5)); up.position.y = 25; t.add(up);
+  const c2 = new THREE.Mesh(new THREE.BoxGeometry(9, 0.9, 9), plain); c2.position.y = 29.8; t.add(c2);
+  for (const [px, pz] of [[-4.6, -4.6], [4.6, -4.6], [-4.6, 4.6], [4.6, 4.6]]) { const p = new THREE.Mesh(new THREE.ConeGeometry(0.9, 9, 4), plain); p.position.set(px, 25.4, pz); p.rotation.y = Math.PI / 4; t.add(p); const p2 = p.clone(); p2.scale.set(0.6, 0.7, 0.6); p2.position.set(px * 0.8, 34, pz * 0.8); t.add(p2); }
+  for (const sd of [-1, 1]) { const gb = new THREE.Mesh(new THREE.ConeGeometry(3.2, 7, 3), plain); gb.position.set(0, 33, sd * 3.6); gb.rotation.y = Math.PI / 2 * (sd > 0 ? 1 : -1); gb.scale.z = 0.4; t.add(gb); }
+  const sp = new THREE.Mesh(new THREE.ConeGeometry(4.6, 26, 4), stone(2, 2)); sp.position.y = 43; sp.rotation.y = Math.PI / 4; t.add(sp);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 10, 6), plain); rod.position.y = 60; t.add(rod);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), plain); ball.position.y = 56.5; t.add(ball);
+  t.position.set(x, baseY, z); t.scale.setScalar(s); t.rotation.z = rotZ; sc.add(t); return t; };
+const T1 = tower(-9.5, -1, 1, -8, 0.05);   // the big tower on the left
+tower(16, -26, 1.05, -22, -0.07);         // tall spire on the right
+tower(2, -50, 0.85, -30, 0.02);          // smaller spire low in the middle
+// the beam Bob stands on, sticking out of the left tower (plus a diagonal rod like the reference)
+const beam = new THREE.Mesh(new THREE.BoxGeometry(14, 0.7, 1.4), plain); beam.position.set(-3.2, 21.2, 0); sc.add(beam);
+const rod2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 16, 6), plain); rod2.position.set(-12, 28, 1.5); rod2.rotation.z = 0.55; sc.add(rod2);
+
+// Bob: arms crossed, cape (an old blanket) blowing in the wind, no sign or bindle for the cover
+const look = { ...BOB, sign: null, bindle: false, cape: ['#e9e3d2', '#d2c9b2'] };
+const c = new Char(look); c.s.expr = 'smug'; c.s.hunch = 0; c.s.armL = [-1.05, -0.78]; c.s.armR = [-1.05, -0.78]; c.s.headPitch = 0.05; c.s.headYaw = 0.25; c.s.wind = 1.6;
+c.apply(0.9); c.group.position.set(2.6, 21.55, 0); c.group.rotation.y = 0.35; sc.add(c.group);
+// push the cape sideways so it streams out like it's caught in the wind
+// a real cloth cape instead of the stiff segments: it hangs off the shoulders and streams out sideways in waves
+if (c.capeSegs) c.capeSegs[0].visible = false;
+{ const NU = 28, NV = 60, L = 8.5; const geo = new THREE.PlaneGeometry(1, 1, NU, NV); const P = geo.attributes.position;
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z); const d = V3(-0.92, 0.02, -0.42).normalize();
+  const a0 = V3(1, 0, 0), a1 = V3(0.05, -0.75, -0.65).normalize();
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const k = j * (NU + 1) + i; const u = i / NU * 2 - 1, t = j / NV;
+    const s = Math.min(1, t / 0.35); const sm = s * s * (3 - 2 * s);
+    const across = a0.clone().lerp(a1, sm); across.addScaledVector(d, -across.dot(d) * sm).normalize();
+    const nrm = new THREE.Vector3().crossVectors(d, across).normalize();
+    const hw = 1.25 + t * 1.1 + Math.max(0, u) * t * 0.5;
+    const ctr = d.clone().multiplyScalar(t * L).add(V3(0, -t * t * 1.1 - 0.9 * t, -0.15 * (1 - sm)));
+    const wave = (Math.sin(t * 8 - u * 1.6) * 0.75 + Math.sin(t * 15 + u * 2.5) * 0.18) * Math.pow(t, 1.1) + Math.sin(u * 7 + t * 4) * 0.16 * sm;
+    const curl = (1 - sm) * 0.0 + u * u * 0.35 * (1 - t) ;
+    const pnt = ctr.addScaledVector(across, u * hw).addScaledVector(nrm, wave);
+    // over the shoulders the cloth wraps forward a little around the body
+    if (t < 0.12) pnt.z += (0.12 - t) * 3.2 * Math.max(0, Math.abs(u) - 0.55);
+    P.setXYZ(k, pnt.x, pnt.y, pnt.z); }
+  geo.computeVertexNormals();
+  const cm = new THREE.MeshStandardMaterial({ color: '#efe9da', roughness: 0.75, side: THREE.DoubleSide });
+  const cape = new THREE.Mesh(geo, cm); cape.position.set(0, 2.05, -0.62); c.upper.add(cape);
+  // a hem line along the trailing edge for a bit of cartoon definition
+  const edge = []; for (let j = 0; j <= NV; j++) { const k = j * (NU + 1); edge.push(new THREE.Vector3().fromBufferAttribute(P, k)); }
+}
+
+const cam = new THREE.PerspectiveCamera(56, W / H, 0.5, 400); cam.position.set(5, 21, 27); cam.lookAt(-0.5, 27.8, -2); cam.rotateZ(-0.05);
+r.render(sc, cam); X.drawImage(r.domElement, 0, 0);
+
+// soft vignette
+const vg = X.createRadialGradient(W / 2, H * 0.45, H * 0.3, W / 2, H * 0.5, H * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,10,12,0.5)'); X.fillStyle = vg; X.fillRect(0, 0, W, H);
+
+// glowing ∞ aura tag over Bob's head
+const hp = new THREE.Vector3(); c.neck.localToWorld(hp.set(0, 4.4, 0)); hp.project(cam); const ax = (hp.x + 1) / 2 * W, ay = (1 - hp.y) / 2 * H;
+const tw = 300, th = 84; X.save(); X.shadowColor = '#bfe9ff'; X.shadowBlur = 36; X.fillStyle = 'rgba(20,22,28,0.88)'; X.beginPath(); X.roundRect(ax - tw / 2, ay - th / 2, tw, th, th / 2); X.fill(); X.restore();
+X.lineWidth = 5; X.strokeStyle = '#d9dde6'; X.beginPath(); X.roundRect(ax - tw / 2, ay - th / 2, tw, th, th / 2); X.stroke();
+X.font = '58px "Luckiest Guy"'; X.textAlign = 'center'; X.textBaseline = 'middle';
+X.fillStyle = 'rgba(255,60,90,0.7)'; X.fillText('UNKNOWN', ax - 3, ay + 4); X.fillStyle = 'rgba(60,220,255,0.7)'; X.fillText('UNKNOWN', ax + 3, ay + 4); X.fillStyle = '#ffffff'; X.fillText('UNKNOWN', ax, ay + 4);
+X.font = '26px "Luckiest Guy"'; X.fillStyle = '#d9dde6'; X.fillText('AURA', ax, ay - 64);
+
+if (TEXT) { const word = (s, y, size, col, rot) => { X.save(); X.translate(W / 2, y); X.rotate(rot); X.font = `${size}px "Luckiest Guy"`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = size * 0.2; X.strokeStyle = '#000'; X.strokeText(s, 0, 0); X.fillStyle = col; X.fillText(s, 0, 0); X.restore(); };
+  word('THIS MAN HAS', H * 0.80, 110, '#ffffff', -0.04); word('∞ AURA', H * 0.89, 190, '#ffd23b', 0.03); }
+window.png = out.toDataURL('image/png'); window.done = true;
+</script></body></html>

@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hero</title>
+<style>@font-face{font-family:"Luckiest Guy";src:url(node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+await document.fonts.load('100px "Luckiest Guy"');
+const { Char, canvasTex } = await import('./src/kit.js');
+const { SEAN: HERO } = await import('./src/cast.js');
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true;
+function shot(w, h, expr, camPos, look, fov, bg, yaw = -0.35, roll = 0.1) {
+  r.setSize(w, h); const sc = new THREE.Scene(); sc.background = new THREE.Color(bg);
+  sc.add(new THREE.HemisphereLight('#fff6e8', '#4a4232', 1.2)); const k = new THREE.DirectionalLight('#fff1dc', 2.6); k.position.set(4, 7, 6); sc.add(k); const rim = new THREE.DirectionalLight('#9fc0ff', 1.2); rim.position.set(-5, 4, -4); sc.add(rim);
+  const c = new Char(HERO); c.s.expr = expr; c.s.headRoll = roll; c.s.headYaw = 0.15; c.s.armR = [-0.4, 0.4]; c.apply(0); c.group.rotation.y = yaw; sc.add(c.group);
+  const cam = new THREE.PerspectiveCamera(fov, w / h, 0.1, 100); cam.position.set(...camPos); cam.lookAt(...look); r.render(sc, cam);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(r.domElement, 0, 0); return cv;
+}
+const out = document.createElement('canvas'); out.width = 1600; out.height = 1500; const X = out.getContext('2d');
+X.fillStyle = '#3a3628'; X.fillRect(0, 0, 1600, 1500);
+X.drawImage(shot(1000, 1100, 'unimpressed', [1.4, 5.0, 4.2], [0.1, 4.85, 0], 32, '#4a4532'), 0, 0);
+X.drawImage(shot(600, 1100, 'neutral', [0, 3.4, 15], [0, 3.2, 0], 30, '#4a4532', -0.25, 0), 1000, 0);
+const ex = ['happy', 'grin', 'shock', 'smug', 'angry', 'cry']; ex.forEach((e, i) => X.drawImage(shot(266, 400, e, [0.4, 4.95, 3.6], [0, 4.85, 0], 30, '#5a5440', -0.1, 0), i * 266.6, 1100));
+X.font = '40px "Luckiest Guy"'; X.textAlign = 'center'; X.lineWidth = 8; X.strokeStyle = '#000'; X.fillStyle = '#fff';
+ex.forEach((e, i) => { X.strokeText(e.toUpperCase(), i * 266.6 + 133, 1480); X.fillText(e.toUpperCase(), i * 266.6 + 133, 1480); });
+window.png = out.toDataURL('image/png'); window.done = true;
+</script></body></html>

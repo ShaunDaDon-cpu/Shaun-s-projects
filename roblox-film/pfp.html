@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Profile pic</title>
+<style>@font-face{font-family:"Luckiest Guy";src:url(node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+await document.fonts.load('100px "Luckiest Guy"');
+const { Char, makeClock, setClockHands, canvasTex } = await import('./src/kit.js');
+const S = 1080;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S); r.outputColorSpace = THREE.SRGBColorSpace;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25; r.shadowMap.enabled = true; document.body.appendChild(r.domElement);
+const variants = {
+  a: { bg: ['#ffd23b', '#ff8a1f'], expr: 'grin', clock: true, ring: '#ffffff' },
+  b: { bg: ['#7b2bd1', '#3a0d73'], expr: 'smug', clock: true, ring: '#ffe14d' },
+  c: { bg: ['#3bb4ff', '#1d5fd6'], expr: 'happy', clock: true, ring: '#ffffff' },
+};
+window.draw = (key) => {
+  const v = variants[key];
+  const sc = new THREE.Scene();
+  sc.background = canvasTex(512, 512, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h * 0.42, 20, w / 2, h / 2, w * 0.75); gr.addColorStop(0, v.bg[0]); gr.addColorStop(1, v.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.save(); g.translate(w / 2, h * 0.45); g.globalAlpha = 0.18; g.fillStyle = '#ffffff';
+    for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, -400); g.lineTo(30, -400); g.fill(); }
+    g.restore();
+  });
+  sc.add(new THREE.HemisphereLight('#ffffff', '#ffd9a0', 1.7));
+  const d = new THREE.DirectionalLight('#fff4e0', 2.4); d.position.set(4, 8, 7); sc.add(d);
+  const leo = new Char({ skin: '#f1c27d', shirt: '#ff8a1f', decal: 'hoodie', pants: '#3a5fa8', hair: 'messy', hairColor: '#5a3418', shoes: '#f4f4f4', expr: v.expr });
+  leo.s.expr = v.expr; leo.s.armR = [0, 0.05]; leo.s.armL = [0, 0.05]; leo.s.headYaw = key === 'b' ? -0.18 : 0.12; leo.s.headRoll = key === 'a' ? 0.08 : 0;
+  leo.apply(0); leo.group.rotation.y = key === 'b' ? 0.3 : -0.25; sc.add(leo.group);
+  if (v.clock) { const c = makeClock(0.55); c.position.set(key === 'b' ? -1.0 : 1.0, 5.25, -0.4); c.rotation.set(0, key === 'b' ? 0.4 : -0.4, key === 'b' ? 0.2 : -0.2); setClockHands(c, 0.37); sc.add(c); }
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); cam.position.set(0, 5.1, 7.4); cam.lookAt(0, 4.75, 0);
+  r.render(sc, cam);
+  const out = document.createElement('canvas'); out.width = out.height = S; const X = out.getContext('2d');
+  X.drawImage(r.domElement, 0, 0);
+  // circular guide ring that TikTok's round crop will frame nicely
+  X.lineWidth = 18; X.strokeStyle = v.ring; X.globalAlpha = 0.9; X.beginPath(); X.arc(S / 2, S / 2, S / 2 - 40, 0, 7); X.stroke(); X.globalAlpha = 1;
+  return out.toDataURL('image/png');
+};
+window.done = true;
+</script></body></html>

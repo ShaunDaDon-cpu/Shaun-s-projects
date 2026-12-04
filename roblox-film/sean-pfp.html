@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sean profile pics</title>
+<style>@font-face{font-family:"Luckiest Guy";src:url(node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2)}body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+await document.fonts.load('100px "Luckiest Guy"');
+const { Char, canvasTex } = await import('./src/kit.js');
+const { SEAN } = await import('./src/cast.js');
+const S = 1080; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.2;
+const variants = { wave: { solid: '#ff8a1f', expr: 'grin', yaw: -0.2, roll: 0.06, wave: true },  a: { bg: ['#ffb347', '#ff6b3b'], expr: 'unimpressed', yaw: -0.3, roll: 0.1 }, b: { bg: ['#7b2bd1', '#2a0a5e'], expr: 'smug', yaw: 0.25, roll: -0.06 }, c: { bg: ['#3bb4ff', '#1d5fd6'], expr: 'grin', yaw: -0.15, roll: 0 } };
+window.draw = (key) => {
+  const v = variants[key]; const sc = new THREE.Scene();
+  sc.background = v.solid ? new THREE.Color(v.solid) : canvasTex(512, 512, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * 0.42, 20, w / 2, h / 2, w * 0.75); gr.addColorStop(0, v.bg[0]); gr.addColorStop(1, v.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.save(); g.translate(w / 2, h * 0.45); g.globalAlpha = 0.15; g.fillStyle = '#fff'; for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(-30, -400); g.lineTo(30, -400); g.fill(); } g.restore(); });
+  sc.add(new THREE.HemisphereLight('#fff6e8', '#6a5a4a', 1.5)); const k = new THREE.DirectionalLight('#fff1dc', 2.4); k.position.set(4, 7, 7); sc.add(k); const rim = new THREE.DirectionalLight('#cfe0ff', 1.0); rim.position.set(-5, 4, -4); sc.add(rim);
+  const c = new Char(SEAN); c.s.expr = v.expr; c.s.headRoll = v.roll; if (v.wave) { c.s.armR = [-2.85, 0.32]; c.s.headYaw = -0.1; } c.apply(0); c.group.rotation.y = v.yaw; sc.add(c.group);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); if (v.wave) { cam.position.set(-0.3, 5.0, 10.5); cam.lookAt(0.5, 4.55, 0); } else { cam.position.set(0, 5.35, 5.9); cam.lookAt(0, 5.15, 0); } r.render(sc, cam);
+  const out = document.createElement('canvas'); out.width = out.height = S; const X = out.getContext('2d'); X.drawImage(r.domElement, 0, 0);
+  if (!v.solid) { X.lineWidth = 18; X.strokeStyle = '#ffffff'; X.globalAlpha = 0.9; X.beginPath(); X.arc(S / 2, S / 2, S / 2 - 40, 0, 7); X.stroke(); }
+  return out.toDataURL('image/png');
+};
+window.done = true;
+</script></body></html>
