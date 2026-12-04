@@ -211,7 +211,8 @@
     "nothin'",
     "lose"
    ],
-   "say": "So I went to the only man in town with nothing to lose."
+   "say": "So I went to the only man in town with nothing to lose.",
+   "pad": 1.2
   },
   {
    "id": 21,

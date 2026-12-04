@@ -285,6 +285,9 @@ add(sfx, st(12), boom(), 0.35)
 add(sfx, wt(16, 'landed'), crack(), 1.4); add(sfx, wt(16, 'landed'), thud(), 1.0); add(sfx, wt(16, 'backflip') + 0.1, whoosh(0.5, 0.5), 0.8)
 add(sfx, st(18) + shots[18]['dur'] * 0.6, downer(), 0.6)
 add(sfx, st(21) + 0.3, sting(), 0.9); add(sfx, st(21) + 0.3, glitch(0.4), 0.5)
+def clang():
+    t = tt(0.7); return sum(np.sin(2 * np.pi * f * t) * a for f, a in ((523, 0.5), (1371, 0.3), (2210, 0.2))) * np.exp(-t * 6) * 0.5
+add(sfx, st(20) + 1.1, clang(), 0.9); add(sfx, st(20) + 1.15, pop(), 0.9); add(sfx, st(20) + 2.15, thud(), 0.4)
 add(sfx, st(24), flies(shots[24]['dur']), 1.0); add(sfx, wt(24, 'popped'), pop(), 0.9); add(sfx, wt(24, 'popped'), twinkle(), 0.8)
 add(sfx, wt(26, 'nah') + 0.3, ding(), 0.6); add(sfx, wt(26, 'nah') + 0.3, murmur(1.2), 0.5)
 add(sfx, wt(27, 'look') + 0.2, ding(), 0.6)

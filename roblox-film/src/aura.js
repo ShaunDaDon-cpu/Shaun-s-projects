@@ -302,23 +302,72 @@ export async function init(timing) {
   const alley = new THREE.Group(); alley.position.copy(ALLEY); prop(alley, 'alley');
   const flies = [];
   {
-    floor(alley, 16, 120, asphaltTex, 0.02, 0, -20);
-    for (const sd of [-1, 1]) { const bm = new THREE.MeshStandardMaterial({ map: brickTex(4, 10, sd < 0 ? '#9a5a44' : '#8a6a58'), roughness: 0.95 }); const b = box(6, 30, 120, bm, sd * 10.5, 15, -20, 0); b.castShadow = true; alley.add(b); }
-    // puddles, cracks, grime
-    for (const [x, z, r] of [[3, 2, 1.6], [-1, -16, 2.2], [2, -30, 1.2]]) { const p = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshStandardMaterial({ color: '#2a3040', metalness: 0.8, roughness: 0.08, transparent: true, opacity: 0.8 })); p.rotation.x = -Math.PI / 2; p.scale.y = 0.6; p.position.set(x, 0.04, z); alley.add(p); }
-    // dumpster
+    // cracked concrete with slab seams, stains and grit
+    const concTex = rep(canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#7f7c76'; g.fillRect(0, 0, w, h); let s = 21; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 4000; i++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.1)'; g.fillRect(r() * w, r() * h, 2, 2); }
+      for (let i = 0; i < 7; i++) { const gr = g.createRadialGradient(r() * w, r() * h, 2, r() * w, r() * h, 40 + r() * 70); gr.addColorStop(0, 'rgba(30,25,20,0.28)'); gr.addColorStop(1, 'rgba(30,25,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+      g.strokeStyle = 'rgba(40,38,34,0.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, 1); g.lineTo(w, 1); g.moveTo(1, 0); g.lineTo(1, h); g.stroke();
+      g.lineWidth = 1.6; g.strokeStyle = 'rgba(30,28,25,0.8)'; for (let i = 0; i < 6; i++) { let x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (r() - 0.5) * 50; y += (r() - 0.3) * 30; g.lineTo(x, y); } g.stroke(); } }), 3, 22);
+    floor(alley, 16, 130, concTex, 0.02, 0, -20);
+    // tall grimy brick walls: grey-painted brick on the left, dark brown brick on the right
+    for (const sd of [-1, 1]) { const bm = new THREE.MeshStandardMaterial({ map: brickTex(4, 12, sd < 0 ? '#6d6c6e' : '#6a4638'), roughness: 0.95 }); const b = box(6, 34, 130, bm, sd * 10.5, 17, -20, 0); b.castShadow = true; alley.add(b); }
+    // graffiti + grime along the lower walls (made-up tags, no real names or logos)
+    const TAGS = ['ZONK', 'KRASH', 'SKEE', 'BLOX', 'NOVA', 'WAVY', 'DUSK', 'LOOP', 'ZIGGY', 'R1D', 'OKAY', 'MRH', 'FLIP', 'JAX', 'YEET', 'BOING'];
+    const gCols = ['#ff4f6d', '#ff7ac8', '#f2f2f2', '#5fe08a', '#4fc3ff', '#ffd23f', '#b57bff', '#e63946'];
+    for (const sd of [-1, 1]) for (let pnl = 0; pnl < 4; pnl++) {
+      const tex = canvasTex(1536, 384, (g, w, h) => { let s = 101 + pnl * 7 + (sd + 1) * 31; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+        const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(20,18,16,0.75)'); gr.addColorStop(0.25, 'rgba(20,18,16,0.25)'); gr.addColorStop(1, 'rgba(20,18,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(15,12,10,0.18)'; g.fillRect(r() * w, 0, 3 + r() * 6, h * (0.3 + r() * 0.6)); }
+        g.lineJoin = 'round'; g.lineCap = 'round';
+        for (let i = 0; i < 9; i++) { const x = 60 + r() * (w - 160), y = 150 + r() * 160, c = gCols[Math.floor(r() * gCols.length)], c2 = gCols[Math.floor(r() * gCols.length)];
+          if (r() < 0.55) { const sz = 70 + r() * 70; g.save(); g.translate(x, y); g.rotate((r() - 0.5) * 0.3); g.font = `${sz}px "Luckiest Guy"`; g.lineWidth = sz * 0.22; g.strokeStyle = '#111'; g.strokeText(TAGS[Math.floor(r() * TAGS.length)], 0, 0); g.lineWidth = sz * 0.1; g.strokeStyle = c2; g.strokeText(TAGS[Math.floor(r() * TAGS.length)].slice(0, 0) || '', 0, 0); g.fillStyle = c; g.fillText(TAGS[Math.floor(r() * TAGS.length)], 0, 0); g.restore(); }
+          else { g.strokeStyle = c; g.lineWidth = 5 + r() * 6; g.beginPath(); let px = x, py = y; g.moveTo(px, py); for (let k = 0; k < 9; k++) { const nx = px + 20 + r() * 40, ny = y + (r() - 0.5) * 120; g.bezierCurveTo(px + 30, py - 70, nx - 30, ny + 70, nx, ny); px = nx; py = ny; } g.stroke(); }
+          if (r() < 0.5) { g.strokeStyle = c; g.lineWidth = 3; for (let k = 0; k < 5; k++) { const dx = x + r() * 200; g.beginPath(); g.moveTo(dx, y + 10); g.lineTo(dx, y + 30 + r() * 60); g.stroke(); } } } });
+      const pl = plane(32, 8, tex, { transparent: true }); pl.rotation.y = -sd * Math.PI / 2; pl.position.set(sd * 7.44, 4, 28 - pnl * 32); alley.add(pl); }
+    // drainpipes and a long horizontal pipe like the photo
+    const pipeM = mat('#9a9a9e', { metalness: 0.5, roughness: 0.4 });
+    for (const z of [28, 4, -22]) alley.add(cyl(0.22, 0.22, 30, pipeM, -7.2, 15, z, 10));
+    const hp = cyl(0.2, 0.2, 70, pipeM, -7.15, 5.2, 0, 10); hp.rotation.x = Math.PI / 2; alley.add(hp);
+    for (let z = -34; z <= 34; z += 6) alley.add(box(0.3, 0.12, 0.12, '#55555a', -7.3, 5.2, z, 0.02));
+    alley.add(cyl(0.25, 0.25, 30, pipeM, 7.2, 15, -26, 8));
+    alley.add(box(2.2, 1.8, 1.6, '#b8b8bc', 6.6, 9, 2, 0.1), box(2.2, 1.8, 1.6, '#b8b8bc', -6.6, 12, -24, 0.1));
+    // the old dumpster, now with graffiti on its side
     const dm = mat('#2f6b4a'); alley.add(box(4, 4, 7, dm, 5.2, 2.2, -14, 0.1), box(4.4, 0.4, 7.4, '#24553a', 5.2, 4.3, -14, 0.05)); const lid = box(4.4, 0.25, 3.6, '#24553a', 5.2, 4.8, -16, 0.05); lid.rotation.x = 0.4; alley.add(lid);
     for (const z of [-11, -17]) { const wh = cyl(0.4, 0.4, 0.4, '#111', 6.8, 0.4, z); wh.rotation.z = Math.PI / 2; alley.add(wh); }
-    // pipes, AC units, fire escape, a warm lamp
-    alley.add(cyl(0.25, 0.25, 30, '#6a6a70', -7.3, 15, 4, 8), cyl(0.25, 0.25, 30, '#6a6a70', 7.3, 15, -26, 8));
-    alley.add(box(2.2, 1.8, 1.6, '#c8c8cc', 6.6, 9, 2, 0.1), box(2.2, 1.8, 1.6, '#c8c8cc', -6.6, 12, -24, 0.1));
+    const binTag = (word, c) => canvasTex(512, 256, (g, w, h) => { g.lineJoin = 'round'; g.font = '130px "Luckiest Guy"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 26; g.strokeStyle = '#111'; g.strokeText(word, w / 2, h / 2); g.fillStyle = c; g.fillText(word, w / 2, h / 2); g.strokeStyle = '#f2f2f2'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 210); g.bezierCurveTo(160, 160, 330, 250, 470, 190); g.stroke(); });
+    const dTag = plane(6, 3, binTag('ZONK', '#ff7ac8'), { transparent: true }); dTag.rotation.y = -Math.PI / 2; dTag.position.set(3.17, 2.3, -14); alley.add(dTag);
+    // green wheelie bins with tags (like the photo) — the front-left one is the bin Bob pops out of
+    const wheelieBin = (x, z, ry, word, c) => { const g = new THREE.Group(); const bm2 = mat('#2e7a4c');
+      g.add(box(4.4, 0.2, 3.4, bm2, 0, 0.6, 0, 0.02)); // floor
+      g.add(box(4.4, 3.8, 0.18, bm2, 0, 2.0, 1.62, 0.04), box(4.4, 3.8, 0.18, bm2, 0, 2.0, -1.62, 0.04), box(0.18, 3.8, 3.4, bm2, 2.12, 2.0, 0, 0.04), box(0.18, 3.8, 3.4, bm2, -2.12, 2.0, 0, 0.04));
+      g.add(box(4.6, 0.22, 0.3, '#24603b', 0, 3.85, 1.7, 0.05));
+      const hinge = new THREE.Group(); hinge.position.set(0, 3.95, -1.7); const lid2 = box(4.6, 0.22, 3.6, '#256b42', 0, 0, 1.8, 0.06); hinge.add(lid2); g.add(hinge); g.userData.hinge = hinge;
+      for (const sx of [-1.6, 1.6]) { const wh = cyl(0.45, 0.45, 0.35, '#151515', sx, 0.45, -1.3, 14); wh.rotation.z = Math.PI / 2; g.add(wh); }
+      const tg = plane(3.6, 1.8, binTag(word, c), { transparent: true }); tg.position.set(0, 2.3, 1.73); g.add(tg);
+      g.position.set(x, 0, z); g.rotation.y = ry; alley.add(g); return g; };
+    W.popBin = wheelieBin(-5.0, 11, 0.45, 'NOVA', '#5fe08a');
+    wheelieBin(5.0, -34, -0.2, 'SKEE', '#4fc3ff'); wheelieBin(4.2, -40, 0.15, 'WAVY', '#ffd23f');
+    // fire escape on the right wall + the back building at the end of the alley
     for (const y of [10, 17, 24]) { alley.add(box(2.6, 0.2, 9, '#2a2a2e', 6.2, y, -36, 0)); for (let z = -40; z <= -32; z += 1) alley.add(box(0.08, 1.8, 0.08, '#2a2a2e', 4.95, y + 0.9, z, 0)); }
+    alley.add(box(16, 40, 1, new THREE.MeshStandardMaterial({ map: brickTex(4, 9, '#7a4a3a'), roughness: 0.9 }), 0, 20, -50, 0));
+    for (let row = 0; row < 5; row++) for (let col = 0; col < 3; col++) { const lit = (row * 3 + col) % 4 === 1; alley.add(box(2.6, 3.2, 0.2, lit ? glow('#ffc98a', 1.1) : mat('#2b3140', { metalness: 0.3, roughness: 0.2 }), -4.5 + col * 4.5, 9 + row * 6, -49.45, 0.02), box(3.0, 0.25, 0.4, '#c7b8a4', -4.5 + col * 4.5, 7.3 + row * 6, -49.3, 0.02)); }
+    for (const y of [12, 18, 24, 30]) { alley.add(box(11, 0.2, 2.4, '#1f1f23', 0, y, -48.6, 0)); for (let x = -5.4; x <= 5.4; x += 0.9) alley.add(box(0.07, 1.6, 0.07, '#1f1f23', x, y + 0.8, -47.45, 0)); alley.add(box(11, 0.08, 0.08, '#1f1f23', 0, y + 1.6, -47.45, 0)); const st2 = box(0.9, 0.12, 7.5, '#1f1f23', 3.5, y - 3, -48.6, 0); st2.rotation.x = 0; st2.rotation.z = 0; st2.rotation.set(0, Math.PI / 2, 0.75); alley.add(st2); }
+    const door = box(5, 6, 0.3, '#3c3c40', -1.5, 3, -49.4, 0.04); alley.add(door); const dTg = plane(5, 2.5, binTag('BOING', '#ff4f6d'), { transparent: true }); dTg.position.set(-1.5, 3.2, -49.2); alley.add(dTg);
+    // chain-link gate at the mouth of the alley (left side, half open)
+    const chain = rep(canvasTex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(70,70,74,0.95)'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke(); }), 6, 8);
+    const gate = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 9), new THREE.MeshStandardMaterial({ map: chain, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4 })); gate.position.set(-5.2, 4.5, 40); gate.rotation.y = 0.5; alley.add(gate);
+    alley.add(cyl(0.18, 0.18, 9.4, '#3a3a3e', -7.3, 4.7, 41.0, 8), cyl(0.18, 0.18, 9.4, '#3a3a3e', 7.3, 4.7, 41.0, 8), cyl(0.12, 0.12, 9.2, '#3a3a3e', -3.25, 4.6, 39.0, 8));
+    // trash scattered all down the alley: papers, cardboard, little bags, cans, bottles
+    for (let i = 0; i < 70; i++) { const sd = i % 2 ? 1 : -1, x = sd * (4.2 + rnd(i) * 2.8), z = 36 - rnd(i + 50) * 80; if (Math.abs(x + 4.2) < 4 && Math.abs(z + 6) < 5) continue; if (x < -3 && Math.abs(z - 11) < 3) continue; const k = i % 5;
+      let o; if (k === 0) o = box(0.7, 0.03, 0.9, i % 3 ? '#f1eee4' : '#ddd6c2', x, 0.05, z, 0.005);
+      else if (k === 1) o = box(1.6 + rnd(i + 3), 0.06, 1.2, '#b98a55', x, 0.06, z, 0.01);
+      else if (k === 2) { o = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), new THREE.MeshStandardMaterial({ color: i % 4 ? '#18181a' : '#e8e8ee', roughness: 0.3 })); o.scale.set(1, 0.7, 0.9); o.position.set(x, 0.38, z); o.castShadow = true; }
+      else if (k === 3) { o = cyl(0.14, 0.14, 0.4, ['#c0392b', '#2f8f9d', '#9a9aa0'][i % 3], x, 0.14, z, 8); o.rotation.z = Math.PI / 2; }
+      else { o = cyl(0.1, 0.16, 0.6, '#3f7d4a', x, 0.16, z, 8); o.rotation.z = Math.PI / 2; }
+      o.rotation.y = rnd(i + 9) * 3; alley.add(o); }
+    // warm lamp over Bob's spot
     alley.add(box(0.6, 0.6, 2, '#2a2a2e', -7.0, 13, -4, 0.05), box(1.4, 0.6, 1, glow('#ffd48a', 2.2), -6.4, 12.5, -3.2, 0.2));
     const lampLight = new THREE.PointLight('#ffc070', 30, 26, 1.6); lampLight.position.set(-5.8, 12, -3); alley.add(lampLight);
-    // a little graffiti (abstract shapes + a doodle)
-    const gf = plane(9, 4.5, canvasTex(512, 256, (g, w, h) => { g.lineCap = 'round'; g.lineWidth = 18; for (const [c, y] of [['#ff6bb0', 80], ['#6bd5ff', 140], ['#ffe14d', 200]]) { g.strokeStyle = c; g.beginPath(); g.moveTo(40, y); g.bezierCurveTo(160, y - 60, 300, y + 60, 470, y - 20); g.stroke(); } g.fillStyle = '#fff'; g.beginPath(); g.arc(400, 70, 30, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(390, 64, 6, 0, 7); g.arc(412, 64, 6, 0, 7); g.fill(); }), { transparent: true }); gf.material.opacity = 0.75; gf.rotation.y = -Math.PI / 2; gf.position.set(7.45, 6.5, -24); alley.add(gf);
-    // end of the alley: the school back wall + a door
-    alley.add(box(16, 30, 1, new THREE.MeshStandardMaterial({ map: brickTex(4, 6), roughness: 0.9 }), 0, 15, -80, 0));
     // ---- Bob's home: flattened cardboard, two black trash bags, HELP sign, tall cup, scattered papers ----
     const home = new THREE.Group(); home.position.set(-4.2, 0, -6); alley.add(home); W.home = home;
     const card1 = box(5.6, 0.08, 3.4, '#b98a55', 0.4, 0.06, 0.6, 0.01); card1.rotation.y = 0.12; const card2 = box(3.6, 0.08, 2.6, '#c9a06a', 1.8, 0.1, 2.4, 0.01); card2.rotation.y = -0.4; home.add(card1, card2);
@@ -706,10 +755,29 @@ export async function init(timing) {
   };
   // 20: walks to the only man with nothing to lose (dusk, along the back of the school)
   SH[20] = (u, d) => {
+    // Sean walks into the alley... the lid of a green bin flies open and Bob pokes his head out, banana peel on his head
     mood('dusk'); P.alley.visible = true; SEAN.fade(0.25); const k = u / d;
-    const s = put(SEAN, al(1, 0, lerp(30, 14, k)), Math.PI); walkS(s, 6, 0.8); s.expr = 'sad'; s.hunch = 0.15;
-    camLerp([al(0, 3.5, 44), al(0, 5, 10), 46], [al(0, 4.5, 34), al(-1, 4, 0), 44], ease(k));
+    const tp = 1.15, lidK = easeOut(seg(u, tp - 0.05, tp + 0.15)), rise = easeBack(seg(u, tp, tp + 0.35)), stop = u > tp;
+    const sz = stop ? lerp(30, 14, tp / d) + Math.min(u - tp, 0.25) * 2 : lerp(30, 14, k);
+    const s = put(SEAN, al(1, 0, sz), Math.PI); if (!stop) walkS(s, 6, 0.8); s.expr = stop ? 'shock' : 'sad'; s.hunch = stop ? 0 : 0.15; if (stop) { s.armL = [-0.9, 0.3]; s.armR = [-0.9, -0.3]; s.headYaw = -0.5; }
+    const bin = W.popBin; bin.userData.hinge.rotation.x = -1.9 * lidK;
+    if (u > tp - 0.05) {
+      const bp = bin.position.clone().add(ALLEY); const yaw = Math.atan2(SEAN.group.position.x - bp.x, SEAN.group.position.z - bp.z);
+      const b = put(C.bob, V(bp.x, lerp(-4.2, -0.05, rise), bp.z), yaw); C.bob.signPin.visible = false; b.legs = [0, 0]; b.armL = [0, 0]; b.armR = [0, 0];
+      b.expr = 'crazy'; b.headYaw = Math.sin((u - tp) * 7) * 0.25; b.headRoll = 0.1;
+      // the banana peel rides on his head, then slides off and drops to the ground
+      const sl = seg(u, tp + 0.55, tp + 1.05); if (!P.banana.parent || P.banana.parent !== scene) scene.add(P.banana); P.banana.visible = true;
+      const top = headPt(C.bob, 0.05); const side = V(Math.cos(yaw), 0, -Math.sin(yaw));
+      const ground = bp.clone().addScaledVector(side, 2.8).add(V(0, 0, 2.2));
+      P.banana.position.copy(top).lerp(ground, ease(sl)); P.banana.position.y = lerp(top.y, 0.02, sl * sl) + Math.sin(sl * Math.PI) * 0.8;
+      P.banana.rotation.set(sl * 2.4, yaw + sl * 2, -0.3 - sl * 1.2);
+      if (u > tp + 1.05) { P.banana.rotation.set(0, yaw + 2, 0); P.banana.position.y = 0.02; }
+    }
+    const ck = ease(seg(u, tp - 0.2, tp + 0.5));
+    camLerp([al(0, 3.5, 44), al(0, 5, 10), 46], [al(lerp(0, 1.2, ck), lerp(4.5, 6.2, ck), lerp(34, 31, ck)), al(lerp(-1, -3.4, ck), lerp(4, 5.6, ck), lerp(0, 10, ck)), lerp(44, 46, ck)], ease(Math.min(1, u / (tp + 0.5))));
     aura(SEAN, 5, { size: 0.7, alpha: 0.6 });
+    if (u > tp + 0.1) aura(C.bob, 'UNKNOWN', { size: 0.8, glitch: 0.4, k: seg(u, tp + 0.2, tp + 0.6) });
+    if (u > tp && u < tp + 0.6) bigText('POP!', 360, 560, u - tp, '#5fe08a', 120, 0.08);
   };
   // Bob at home: sitting on the trash bags
   const bobHome = (c = C.bob) => { const s = put(c, al(-4.4, 0.7, -6.2), 0.25); s.legs = [-1.35, -1.25]; s.armR = [-1.35, 0.12]; s.armL = [-1.0, 0.05]; return s; };
