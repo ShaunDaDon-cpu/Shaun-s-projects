@@ -355,21 +355,13 @@
   {
    "id": 31,
    "who": "PRINCIPAL",
-   "text": "...Detention.",
+   "text": "...Detention. FOR LIFE.",
    "hl": [
-    "detention"
-   ],
-   "say": "Detention.",
-   "pad": 0.8
-  },
-  {
-   "id": 32,
-   "who": "BOB",
-   "text": "For life.",
-   "hl": [
+    "detention",
     "life"
    ],
-   "pad": 0.4
+   "say": "Detention. For life!",
+   "pad": 0.7
   },
   {
    "id": 33,

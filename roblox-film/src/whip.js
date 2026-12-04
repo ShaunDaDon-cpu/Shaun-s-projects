@@ -863,12 +863,14 @@ export async function init(timing) {
     for (let j = 0; j < 6; j++) { const q = (T * 0.4 + j / 6) % 1; puff(of(-5 + j * 2, 1 + q * 4, 4 + rnd(j) * 4), 1.6 + q * 2, 0.35 * (1 - q), '#e8e2d8'); }
     return [b, s, p];
   };
-  // 31: PRINCIPAL — "...Detention."
-  SH[31] = (u, d) => {
+  // 31: PRINCIPAL — "...Detention. FOR LIFE."
+  SH[31] = (u, d, S) => {
     const [b, s, p] = officeAfter(); b.expr = 'grin'; s.expr = 'worried'; s.armL = [-1.2, 0.3]; attach(P.smudge, C.principal.neck);
     const sl = seg(u, 0.2, 1.05); if (sl < 1) attach(P.sandwich, C.principal.neck, 0.4, 0.66 - sl * sl * 1.6, 0.6 + sl * 0.3, Math.PI / 2 + sl * sl * 0.6, 0, 0.12 + sl * 0.3);
     else attach(P.sandwich, C.principal.neck, 0, -1.6, 1.1, 0.2, 0.5, 0.1);
-    camLerp([of(2.6, 6.2, -3.6), of(0, 5.7, -8.6), 40], [of(1.8, 6.0, -4.2), of(0, 5.8, -8.6), 34], ease(u / d));
+    const tf = w(S, 'for') - 0.05;
+    if (u < tf) camLerp([of(2.6, 6.2, -3.6), of(0, 5.7, -8.6), 40], [of(1.8, 6.0, -4.2), of(0, 5.8, -8.6), 34], ease(u / tf));
+    else { const k = easeOut(seg(u, tf, tf + 0.18)); camLerp([of(1.8, 6.0, -4.2), of(0, 5.8, -8.6), 34], [of(1.5, 5.7, -4.6), of(0, 5.05, -8.6), 36], k); p.expr = 'angry'; p.armL = [-1.6, 0.1]; p.armR = [-1.6, 0.1]; b.expr = 'shock'; s.expr = 'shock'; shake = 0.25 * Math.exp(-(u - tf) * 6); }
   };
   // 32: BOB — "For life."
   SH[32] = (u, d) => {

@@ -410,7 +410,7 @@ add(music, st(20) + 0.12, sting(), 0.6)
 race(st(24) + 0.25, wt(30, 'office') + 0.1, bpm=156, gain=1.0)
 # aftermath: awkward silence, then the payoff
 add(music, wt(31, 'detention'), tuba(mtof(33), 1.2), 0.6)
-add(music, wt(32, 'life'), sum(brass(mtof(n), 0.9) for n in (45, 48, 52)), 0.5)
+add(music, wt(31, 'life'), sum(brass(mtof(n), 0.9) for n in (45, 48, 52)), 0.5)
 fanfare(wt(33, 'worth') + 0.15, 0.6)
 e0 = st(33) + shots[33]['dur'] - 4.5
 groove(e0, TOTAL - 0.3, gain=0.9)
