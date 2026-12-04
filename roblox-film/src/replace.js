@@ -394,6 +394,8 @@ export async function init(timing) {
     baker: new Char({ skin: '#b9cf96', shirt: '#f4f4f0', pants: '#4a4a5a', hair: 'buzz', hairColor: '#5a3418', shoes: '#222', faceStyle: 'toon', expr: 'smile' }),
     mail: new Char({ skin: '#e0ac69', shirt: '#3a5a9a', decal: 'polo', pants: '#2d3a6a', cap: '#3a5a9a', hair: 'crop', hairColor: '#2b1a10', shoes: '#222', faceStyle: 'toon', expr: 'grin' }),
     bob: new Char({ ...BOB, sign: 'NOBODY\nIS REAL', bindle: false }),
+    gary: new Char({ skin: '#f1c27d', shirt: '#8fb8e8', decal: 'stripes', pants: '#8fb8e8', hair: 'messy', hairColor: '#b5522a', shoes: '#c0392b', faceStyle: 'toon', expr: 'sad' }),          // the neighbor who calls in sick (pajamas)
+    gary2: new Char({ skin: '#f1c27d', shirt: '#e8e8e8', decal: 'polo', pants: '#2d3a6a', hair: 'messy', hairColor: '#b5522a', shoes: '#222', faceStyle: 'toon', expr: 'toowide' }),        // ...and his replacement
   };
   const SEAN = C.sean;
   // baker's tall chef hat, mailman's leg cast + crutch + bag
@@ -488,10 +490,18 @@ export async function init(timing) {
   SH.cover = () => SH[11](2.2, 2.8, shots[10]);
 
   // 1  aerial over the bright little town, settling onto main street
-  SH[1] = (u, d) => {
-    townOn('day'); stroll(neighbors); kids.forEach((c, i) => { const s = put(c, tw(30 + i * 3, 0.12, 49 + (i % 2) * 2), Math.PI / 2); walkS(s, 9, 1, i); });
-    const s = put(SEAN, tw(-6 + u * 1.2, 0.12, 49.5), Math.PI / 2); walkS(s, 9); s.expr = 'smile';
-    camLerp([tw(40, 110, 230), tw(-10, 0, 30), 50], [tw(-2, 9, 76), tw(-6, 4, 44), 46], ease(u / d));
+  // 1  the example: the neighbor stays home sick... the truck pulls up... his replacement walks in
+  SH[1] = (u, d, S) => {
+    townOn('day'); const tr = w(S, 'replaces');
+    place(P.truck, -33, 0, 60, 0);
+    if (u < tr) { const g = put(C.gary, tw(-24, 0.12, 41.4), 0.25); g.expr = u > 1.2 ? 'worried' : 'sad'; g.headYaw = u > 1.2 ? -0.6 : 0; g.hunch = 0.2; attach(P.thermoA, C.gary.neck, 0.3, 0.32, 0.7, 0.3, 0, 1.3); g.armL = [-0.5, 0.1]; }
+    const k = seg(u, 0.1, tr), k1 = seg(k, 0, 0.6), k2 = seg(k, 0.6, 1);
+    const cp = k < 0.6 ? [lerp(-30.5, -27.0, k1), lerp(54, 47, k1), Math.atan2(3.5, -7)] : [lerp(-27.0, -24.3, k2), lerp(47, 42.9, k2), Math.atan2(2.7, -4.1)];
+    const c2 = put(C.gary2, tw(cp[0], 0.12, cp[1]), u > tr ? lerp(Math.PI - 0.6, 0.35, ease(seg(u, tr + 0.15, tr + 0.5))) : cp[2]);
+    c2.expr = 'toowide'; if (k < 1) walkS(c2, 8); if (u > tr + 0.6) c2.armR = [-2.7 + Math.sin(T * 7) * 0.3, 0.3];
+    if (u < tr) camLerp([tw(-19.5, 6.4, 57), tw(-25.2, 3.4, 44), 50], [tw(-19.8, 6.2, 55.5), tw(-25.0, 3.5, 44), 48], ease(u / tr));
+    else camLerp([tw(-19.8, 6.2, 55.5), tw(-25.0, 3.5, 44), 48], [tw(-21.6, 5.2, 49.5), tw(-24.2, 4.4, 42.9), 38], ease(seg(u, tr + 0.4, d)));
+    if (u > tr && u < tr + 0.6) { const [x, y] = toScreen(tw(-24, 3.5, 41.4)); poof(x, y, (u - tr) / 0.6, 0.8); }
   };
   // 2  Sean on his way to school, everyone smiling
   SH[2] = (u, d) => {
