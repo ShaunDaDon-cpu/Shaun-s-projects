@@ -2,7 +2,7 @@
 
 Run from the Short's folder:  python3 audio.py
 Reads voice/vo.wav, writes music.wav (score + SFX, before ducking) and voice/mix.wav (final mix).
-Everything here is synthesized from scratch: no samples, no outside music.
+Everything here is synthesized from scratch except the bell (sfx/bell.wav), a sound the user supplied.
 """
 import numpy as np, soundfile as sf, pyloudnorm as pyln
 from scipy.signal import butter, sosfilt
@@ -155,7 +155,10 @@ add(13.6, fire(1.4), 0.6, -0.2)
 # no light, no sound: a hollow dip
 add(17.48, pad([midi(38), midi(45)], 3.5, 0.5, 1.5, 300), 0.35)
 # Act 2, 25.8 - 37.7 s: bell, pulse, roar, crash
-for t0 in (25.82, 26.82, 27.82): add(t0, bell(midi(57), 3.5), 0.55, 0.15)
+# the town bell: the user's own bell sound (sfx/bell.wav), peak-matched to the old synth bell
+ub, usr = sf.read('sfx/bell.wav'); assert usr == SR, usr
+ub = ub if ub.ndim == 1 else ub.mean(1)
+add(25.82, ub / np.abs(ub).max() * np.abs(bell(midi(57), 3.5)).max(), 0.55 * 1.3, 0.15)
 add(25.82, pad([midi(38), midi(45), midi(50)], 12.2, 1.5, 0.8, 700), 0.4)
 pb = 60 / 120
 for k in range(int((37.7 - 26.8) / pb)):
