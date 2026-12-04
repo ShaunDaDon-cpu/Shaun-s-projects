@@ -393,7 +393,7 @@ add(music, st(8), pad([mtof(n) for n in (69, 73, 76, 81)], shots[8]['dur'], 0.4)
 for k, n in enumerate([33, 36, 33, 31, 33, 28]):
     tn = st(10) + 0.2 + k * 0.5
     if tn < st(11) - 0.2: add(music, tn, tuba(mtof(n + 12), 0.4), 0.7)
-groove(st(11), st(13), gain=0.95)
+groove(st(12) - 0.03, st(13), gain=0.95)  # 'Bro is PUSHIN' his whip' lands in silence
 # detention: low drone + stamps
 drone(st(13), st(15), 0.18, 33)
 for k in range(int(shots[13]['dur'] / 0.29)): add(music, st(13) + k * 0.29, hat(0.05), 0.4, 0.3)
@@ -403,15 +403,17 @@ add(music, st(15), riser, 1.0)
 for k in range(int((st(17) - st(15)) / 0.2)): add(music, st(15) + k * 0.2, kick(0.2), 0.25 + 0.3 * k / 12)
 race(st(17) + 0.3, st(18) + 1.6, gain=0.9)
 # Bob's bin: quirky marimba bounce
-for k in range(int((st(24) - st(20) - 0.6) / 0.3)):
-    tn = st(20) + 0.6 + k * 0.3; add(music, tn, marimba(mtof([69, 72, 76, 74, 72, 69, 67, 64][k % 8]), 0.35), 0.35, 0.2)
+vend = (lambda i: shots[i]['vo_start'] + shots[i]['vo_dur'])
+m0 = vend(20) + 0.15  # marimba waits until 'Need a ride, kid?' is said
+for k in range(int((st(24) - m0) / 0.3)):
+    tn = m0 + k * 0.3; add(music, tn, marimba(mtof([69, 72, 76, 74, 72, 69, 67, 64][k % 8]), 0.35), 0.35, 0.2)
     if k % 2 == 0: add(music, tn, kick(0.25), 0.3)
 add(music, st(20) + 0.12, sting(), 0.6)
 race(st(24) + 0.25, wt(30, 'office') + 0.1, bpm=156, gain=1.0)
 # aftermath: awkward silence, then the payoff
 add(music, wt(31, 'detention'), tuba(mtof(33), 1.2), 0.6)
 add(music, wt(31, 'week'), sum(brass(mtof(n), 0.9) for n in (45, 48, 52)), 0.5)
-fanfare(wt(33, 'worth') + 0.15, 0.6)
+fanfare(vend(33) + 0.05, 0.7)  # 'Worth it.' said into silence, THEN the fanfare
 e0 = st(33) + shots[33]['dur'] - 4.5
 groove(e0, TOTAL - 0.3, gain=0.9)
 
@@ -469,7 +471,11 @@ add(sfx, tC + 0.4, whoosh(0.5, 0.6), 0.8)
 add(sfx, tC + 0.95, splat(), 1.3)
 add(sfx, st(31) + 0.2, squelch(0.85), 0.7)
 add(sfx, st(31), paper(), 0.4)
-add(sfx, wt(33, 'worth'), twinkle(), 0.7)
+add(sfx, vend(33) + 0.05, twinkle(), 0.7)
+add(sfx, wt(24, 'zero'), noise_sweep(1.4, 150, 7000, 0.5), 0.9); add(sfx, wt(24, 'hundred') + 0.15, ding(), 0.7)   # speedo climbs, DING at 100
+add(sfx, st(28) + 0.02, scratch(), 1.0)                                                                       # record scratch: 'Is that a TRASH CAN?!'
+add(sfx, wt(29, 'school'), bell(1.4), 0.7)                                                                    # first bell rings as they hit the school
+add(sfx, st(23) + 0.05, scratch(), 0.6)                                                                       # 'Hold on to my sandwich.'
 for k, tt0 in enumerate((0.1, 0.3, 0.5, 0.8, 0.92, 1.04, 1.16)): add(sfx, e0 + tt0, pop(), 0.8)
 add(sfx, e0 + 1.6, horn(0.25), 0.6)
 # ---------- voice ----------
@@ -480,10 +486,25 @@ for s in tm["shots"]:
 
 # ---------- mix ----------
 # duck music under voice
-venv = np.abs(vo)
-k = int(0.12 * SR); kern = np.ones(k) / k
-venv = np.convolve(venv, kern, mode="same")
-duck = 1 - 0.55 * np.clip(venv / 0.08, 0, 1)
+# envelope follower: fast attack (25 ms), slow release (300 ms), looking 40 ms ahead so the dip lands before the word
+raw = np.abs(vo); look = int(0.04 * SR); raw = np.concatenate([raw[look:], np.zeros(look)])
+H = SR // 1000; blk = raw[:len(raw) // H * H].reshape(-1, H).max(1)   # 1 ms peak blocks
+aA, aR = np.exp(-1 / 25), np.exp(-1 / 300); ev = np.zeros(len(blk)); e = 0.0
+for i, x in enumerate(blk): e = x + (e - x) * (aA if x > e else aR); ev[i] = e
+venv = np.interp(np.arange(len(raw)) / H, np.arange(len(ev)), ev)
+duck = 1 - 0.68 * np.clip(venv / 0.05, 0, 1)                        # about -10 dB under the voice
+# full drop-outs: the music cuts to silence for each payoff line, then comes back after it
+gate = np.ones(N)
+def drop(t0, t1, f=0.04):
+    i0, i1 = int(t0 * SR), int(t1 * SR); n = int(f * SR)
+    gate[i0:i1] = 0; gate[max(0, i0 - n):i0] *= np.linspace(1, 0, min(n, i0)); gate[i1:i1 + n] *= np.linspace(0, 1, len(gate[i1:i1 + n]))
+drop(st(9) - 0.02, st(10) + 0.15)                 # Me?
+drop(st(11) - 0.02, st(12) - 0.05)                # Bro is PUSHIN' his whip.
+drop(st(23) - 0.02, vend(23) + 0.2)               # Hold on to my sandwich.
+drop(st(28) - 0.02, vend(28) + 0.15)              # Is that a TRASH CAN?!
+drop(st(31) - 0.02, vend(31) - 0.5)               # ...Detention. (brass stab still hits on FOR A WEEK)
+drop(st(33) - 0.02, vend(33) + 0.03)              # Worth it.
+duck *= gate
 music *= 0.55 / (np.abs(music).max() + 1e-9)
 sduck = 1 - 0.35 * np.clip(venv / 0.08, 0, 1)
 mix = music * duck[:, None] + sfx * 0.55 * sduck[:, None] + vo[:, None] * 0.95
