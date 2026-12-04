@@ -158,12 +158,24 @@ export async function init(timing) {
     floor(ext, 10, 120, concTex(2, 24), 0.035, 0, 50);             // front walk
     // main building: warm brick, big glass bands, flat roof
     const bm = new THREE.MeshStandardMaterial({ map: brickTex(10, 6), roughness: 0.9 });
-    ext.add(box(96, 20, 22, bm, 0, 10, -32, 0));
+    ext.add(box(42, 20, 22, bm, -27, 10, -32, 0), box(42, 20, 22, bm, 27, 10, -32, 0), box(12, 11.4, 22, bm, 0, 14.3, -32, 0)); // gap behind the front doors
+    { // the lobby hallway you see once the doors are smashed
+      const lob = new THREE.Group(); ext.add(lob);
+      lob.add(box(12, 0.2, 23, '#e9eef2', 0, 0.1, -32, 0), box(12, 0.3, 23, '#f4f4f0', 0, 8.45, -32, 0), box(12, 8.6, 0.4, '#f1e9d6', 0, 4.3, -42.8, 0));
+      for (let z = -22; z > -42; z -= 3.2) { lob.add(box(1.3, 0.04, 9, '#d4dbe2', 0, 0.22, z - 1.6, 0)); lob.add(box(2.4, 0.1, 1.2, mat('#ffffff', { emissive: '#ffffff', emissiveIntensity: 1.2 }), 0, 8.28, z - 1.6, 0)); }
+      for (const sx of [-1, 1]) {
+        lob.add(box(0.3, 8.6, 21, '#f1e9d6', sx * 5.85, 4.3, -32, 0));
+        for (let z = -22.2; z > -41.5; z -= 1.15) { lob.add(box(0.25, 5.2, 1.05, sx < 0 ? '#2f7fd1' : '#e0533a', sx * 5.55, 2.8, z - 0.55, 0.03)); lob.add(box(0.06, 0.5, 0.1, '#d8dde3', sx * 5.4, 4.6, z - 0.4, 0)); for (const y of [4.9, 5.05, 5.2]) lob.add(box(0.06, 0.05, 0.6, '#1d3f66', sx * 5.4, y, z - 0.55, 0)); }
+      }
+      const ban = plane(7, 1.5, signTex('GO TIGERS!', '#e0533a', '#ffffff', 700, 150, 'Fredoka')); ban.position.set(0, 6.3, -42.55); lob.add(ban);
+      lob.add(box(4, 2.6, 0.6, '#c9a46a', 0, 1.3, -42.3, 0.05), box(3.6, 1.6, 0.1, mat('#bfe4ff', { emissive: '#bfe4ff', emissiveIntensity: 0.2 }), 0, 1.6, -41.95, 0));
+      const lp = new THREE.PointLight('#fff6e8', 30, 26, 1.6); lp.position.set(0, 7, -28); lob.add(lp);
+    }
     ext.add(box(98, 1.2, 24, '#e9e4da', 0, 20.4, -32, 0.1));
     const glass = new THREE.MeshStandardMaterial({ color: '#8fc4e6', metalness: 0.6, roughness: 0.08, emissive: '#26506e', emissiveIntensity: 0.25 });
     for (const y of [6.5, 14.5]) for (let i = -4; i <= 4; i++) { if (i === 0) continue; ext.add(box(8.4, 4.6, 0.3, glass, i * 10.4, y, -20.9, 0.02)); ext.add(box(9.0, 0.5, 0.6, '#f2eee6', i * 10.4, y - 2.6, -20.7, 0.05)); for (const dx of [-2.8, 0, 2.8]) ext.add(box(0.25, 4.6, 0.4, '#f2eee6', i * 10.4 + dx, y, -20.8, 0)); }
     // entrance block
-    ext.add(box(20, 24, 4, '#e9e4da', 0, 12, -20, 0.1));
+    ext.add(box(4, 24, 4, '#e9e4da', -8, 12, -20, 0.1), box(4, 24, 4, '#e9e4da', 8, 12, -20, 0.1), box(12, 15.4, 4, '#e9e4da', 0, 16.3, -20, 0.1));
     ext.add(W.doors = box(12, 8, 0.4, glass, 0, 4.2, -17.9, 0.02), W.doorMid = box(0.4, 8, 0.6, "#3a3d44", 0, 4.2, -17.8, 0), box(12.6, 0.4, 0.6, '#3a3d44', 0, 8.3, -17.8, 0));
     ext.add(box(24, 0.7, 8, '#3a3d44', 0, 9.6, -14, 0.1));        // canopy
     for (const sx of [-10.5, 10.5]) ext.add(cyl(0.35, 0.35, 9.4, '#3a3d44', sx, 4.7, -10.6, 12));
@@ -825,7 +837,7 @@ export async function init(timing) {
     const crew = () => { jet.userData.hinge.rotation.x = -1.9; const [b, s] = riders(1, -0.2); b.expr = 'crazy'; b.armL = [-2.7, 0.4]; b.armR = [-2.7, 0.4]; s.expr = 'shock'; s.armR = [-0.4, 0.9]; s.armL = [-1.5, 0.15]; attach(P.sandwich, SEAN.handL, 0, -0.25, 0.35); return [b, s]; };
     if (u < tA) {
       P.ext.visible = true; const z = lerp(-1, -28, u / tA); binAt(ex(0, 0, z), Math.PI); flameOn(1.3); roll(jet, -z); crew();
-      camSet(ex(13, 5, -1), ex(0, 4.5, -15), 46); const th = (-1 + 15.7) / 27 * tA;
+      camSet(ex(lerp(9, 6, u / tA), lerp(8.5, 7.5, u / tA), lerp(5, 1, u / tA)), ex(0, 3.6, -24), 52); const th = (-1 + 15.7) / 27 * tA;
       if (u > th) { W.doors.visible = false; W.doorMid.visible = false; const k = (u - th) / 0.5; const [x, y] = scr(ex(0, 4.2, -17.9)); ov(() => { X.save(); X.fillStyle = 'rgba(200,235,255,0.9)'; X.strokeStyle = '#fff'; for (let j = 0; j < 16; j++) { const a = rnd(j) * 6.28, r = k * (200 + rnd(j + 3) * 500); X.save(); X.translate(x + Math.cos(a) * r, y + Math.sin(a) * r + k * k * 200); X.rotate(k * 8 + j); X.beginPath(); X.moveTo(0, -30); X.lineTo(22, 20); X.lineTo(-18, 14); X.closePath(); X.fill(); X.stroke(); X.restore(); } X.restore(); }); bigText('SMASH!', W_OUT / 2, 560, u - th, '#7fd3ff', 140, -0.08); shake = 0.3 * Math.exp(-(u - th) * 6); }
     } else if (u < tB) {
       P.hall.visible = true; mood('in'); const k = seg(u, tA, tB); const z = lerp(14, -26, k); binAt(hl(0, 0, z), Math.PI); flameOn(1.3); roll(jet, -z); crew();
