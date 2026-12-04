@@ -1,5 +1,5 @@
 """Cut the uploaded Adam narration (all lines read in order) into build/aura/vo/lNN.wav.
-usage: python3 import_vo_aura.py <recording.wav, 48k mono>
+usage: ffmpeg -i assets/vo/adam-aura.m4a -ac 1 -ar 48000 adam.wav && python3 import_vo_aura.py adam.wav
 Line ranges (shot id, start, end in seconds of the recording) come from a faster-whisper transcript of it.
 Shot 9 (the crowd's "OHHHH!") keeps the multi-voice crowd take."""
 import sys, wave
