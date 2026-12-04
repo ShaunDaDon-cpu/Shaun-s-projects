@@ -41,7 +41,7 @@ for sh in ([] if TIMING_ONLY else [x for x in script["shots"] if not ONLY or x["
     sids = v.get("sids", [v.get("sid")])
     layers = []
     for k, sid in enumerate(sids):  # several speakers = a crowd shouting together
-        chunks = list(voice.synthesize(sh.get("say", sh["text"]), SynthesisConfig(speaker_id=sid, length_scale=v["len"] * (1 + 0.015 * (k % 3)), noise_scale=0.6)))
+        chunks = list(voice.synthesize(sh.get("say", sh["text"]), SynthesisConfig(speaker_id=sid, length_scale=v["len"] * sh.get("slow", 1) * (1 + 0.015 * (k % 3)), noise_scale=0.6)))
         layers.append(np.concatenate([np.zeros(int(0.012 * k * 22050))] + [c.audio_float_array for c in chunks]))
     n = max(len(l) for l in layers); a = sum(np.pad(l, (0, n - len(l))) for l in layers) / max(1, len(layers) ** 0.5)
     sr = 22050

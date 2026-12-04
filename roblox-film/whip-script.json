@@ -1,0 +1,372 @@
+{
+ "voices": {
+  "N": {
+   "sid": 459,
+   "len": 0.92,
+   "fx": "asetrate=22050*0.94,aresample=22050,atempo=1.08"
+  },
+  "BOB": {
+   "sid": 27,
+   "len": 1.08,
+   "fx": "asetrate=22050*0.9,aresample=22050,atempo=1.04,vibrato=f=5:d=0.12"
+  },
+  "KID": {
+   "sid": 594,
+   "len": 0.95,
+   "fx": "asetrate=22050*1.1,aresample=22050,atempo=0.95"
+  },
+  "CROWD": {
+   "sids": [
+    0,
+    216,
+    765,
+    36
+   ],
+   "len": 1.0,
+   "fx": "volume=1.4"
+  },
+  "TEACHER": {
+   "sid": 60,
+   "len": 1.0,
+   "fx": "asetrate=22050*1.02,aresample=22050,atempo=0.98"
+  },
+  "RICH": {
+   "sid": 300,
+   "len": 0.95,
+   "fx": "asetrate=22050*1.12,aresample=22050,atempo=0.92"
+  },
+  "PRINCIPAL": {
+   "sid": 400,
+   "len": 1.25,
+   "fx": "asetrate=22050*0.86,aresample=22050,atempo=1.08"
+  }
+ },
+ "shots": [
+  {
+   "id": 1,
+   "who": "N",
+   "text": "In this town, everybody whips they thang out.",
+   "hl": [
+    "whips",
+    "thang"
+   ],
+   "say": "In this town, everybody whips they thang out.",
+   "pad": 1.3
+  },
+  {
+   "id": 2,
+   "who": "CROWD",
+   "text": "WHIP!",
+   "hl": [
+    "whip"
+   ],
+   "say": "Whip!",
+   "min": 1.15
+  },
+  {
+   "id": 3,
+   "who": "CROWD",
+   "text": "WHIP!",
+   "hl": [
+    "whip"
+   ],
+   "say": "Whip!",
+   "min": 1.15
+  },
+  {
+   "id": 4,
+   "who": "CROWD",
+   "text": "WHIP!",
+   "hl": [
+    "whip"
+   ],
+   "say": "Whip!",
+   "min": 2.9
+  },
+  {
+   "id": 5,
+   "who": "N",
+   "text": "Your whip says everything about you.",
+   "hl": [
+    "everything"
+   ],
+   "pad": 0.3
+  },
+  {
+   "id": 6,
+   "who": "N",
+   "text": "Rich kid? Gold whip.",
+   "hl": [
+    "gold"
+   ],
+   "pad": 1.0
+  },
+  {
+   "id": 7,
+   "who": "N",
+   "text": "Teacher? Minivan. \"World's Okayest Teacher\" sticker.",
+   "hl": [
+    "minivan",
+    "okayest"
+   ],
+   "say": "Teacher? Minivan. World's okayest teacher sticker.",
+   "pad": 0.8
+  },
+  {
+   "id": 8,
+   "who": "N",
+   "text": "Amara? Pink convertible.",
+   "hl": [
+    "pink",
+    "convertible"
+   ],
+   "pad": 1.3
+  },
+  {
+   "id": 9,
+   "who": "N",
+   "text": "Me?",
+   "hl": [
+    "me"
+   ],
+   "min": 1.6
+  },
+  {
+   "id": 10,
+   "who": "N",
+   "text": "A shopping cart. With one wheel that don't work.",
+   "hl": [
+    "shopping",
+    "cart",
+    "don't"
+   ],
+   "pad": 0.9
+  },
+  {
+   "id": 11,
+   "who": "KID",
+   "text": "Bro is PUSHIN' his whip.",
+   "hl": [
+    "pushin'"
+   ],
+   "say": "Bro is pushing his whip!",
+   "pad": 0.4
+  },
+  {
+   "id": 12,
+   "who": "CROWD",
+   "text": "WHIP! WHIP! WHIP!",
+   "hl": [
+    "whip"
+   ],
+   "say": "Whip! Whip! Whip!",
+   "pad": 0.8
+  },
+  {
+   "id": 13,
+   "who": "N",
+   "text": "Every Friday, the whole school races to the first bell.",
+   "hl": [
+    "races",
+    "bell"
+   ],
+   "pad": 0.2
+  },
+  {
+   "id": 14,
+   "who": "N",
+   "text": "Last one there gets detention. For life.",
+   "hl": [
+    "detention",
+    "life"
+   ],
+   "pad": 0.9
+  },
+  {
+   "id": 15,
+   "who": "TEACHER",
+   "text": "On your marks...",
+   "hl": [
+    "marks"
+   ],
+   "say": "On your marks...",
+   "pad": 0.4
+  },
+  {
+   "id": 16,
+   "who": "RICH",
+   "text": "VROOOOM!",
+   "hl": [
+    "vroooom"
+   ],
+   "say": "Vrooooom!",
+   "pad": 0.5
+  },
+  {
+   "id": 17,
+   "who": "N",
+   "text": "Everybody took off.",
+   "hl": [
+    "off"
+   ],
+   "pad": 1.0
+  },
+  {
+   "id": 18,
+   "who": "N",
+   "text": "I took off too. Kinda.",
+   "hl": [
+    "kinda"
+   ],
+   "pad": 1.8
+  },
+  {
+   "id": 19,
+   "who": "N",
+   "text": "Then I heard a voice... from the trash.",
+   "hl": [
+    "trash"
+   ],
+   "pad": 0.5
+  },
+  {
+   "id": 20,
+   "who": "BOB",
+   "text": "Need a ride, kid?",
+   "hl": [
+    "ride"
+   ],
+   "pad": 1.6
+  },
+  {
+   "id": 21,
+   "who": "N",
+   "text": "Bob's whip is a trash can.",
+   "hl": [
+    "trash",
+    "can"
+   ],
+   "pad": 0.3
+  },
+  {
+   "id": 22,
+   "who": "N",
+   "text": "With a jet engine.",
+   "hl": [
+    "jet",
+    "engine"
+   ],
+   "pad": 1.2
+  },
+  {
+   "id": 23,
+   "who": "BOB",
+   "text": "Hold on to my sandwich.",
+   "hl": [
+    "sandwich"
+   ],
+   "pad": 1.0
+  },
+  {
+   "id": 24,
+   "who": "N",
+   "text": "Zero to a hundred in two seconds.",
+   "hl": [
+    "zero",
+    "hundred"
+   ],
+   "pad": 0.8
+  },
+  {
+   "id": 25,
+   "who": "N",
+   "text": "Passed the minivan.",
+   "hl": [
+    "minivan"
+   ],
+   "pad": 1.0,
+   "slow": 1.1
+  },
+  {
+   "id": 26,
+   "who": "N",
+   "text": "Passed Amara.",
+   "hl": [
+    "amara"
+   ],
+   "pad": 1.0,
+   "slow": 1.1
+  },
+  {
+   "id": 27,
+   "who": "N",
+   "text": "Passed the gold whip.",
+   "hl": [
+    "gold"
+   ],
+   "pad": 0.4,
+   "slow": 1.2
+  },
+  {
+   "id": 28,
+   "who": "RICH",
+   "text": "Is that a TRASH CAN?!",
+   "hl": [
+    "trash",
+    "can"
+   ],
+   "say": "Is that a trash can?!",
+   "pad": 0.7
+  },
+  {
+   "id": 29,
+   "who": "N",
+   "text": "We hit the school first.",
+   "hl": [
+    "first"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 30,
+   "who": "N",
+   "text": "Through the doors... down the hallway... into the principal's office.",
+   "hl": [
+    "doors",
+    "hallway",
+    "office"
+   ],
+   "pad": 1.4,
+   "say": "Through the doors. Down the hallway. Into the principal's office.",
+   "slow": 1.1
+  },
+  {
+   "id": 31,
+   "who": "PRINCIPAL",
+   "text": "...Detention.",
+   "hl": [
+    "detention"
+   ],
+   "say": "Detention.",
+   "pad": 0.8
+  },
+  {
+   "id": 32,
+   "who": "BOB",
+   "text": "For life.",
+   "hl": [
+    "life"
+   ],
+   "pad": 0.4
+  },
+  {
+   "id": 33,
+   "who": "N",
+   "text": "Worth it.",
+   "hl": [
+    "worth"
+   ],
+   "pad": 5.6
+  }
+ ]
+}
