@@ -442,6 +442,8 @@ export async function init(timing) {
   for (const [w2, d2, x, z] of [[0.7, 0.8, -0.15, 0], [0.3, 0.42, 0.35, -0.19]]) sandwich.add(box(w2, 0.18, d2, '#e8c48a', x, 0, z, 0.05), box(w2 + 0.04, 0.08, d2 + 0.04, '#7cc94a', x, 0.12, z, 0.02), box(w2, 0.1, d2, '#c9564a', x, 0.2, z, 0.02), box(w2, 0.18, d2, '#e8c48a', x, 0.32, z, 0.05));
   sandwich.add(box(0.16, 0.06, 0.12, '#6a5a3a', -0.3, 0.42, 0.2, 0.02), box(0.1, 0.05, 0.1, '#6a5a3a', 0.05, 0.42, -0.1, 0.02));
   sandwich.scale.setScalar(1.4);
+  const smudge = hold(new THREE.Group(), 'smudge');
+  smudge.add(box(0.26, 0.08, 0.04, '#7cc94a', -0.22, 0.95, 0.63, 0.02), box(0.14, 0.14, 0.04, '#c9564a', 0.3, 0.5, 0.63, 0.04), box(0.18, 0.06, 0.04, '#e8c48a', 0.05, 0.28, 0.63, 0.02), box(0.08, 0.08, 0.04, '#e8c48a', -0.36, 0.42, 0.63, 0.02));
   const flag = hold(new THREE.Group(), 'flag');
   flag.add(cyl(0.06, 0.06, 3.4, '#ddd', 0, 1.2, 0, 8)); { const f = plane(2.2, 1.5, canvasTex(160, 108, (g, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { g.fillStyle = (x + y) % 2 ? '#111' : '#fff'; g.fillRect(x * w / 6, y * h / 4, w / 6, h / 4); } }), { double: true }); f.position.set(1.15, 2.2, 0); flag.add(f); flag.userData.cloth = f; }
   const coffee = hold(new THREE.Group(), 'coffee'); coffee.add(cyl(0.3, 0.22, 0.75, '#ffffff', 0, 0, 0, 12), cyl(0.32, 0.32, 0.12, '#5a3418', 0, 0.42, 0, 12), cyl(0.31, 0.27, 0.28, '#c08a52', 0, -0.02, 0, 12));
@@ -820,7 +822,7 @@ export async function init(timing) {
   // 30: through the doors... down the hallway... into the principal's office. CRASH.
   SH[30] = (u, d, S) => {
     const tA = w(S, 'down') - 0.05, tB = w(S, 'into') - 0.05, tC = w(S, 'office') + 0.05;
-    const crew = () => { jet.userData.hinge.rotation.x = -1.9; const [b, s] = riders(1, -0.2); b.expr = 'crazy'; b.armL = [-2.7, 0.4]; b.armR = [-2.7, 0.4]; s.expr = 'shock'; s.armR = [-0.4, 0.9]; s.armL = [-1.5, 0.15]; attach(P.sandwich, SEAN.handL, 0, -0.25, 0.35); };
+    const crew = () => { jet.userData.hinge.rotation.x = -1.9; const [b, s] = riders(1, -0.2); b.expr = 'crazy'; b.armL = [-2.7, 0.4]; b.armR = [-2.7, 0.4]; s.expr = 'shock'; s.armR = [-0.4, 0.9]; s.armL = [-1.5, 0.15]; attach(P.sandwich, SEAN.handL, 0, -0.25, 0.35); return [b, s]; };
     if (u < tA) {
       P.ext.visible = true; const z = lerp(-1, -28, u / tA); binAt(ex(0, 0, z), Math.PI); flameOn(1.3); roll(jet, -z); crew();
       camSet(ex(13, 5, -1), ex(0, 4.5, -15), 46); const th = (-1 + 15.7) / 27 * tA;
@@ -834,13 +836,21 @@ export async function init(timing) {
       speedLines(0.45);
     } else {
       mood('in'); P.office.visible = true; const k = easeOut(seg(u, tC - 0.12, tC + 0.3)); const z = lerp(26, -1.5, k);
-      binAt(of(0, 0, z), Math.PI); flameOn(lerp(1.3, 0.2, seg(u, tC + 0.3, tC + 0.8))); roll(jet, -z); crew();
+      binAt(of(0, 0, z), Math.PI); flameOn(lerp(1.3, 0.2, seg(u, tC + 0.3, tC + 0.8))); roll(jet, -z); const [, sn] = crew();
+      // the sandwich keeps going: out of Sean's hand and SPLAT onto the principal's face
+      const tL = tC + 0.4, tH = tC + 0.95, close = u > tC + 0.72;
+      if (u > tL) sn.armL = [-2.2, 0.1];
+      if (u > tL && u < tH) { const k = (u - tL) / (tH - tL); attach(P.sandwich, scene); const a = of(-1.1, 6.3, -0.8), e = of(0, 5.8, -7.7); P.sandwich.position.lerpVectors(a, e, k); P.sandwich.position.y += Math.sin(Math.PI * k) * 1.4; P.sandwich.rotation.set(k * 9, k * 2, k * 5); }
+      else if (u >= tH) attach(P.sandwich, C.principal.neck, 0.4, 0.66, 0.6, Math.PI / 2, 0, 0.12);
       const dk = easeOut(seg(u, tC - 0.05, tC + 0.3)); odoor.rotation.set(-0.6 * dk, -1.9 * dk, 0.4 * dk); odoor.position.set(-3 - 5 * dk, 5 * Math.sin(dk * Math.PI) * 0.6, 12.5 - 9 * dk);
-      const p = sitAt(C.principal, of(0, 0, -8.6), 0); p.expr = u > tC + 0.2 ? 'unimpressed' : 'neutral'; p.armL = [-1.3, 0]; p.armR = [-1.3, 0];
-      camSet(of(3.2, 8.2, -11.2), of(-0.5, 4.2, 8), 54);
+      const p = sitAt(C.principal, of(0, 0, -8.6), 0); p.expr = u > tC + 0.2 ? 'shock' : 'neutral'; p.armL = [-1.3, 0]; p.armR = [-1.3, 0];
+      if (u >= tH) { const kh = u - tH; p.headPitch = -0.35 * Math.exp(-kh * 6) * Math.cos(kh * 20); p.armL = [-0.9, 0.9]; p.armR = [-0.9, 0.9]; }
+      if (close) camSet(of(2.3, 6.2, -4.2), of(0, 5.7, -8.6), 42); else camSet(of(3.2, 8.2, -11.2), of(-0.5, 4.2, 8), 54);
       if (u > tC + 0.15) { const kk = u - tC - 0.15; shake = 0.4 * Math.exp(-kk * 5); for (let j = 0; j < 14; j++) { const pp = papers[j]; pp.visible = true; const a = rnd(j) * 6.28, r = 2 + rnd(j + 2) * 5; pp.position.copy(of(Math.cos(a) * r * Math.min(1, kk * 2), Math.max(0.05, 4 + kk * 9 * (0.6 + rnd(j)) - kk * kk * 9), -4 + Math.sin(a) * r * Math.min(1, kk * 2))); pp.rotation.set(kk * 7 + j, j, kk * 5); }
         for (let j = 0; j < 8; j++) puff(of((rnd(j) - 0.5) * 10, 1 + rnd(j + 1) * 5, 2 + (rnd(j + 2) - 0.5) * 8), 1.5 + kk * 2, 0.6 * Math.exp(-kk * 1.5), '#e8e2d8');
-        bigText('CRASH!', W_OUT / 2, 520, kk, '#ff4f6d', 190, -0.1); }
+        if (!close) bigText('CRASH!', W_OUT / 2, 520, kk, '#ff4f6d', 190, -0.1); }
+      if (u >= tH) { const kh = u - tH; shake = Math.max(shake, 0.25 * Math.exp(-kh * 7)); bigText('SPLAT!', W_OUT / 2, 520, kh, '#9be15d', 180, 0.08);
+        for (let j = 0; j < 6; j++) { const a = rnd(j + 20) * 6.28; puff(of(Math.cos(a) * (0.5 + kh * 2), 5.8 + Math.sin(a) * (0.5 + kh * 2), -7.6), 0.12 + kh * 0.25, 0.9 * Math.exp(-kh * 4), j % 2 ? '#e8c48a' : '#7cc94a'); } }
     }
   };
   // office aftermath
@@ -855,18 +865,20 @@ export async function init(timing) {
   };
   // 31: PRINCIPAL — "...Detention."
   SH[31] = (u, d) => {
-    const [b, s, p] = officeAfter(); b.expr = 'grin'; s.expr = 'worried'; attach(P.sandwich, SEAN.handL, 0, -0.25, 0.35);
+    const [b, s, p] = officeAfter(); b.expr = 'grin'; s.expr = 'worried'; s.armL = [-1.2, 0.3]; attach(P.smudge, C.principal.neck);
+    const sl = seg(u, 0.2, 1.05); if (sl < 1) attach(P.sandwich, C.principal.neck, 0.4, 0.66 - sl * sl * 1.6, 0.6 + sl * 0.3, Math.PI / 2 + sl * sl * 0.6, 0, 0.12 + sl * 0.3);
+    else attach(P.sandwich, C.principal.neck, 0, -1.6, 1.1, 0.2, 0.5, 0.1);
     camLerp([of(2.6, 6.2, -3.6), of(0, 5.7, -8.6), 40], [of(1.8, 6.0, -4.2), of(0, 5.8, -8.6), 34], ease(u / d));
   };
   // 32: BOB — "For life."
   SH[32] = (u, d) => {
-    const [b, s] = officeAfter(); b.expr = 'crazy'; b.headPitch = Math.sin(T * 9) * 0.12; b.headYaw = -0.2; s.expr = 'worried'; attach(P.sandwich, SEAN.handL, 0, -0.25, 0.35);
+    const [b, s] = officeAfter(); b.expr = 'crazy'; b.headPitch = Math.sin(T * 9) * 0.12; b.headYaw = -0.2; s.expr = 'worried'; attach(P.smudge, C.principal.neck);
     camLerp([of(4.6, 7.6, -6.8), of(1.35, 7.0, -1.8), 38], [of(3.8, 7.4, -6.2), of(1.35, 7.0, -1.8), 34], ease(u / d));
   };
   // 33: Worth it. — then the end card
   SH[33] = (u, dFull, S) => {
     const END = 4.5, d = dFull - END; if (u > d) { endCard(u - d, END); return; }
-    const [b, s] = officeAfter(); b.expr = 'crazy'; s.expr = 'smug'; s.headYaw = 0.25; s.armL = [-2.35, -0.25]; attach(P.sandwich, SEAN.handL, 0, -0.25, 0.35);
+    const [b, s] = officeAfter(); b.expr = 'crazy'; s.expr = 'smug'; s.headYaw = 0.25; s.armL = [-2.35, -0.25]; attach(P.smudge, C.principal.neck);
     camLerp([of(-4.4, 7.5, -6.6), of(-1.35, 7.0, -1.8), 36], [of(-3.6, 7.3, -6.0), of(-1.35, 7.1, -1.8), 32], ease(u / d));
     const tw = w(S, 'worth'); pill('WORTH IT', W_OUT / 2, 470, u - tw - 0.2, '#7dff7a', '#111', 100);
     for (let i = 0; i < 5; i++) sparkle(180 + i * 180, 700 + Math.sin(T * 3 + i) * 60, 24, T + i);

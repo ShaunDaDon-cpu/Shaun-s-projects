@@ -456,6 +456,18 @@ tA = wt(30, 'down'); th = st(30) + (14.7 / 27) * (tA - 0.05 - st(30))
 add(sfx, th, glass(), 1.0); add(sfx, th, thud(), 0.6)
 add(sfx, wt(30, 'into') - 0.05, whoosh(0.4, 0.5), 0.9)
 tC = wt(30, 'office') + 0.05; add(sfx, tC + 0.15, crash(), 1.2); add(sfx, tC + 0.2, glass(), 0.4); add(sfx, tC + 0.5, paper(), 0.8)
+# the sandwich flies out of Sean's hand and SPLATs onto the principal's face, then slowly slides off
+def splat():
+    t = tt(0.45); n = np.random.default_rng(7).standard_normal(len(t))
+    body = lp_noise(0.45, 900, 1.0)[:len(t)] * np.exp(-t * 14)
+    thump = np.sin(2 * np.pi * (160 * t - 220 * t * t)) * np.exp(-t * 18)
+    return 0.8 * body + 0.7 * thump + 0.15 * n * np.exp(-t * 40)
+def squelch(d=0.9):
+    t = tt(d); f = 220 + 90 * np.sin(2 * np.pi * 3 * t)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(t, 0.05, 0.3) * 0.5 + lp_noise(d, 500, 0.3)[:len(t)] * env(t, 0.05, 0.3)
+add(sfx, tC + 0.4, whoosh(0.5, 0.6), 0.8)
+add(sfx, tC + 0.95, splat(), 1.3)
+add(sfx, st(31) + 0.2, squelch(0.85), 0.7)
 add(sfx, st(31), paper(), 0.4)
 add(sfx, wt(33, 'worth'), twinkle(), 0.7)
 for k, tt0 in enumerate((0.1, 0.3, 0.5, 0.8, 0.92, 1.04, 1.16)): add(sfx, e0 + tt0, pop(), 0.8)
