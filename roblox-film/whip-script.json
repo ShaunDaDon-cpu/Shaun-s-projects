@@ -355,12 +355,12 @@
   {
    "id": 31,
    "who": "PRINCIPAL",
-   "text": "...Detention. FOR LIFE.",
+   "text": "...Detention. FOR A WEEK.",
    "hl": [
     "detention",
-    "life"
+    "week"
    ],
-   "say": "Detention. For life!",
+   "say": "Detention. For a week!",
    "pad": 0.7
   },
   {

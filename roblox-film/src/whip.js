@@ -863,7 +863,7 @@ export async function init(timing) {
     for (let j = 0; j < 6; j++) { const q = (T * 0.4 + j / 6) % 1; puff(of(-5 + j * 2, 1 + q * 4, 4 + rnd(j) * 4), 1.6 + q * 2, 0.35 * (1 - q), '#e8e2d8'); }
     return [b, s, p];
   };
-  // 31: PRINCIPAL — "...Detention. FOR LIFE."
+  // 31: PRINCIPAL — "...Detention. FOR A WEEK."
   SH[31] = (u, d, S) => {
     const [b, s, p] = officeAfter(); b.expr = 'grin'; s.expr = 'worried'; s.armL = [-1.2, 0.3]; attach(P.smudge, C.principal.neck);
     const sl = seg(u, 0.2, 1.05); if (sl < 1) attach(P.sandwich, C.principal.neck, 0.4, 0.66 - sl * sl * 1.6, 0.6 + sl * 0.3, Math.PI / 2 + sl * sl * 0.6, 0, 0.12 + sl * 0.3);
