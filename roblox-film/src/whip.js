@@ -549,7 +549,7 @@ export async function init(timing) {
   // 2-4: WHIP! WHIP! WHIP! — one after another they pull a toy car out and it POPS to full size
   const pre = (i, j) => { const L = LINE[j]; const s = put(L.c, owner(j), Math.PI); if (j < i) { place(L.car, L.x, 0, LANE); s.expr = 'smug'; s.armL = [-1.4, -0.7]; s.armR = [-1.4, -0.7]; } else standoff(s, j); };
   const whipShot = (u, d, S, i) => {
-    P.ext.visible = true; const tp = w(S, 'whip') + 0.2;
+    P.ext.visible = true; const tp = w(S, 'whip') + 0.03;
     LINE.forEach((L, j) => { if (j !== i) pre(i, j); });
     const x = LINE[i].x; camLerp([ex(x + 9, 2.4, 45.5), ex(x - 0.5, 3.8, 61), 50], [ex(x + 8, 2.0, 47.5), ex(x - 0.5, 3.4, 61), 52], ease(u / d));
     toss(LINE[i].c, LINE[i].car, owner(i), spot(i), u, tp);
@@ -558,9 +558,9 @@ export async function init(timing) {
   SH[2] = (u, d, S) => whipShot(u, d, S, 0);
   SH[3] = (u, d, S) => whipShot(u, d, S, 1);
   SH[4] = (u, d, S) => {
-    P.ext.visible = true; const tp0 = w(S, 'whip') + 0.2;
-    LINE.forEach((L, j) => { if (j < 2) return pre(2, j); const tp = j === 2 ? tp0 : tp0 + 0.75 + (j - 3) * 0.24; toss(L.c, L.car, owner(j), spot(j), u, tp); });
-    const x = LINE[2].x; const ck = ease(seg(u, 0.55, 1.35));
+    P.ext.visible = true; const tp0 = w(S, 'whip') + 0.03;
+    LINE.forEach((L, j) => { if (j < 2) return pre(2, j); const tp = j === 2 ? tp0 : tp0 + 0.45 + (j - 3) * 0.15; toss(L.c, L.car, owner(j), spot(j), u, tp); });
+    const x = LINE[2].x; const ck = ease(seg(u, 0.3, 1.05));
     camLerp([ex(x + 9, 2.4, 45.5), ex(x - 0.5, 3.8, 61), 50], [ex(-100, 12, 43), ex(-34, 1.5, 63), 48], ck);
     if (u > tp0) bigText('WHIP!', W_OUT / 2 + 110, 560, u - tp0, '#7dff7a', 190, 0.09);
   };

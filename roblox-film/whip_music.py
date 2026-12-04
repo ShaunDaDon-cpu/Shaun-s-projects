@@ -385,9 +385,9 @@ def wah(n0=58):   # sad trombone, original 4 notes
 # ---------- music cues ----------
 standoff(0, st(2))
 for i in (2, 3):  # each WHIP: big 808 stab + hit
-    tp = wt(i, 'whip') + 0.2; add(music, tp, sub808(mtof(33), 0.9), 0.9); add(music, tp, sum(brass(mtof(n), 0.4) for n in (57, 60, 64)), 0.6)
-tp4 = wt(4, 'whip') + 0.2; add(music, tp4, sub808(mtof(33), 0.9), 0.9); add(music, tp4, sum(brass(mtof(n), 0.4) for n in (57, 60, 64)), 0.6)
-groove(tp4 + 0.75, st(9) + 0.05)
+    tp = wt(i, 'whip') + 0.03; add(music, tp, sub808(mtof(33), 0.9), 0.9); add(music, tp, sum(brass(mtof(n), 0.4) for n in (57, 60, 64)), 0.6)
+tp4 = wt(4, 'whip') + 0.03; add(music, tp4, sub808(mtof(33), 0.9), 0.9); add(music, tp4, sum(brass(mtof(n), 0.4) for n in (57, 60, 64)), 0.6)
+groove(tp4 + 0.5, st(9) + 0.05)
 add(music, st(8), pad([mtof(n) for n in (69, 73, 76, 81)], shots[8]['dur'], 0.4), 0.25)
 # Me? — beat stops; tuba plods for the shopping cart
 for k, n in enumerate([33, 36, 33, 31, 33, 28]):
@@ -420,8 +420,8 @@ for i in (5, 9, 13, 14, 15, 19, 25, 26, 27, 29): add(sfx, st(i), whoosh(0.35, 0.
 add(sfx, st(1) + 0.2, lp_noise(2.5, 300, 0.2), 1.0)
 add(sfx, wt(1, 'out') + 0.1, sting(), 0.5)
 for i in (2, 3, 4):
-    tp = wt(i, 'whip') + 0.2; add(sfx, tp - 0.28, whoosh(0.3, 0.4), 0.6); add(sfx, tp, pop(), 1.2); add(sfx, tp, boom(), 0.5)
-for j in range(3, 8): tpj = tp4 + 0.75 + (j - 3) * 0.24; add(sfx, tpj, pop(), 0.9); add(sfx, tpj - 0.2, whoosh(0.2, 0.3), 0.4)
+    tp = wt(i, 'whip') + 0.03; add(sfx, tp, pop(), 1.2); add(sfx, tp, boom(), 0.5)
+for j in range(3, 8): tpj = tp4 + 0.45 + (j - 3) * 0.15; add(sfx, tpj, pop(), 0.9); add(sfx, tpj - 0.2, whoosh(0.2, 0.3), 0.4)
 add(sfx, wt(6, 'gold'), twinkle(), 0.8); add(sfx, wt(6, 'gold') + 0.3, chaching(), 0.4)
 add(sfx, wt(7, 'sticker') - 0.3, ding(), 0.5)
 add(sfx, st(8), twinkle(), 0.7)

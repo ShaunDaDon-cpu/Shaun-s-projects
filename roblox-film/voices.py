@@ -48,7 +48,7 @@ for sh in ([] if TIMING_ONLY else [x for x in script["shots"] if not ONLY or x["
     with wave.open(raw, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
         w.writeframes((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes())
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", v["fx"] + ",aresample=48000", "-ac", "1", out], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", v["fx"] + sh.get("fx", "") + ",aresample=48000", "-ac", "1", out], check=True)
     b, sr2 = read_wav(out)
     b = trim(b, sr2)
     b = b / (np.abs(b).max() + 1e-9) * 0.89
@@ -82,20 +82,23 @@ for sh in script["shots"]:
     segs, _ = wm.transcribe(a16, language="en", word_timestamps=True, initial_prompt=sh["text"])
     ww = [x for s in segs for x in s.words]
     sw = words_of(sh["text"])
-    if len(ww) == len(sw):
+    if "at" in sh:  # hand-measured word onsets
+        times = [(x, x + 0.18) for x in sh["at"]]
+    elif len(ww) == len(sw):
         times = [(x.start, x.end) for x in ww]
     else:  # proportional fallback by letters
         lens = np.array([max(2, len(re.sub(r"\W", "", w))) for w in sw], float)
         edges = np.concatenate([[0], np.cumsum(lens)]) / lens.sum() * dur
         times = [(edges[i], edges[i + 1]) for i in range(len(sw))]
         print(f"shot {sh['id']}: whisper {len(ww)} words vs {len(sw)} -> proportional")
-    shot_dur = max(sh.get("min", MIN), LEAD + dur + TAIL + sh.get("pad", 0))
+    lead = sh.get("lead", LEAD)
+    shot_dur = sh["dur"] if "dur" in sh else max(sh.get("min", MIN), lead + dur + TAIL + sh.get("pad", 0))
     timeline.append({
         "id": sh["id"], "who": sh["who"], "text": sh["text"], "hl": sh.get("hl", []),
         "start": round(t, 3), "dur": round(shot_dur, 3),
-        "vo_start": round(t + LEAD, 3), "vo_dur": round(dur, 3),
+        "vo_start": round(t + lead, 3), "vo_dur": round(dur, 3),
         "env": env60(a, sr),
-        "words": [{"w": w, "s": round(t + LEAD + s, 3), "e": round(t + LEAD + e, 3)} for w, (s, e) in zip(sw, times)],
+        "words": [{"w": w, "s": round(t + lead + s, 3), "e": round(t + lead + e, 3)} for w, (s, e) in zip(sw, times)],
     })
     t += shot_dur
 
