@@ -1,0 +1,160 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Voxel duo</title><style>body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script></head>
+<body><script type="module">
+// Sean + Bob as blocky voxel characters with hand-placed pixel-art textures (all original art), standing on a voxel street
+import * as THREE from 'three';
+const W = 1080, H = 1920;
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const shade = (hex, k) => { const c = new THREE.Color(hex); c.offsetHSL(0, 0, k); return '#' + c.getHexString(); };
+
+// ---- pixel textures ----
+// tex(w, h, base, draw): fills each pixel with the base colour (slightly jittered), then draw(px) paints pixels on top
+function tex(w, h, base, draw, jit = 0.035) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { g.fillStyle = shade(base, (rnd() - 0.5) * jit * 2); g.fillRect(x, y, 1, 1); }
+  const px = (x, y, col, j = 0.02) => { g.fillStyle = shade(col, (rnd() - 0.5) * j * 2); g.fillRect(x, y, 1, 1); };
+  if (draw) draw(px, w, h);
+  const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; return t;
+}
+const M = (t) => new THREE.MeshLambertMaterial({ map: t });
+// box in "pixels" (1 px = 1/16 block) with one texture per face: [right, left, top, bottom, front, back]
+const PX = 1 / 16;
+function part(w, h, d, faces) {
+  const order = ['right', 'left', 'top', 'bottom', 'front', 'back'];
+  const mats = order.map((k) => { const f = faces[k] ?? faces.side ?? faces.all; return M(typeof f === 'string' ? tex(k === 'top' || k === 'bottom' ? w : (k === 'front' || k === 'back' ? w : d), k === 'top' || k === 'bottom' ? d : h, f) : f); });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w * PX, h * PX, d * PX), mats); m.castShadow = true; m.receiveShadow = true; return m;
+}
+const blocks = (parent, list) => list.forEach(([x, y, z, w, h, d, col]) => { const m = part(w, h, d, { all: col }); m.position.set(x * PX, y * PX, z * PX); parent.add(m); });
+
+// ---- characters (head 8, body 8x12x4, arms/legs 4x12x4) ----
+function character(o) {
+  const root = new THREE.Group();
+  const legs = [-2, 2].map((sx, i) => { const g = new THREE.Group(); g.position.set(sx * PX, 12 * PX, 0); const m = part(4, 12, 4, { front: o.legFront(i), side: o.legSide, back: o.legSide, top: o.legSide, bottom: o.feet }); m.position.y = -6 * PX; g.add(m); root.add(g); return g; });
+  const body = part(8, 12, 4, { front: o.bodyFront, back: o.bodyBack, side: o.bodySide, top: o.bodySide, bottom: o.bodySide }); body.position.y = 18 * PX; root.add(body);
+  const arms = [-6, 6].map((sx, i) => { const g = new THREE.Group(); g.position.set(sx * PX, 22 * PX, 0); const m = part(4, 12, 4, { front: o.armFront(i), side: o.armSide(i), back: o.armSide(i), top: o.armTop, bottom: o.hand }); m.position.y = -4 * PX; g.add(m); root.add(g); return g; });
+  const head = new THREE.Group(); head.position.y = 24 * PX; root.add(head);
+  const hm = part(8, 8, 8, { front: o.face, side: o.headSide, back: o.headBack, top: o.headTop, bottom: o.skin }); hm.position.y = 4 * PX; head.add(hm);
+  if (o.extra) o.extra(head, body, root);
+  return { root, legs, arms, head };
+}
+
+// --- Sean: dark skin, black curly hair, black rectangle glasses, navy zip jacket over a white tee, black jeans, white shoes
+const SKIN = '#6b4226', NAVY = '#26304d', JEANS = '#17191d';
+const sean = character({
+  skin: SKIN,
+  face: tex(8, 8, SKIN, (p) => {
+    for (let x = 0; x < 8; x++) { p(x, 0, '#121212'); if (x < 1 || x > 6) p(x, 1, '#121212'); }
+    for (let x = 1; x < 7; x++) p(x, 3, '#0d0d0d');                                               // glasses: top of the frames
+    [['#0d0d0d', 1], ['#f4f4f4', 2], ['#2b1a0e', 3], ['#0d0d0d', 4]].forEach(([c, x]) => p(x - 0, 4, c));
+    p(4, 4, '#f4f4f4'); p(5, 4, '#2b1a0e'); p(6, 4, '#0d0d0d'); p(3, 4, '#0d0d0d'); p(2, 4, '#f4f4f4'); p(1, 4, '#0d0d0d');
+    p(2, 4, '#f4f4f4'); p(3, 4, '#2b1a0e'); p(4, 4, '#f4f4f4'); p(5, 4, '#2b1a0e');
+    p(3, 6, '#3a1d10'); p(4, 6, '#3a1d10'); p(5, 6, '#3a1d10'); p(6, 5, '#3a1d10');                 // smirk
+    
+  }),
+  headSide: tex(8, 8, SKIN, (p) => { for (let x = 0; x < 8; x++) { p(x, 0, '#121212'); p(x, 1, '#121212'); } for (let y = 2; y < 6; y++) p(7 - 0, y, '#121212'); p(0, 3, '#0d0d0d'); p(1, 3, '#0d0d0d'); }),
+  headBack: tex(8, 8, '#121212', null, 0.06), headTop: tex(8, 8, '#121212', null, 0.06),
+  bodyFront: tex(8, 12, NAVY, (p) => { for (let y = 0; y < 12; y++) { p(3, y, y < 9 ? '#efefef' : '#c9ccd2'); p(4, y, y < 9 ? '#efefef' : '#c9ccd2'); } for (let y = 0; y < 12; y++) p(4, y, y > 8 ? '#9aa0ab' : '#d9d9d9'); p(5, 3, '#ffffff'); p(6, 3, '#c9cfdb'); for (let x = 0; x < 8; x++) p(x, 11, '#1b2238'); }),
+  bodyBack: tex(8, 12, NAVY, (p) => { for (let x = 0; x < 8; x++) p(x, 11, '#1b2238'); }), bodySide: tex(4, 12, NAVY),
+  armFront: () => tex(4, 12, NAVY, (p) => { for (let x = 0; x < 4; x++) { p(x, 9, '#1b2238'); p(x, 10, SKIN); p(x, 11, SKIN); } }),
+  armSide: () => tex(4, 12, NAVY, (p) => { for (let x = 0; x < 4; x++) { p(x, 9, '#1b2238'); p(x, 10, SKIN); p(x, 11, SKIN); } }),
+  armTop: tex(4, 4, NAVY), hand: tex(4, 4, SKIN),
+  legFront: (i) => tex(4, 12, JEANS, (p) => { for (let x = 0; x < 4; x++) { p(x, 10, '#f2f2f2'); p(x, 11, '#dcdcdc'); } if (i === 1) { p(1, 3, '#8a8a8a'); p(2, 4, '#8a8a8a'); p(1, 5, '#8a8a8a'); } p(0, 1, '#2a2d33'); }),
+  legSide: tex(4, 12, JEANS, (p) => { for (let x = 0; x < 4; x++) { p(x, 10, '#f2f2f2'); p(x, 11, '#dcdcdc'); } }), feet: tex(4, 4, '#e8e8e8'),
+  extra: (head) => { // curly hair: lumpy voxel puffs on top and around the back
+    const hair = new THREE.Group(); hair.position.y = 4 * PX; head.add(hair);
+    blocks(hair, [[0, 5, -0.5, 9, 3, 9, '#141414'], [0, 7, -1, 7, 2, 7, '#181818'], [-4, 3, -1, 2, 4, 7, '#141414'], [4, 3, -1, 2, 4, 7, '#141414'], [0, 2, -4.5, 9, 6, 1, '#141414']]);
+    for (let i = 0; i < 14; i++) { const x = Math.round((rnd() - 0.5) * 8), z = Math.round((rnd() - 0.5) * 8) - 0.5; blocks(hair, [[x, 7.5 + Math.round(rnd()), z, 2, 2, 2, rnd() > 0.5 ? '#1d1d1d' : '#0f0f0f']]); }
+  },
+});
+
+// --- Bob: wild white hair, stubble, crazy grin, long patched brown coat, red/yellow striped scarf, bare feet
+const BSKIN = '#e9b896', COAT = '#4a3b2c';
+const bob = character({
+  skin: BSKIN,
+  face: tex(8, 8, BSKIN, (p) => {
+    p(1, 1, '#b9b0a0'); p(2, 1, '#5a4a3a'); p(5, 1, '#5a4a3a'); p(6, 1, '#b9b0a0');          // brows
+    p(1, 2, '#ffffff'); p(2, 2, '#ffffff'); p(1, 3, '#ffffff'); p(2, 3, '#1a1a1a');            // crazy eyes: pupils looking different ways
+    p(5, 2, '#ffffff'); p(6, 2, '#ffffff'); p(5, 3, '#1a1a1a'); p(6, 3, '#ffffff');
+    p(3, 4, shade(BSKIN, -0.08)); p(4, 4, shade(BSKIN, -0.08));                                 // nose
+    for (let x = 1; x < 7; x++) p(x, 5, '#4a1f1f'); for (let x = 2; x < 6; x++) p(x, 5, '#fbf6e8'); // big grin with teeth
+    p(1, 6, '#4a1f1f'); p(6, 6, '#4a1f1f');
+    for (const [x, y] of [[0, 5], [0, 6], [7, 5], [7, 6], [2, 6], [3, 7], [4, 6], [5, 7], [1, 7], [6, 7], [3, 6], [5, 6]]) p(x, y, '#9c8f80');  // stubble
+  }),
+  headSide: tex(8, 8, BSKIN, (p) => { for (let x = 0; x < 8; x++) { p(x, 0, '#e3ddd0'); p(x, 1, '#d8d0c2'); } for (let y = 2; y < 6; y++) p(7, y, '#e3ddd0'); for (const [x, y] of [[0, 5], [0, 6], [1, 6], [0, 7]]) p(x, y, '#9c8f80'); }),
+  headBack: tex(8, 8, '#e3ddd0', null, 0.05), headTop: tex(8, 8, '#e8e2d6', null, 0.05),
+  bodyFront: tex(8, 12, COAT, (p) => { for (let y = 0; y < 12; y++) { p(3, y, '#3a4560'); p(4, y, '#3a4560'); } p(1, 6, '#5d7a46'); p(2, 6, '#5d7a46'); p(1, 7, '#5d7a46'); p(2, 7, '#5d7a46'); p(6, 9, '#8a5a3a'); p(1, 11, '#2a2218'); p(6, 11, '#2a2218'); }),
+  bodyBack: tex(8, 12, COAT, (p) => { p(5, 4, '#6a4a32'); p(6, 4, '#6a4a32'); p(5, 5, '#6a4a32'); }), bodySide: tex(4, 12, COAT),
+  armFront: (i) => tex(4, 12, COAT, (p) => { for (let x = 0; x < 4; x++) { p(x, 10, BSKIN); p(x, 11, BSKIN); } if (i) { p(1, 4, '#7a6a52'); p(2, 4, '#7a6a52'); } }),
+  armSide: () => tex(4, 12, COAT, (p) => { for (let x = 0; x < 4; x++) { p(x, 10, BSKIN); p(x, 11, BSKIN); } }),
+  armTop: tex(4, 4, COAT), hand: tex(4, 4, BSKIN),
+  legFront: () => tex(4, 12, '#7d7358', (p) => { for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) p(x, y, COAT); for (let x = 0; x < 4; x++) { p(x, 10, BSKIN); p(x, 11, BSKIN); } p(0, 8, '#6a6048'); }),
+  legSide: tex(4, 12, '#7d7358', (p) => { for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) p(x, y, COAT); for (let x = 0; x < 4; x++) { p(x, 10, BSKIN); p(x, 11, BSKIN); } }), feet: tex(4, 4, BSKIN),
+  extra: (head, body) => {
+    const hair = new THREE.Group(); hair.position.y = 4 * PX; head.add(hair);   // wild white hair sticking out every which way
+    blocks(hair, [[0, 4.5, -0.5, 9, 1, 9, '#ece6da'], [-4.5, 1, -1, 1, 6, 7, '#e3ddd0'], [4.5, 1, -1, 1, 6, 7, '#e3ddd0'], [0, 1, -4.5, 9, 7, 1, '#e3ddd0']]);
+    for (let i = 0; i < 16; i++) { const a = rnd() * Math.PI * 2, r = 3 + rnd() * 2; blocks(hair, [[Math.round(Math.cos(a) * r), 5 + Math.round(rnd() * 2), Math.round(Math.sin(a) * r) - 1, 2, 2 + Math.round(rnd() * 2), 2, rnd() > 0.5 ? '#f4efe4' : '#d6cfc0']]); }
+    const sc = new THREE.Group(); sc.position.y = 6 * PX; body.add(sc);         // striped scarf
+    const stripe = tex(10, 3, '#c0392b', (p) => { for (let x = 0; x < 10; x += 4) for (let y = 0; y < 3; y++) { p(x, y, '#f1c40f'); p(x + 1, y, '#f1c40f'); } });
+    const ring = part(10, 3, 6, { all: stripe }); sc.add(ring);
+    const tail = part(3, 8, 1, { all: tex(3, 8, '#c0392b', (p) => { for (let y = 0; y < 8; y += 3) for (let x = 0; x < 3; x++) p(x, y, '#f1c40f'); }) }); tail.position.set(2 * PX, -5 * PX, 3.2 * PX); sc.add(tail);
+  },
+});
+
+// ---- scene ----
+const r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene();
+const sky = document.createElement('canvas'); sky.width = 2; sky.height = 256; const sg = sky.getContext('2d'); const gr = sg.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#5aa7ff'); gr.addColorStop(0.7, '#a8d6ff'); gr.addColorStop(1, '#d9efff'); sg.fillStyle = gr; sg.fillRect(0, 0, 2, 256);
+scene.background = new THREE.CanvasTexture(sky); scene.background.colorSpace = THREE.SRGBColorSpace;
+scene.fog = new THREE.Fog('#cfe8ff', 14, 40);
+scene.add(new THREE.HemisphereLight('#ffffff', '#7a6a50', 1.4));
+const sun = new THREE.DirectionalLight('#fff3dc', 2.6); sun.position.set(6, 10, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 }); sun.shadow.bias = -0.0008; scene.add(sun);
+
+// voxel ground: grass blocks with a road of stone blocks and a dashed line
+const grassTop = tex(16, 16, '#5fae3c', (p) => { for (let i = 0; i < 40; i++) p((rnd() * 16) | 0, (rnd() * 16) | 0, rnd() > 0.5 ? '#4f9932' : '#73c24a'); });
+const grassSide = tex(16, 16, '#8a5f3c', (p) => { for (let x = 0; x < 16; x++) { const d = 2 + ((rnd() * 3) | 0); for (let y = 0; y < d; y++) p(x, y, '#5fae3c'); } for (let i = 0; i < 30; i++) p((rnd() * 16) | 0, 4 + ((rnd() * 12) | 0), rnd() > 0.5 ? '#6f4a2c' : '#9a6f48'); });
+const dirt = tex(16, 16, '#8a5f3c');
+const road = tex(16, 16, '#5b5d63', (p) => { for (let i = 0; i < 50; i++) p((rnd() * 16) | 0, (rnd() * 16) | 0, rnd() > 0.5 ? '#4c4e54' : '#6a6c72'); });
+const roadLine = tex(16, 16, '#5b5d63', (p) => { for (let i = 0; i < 50; i++) p((rnd() * 16) | 0, (rnd() * 16) | 0, rnd() > 0.5 ? '#4c4e54' : '#6a6c72'); for (let x = 4; x < 12; x++) for (let y = 7; y < 9; y++) p(x, y, '#f2d03b'); });
+const gm = [grassSide, grassSide, grassTop, dirt, grassSide, grassSide].map(M), rm = [road, road, road, road, road, road].map(M), lm = [road, road, roadLine, road, road, road].map(M);
+const bg = new THREE.BoxGeometry(1, 1, 1);
+for (let x = -14; x <= 14; x++) for (let z = -24; z <= 6; z++) {
+  const isRoad = z <= -3 && z >= -6; const m = new THREE.Mesh(bg, isRoad ? (z === -5 || z === -4 ? (x % 2 === 0 && z === -4 ? lm : rm) : rm) : gm);
+  m.position.set(x, -0.5, z); m.receiveShadow = true; scene.add(m);
+}
+// blocky trees
+const bark = tex(16, 16, '#6b4a2b', (p) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x += 4) p(x, y, '#553a20'); });
+const leaf = tex(16, 16, '#3f8f2f', (p) => { for (let i = 0; i < 90; i++) p((rnd() * 16) | 0, (rnd() * 16) | 0, rnd() > 0.5 ? '#2f7322' : '#58aa40'); });
+function tree(x, z, h = 4) {
+  for (let y = 0; y < h; y++) { const t = new THREE.Mesh(bg, M(bark)); t.position.set(x, y + 0.5, z); t.castShadow = true; scene.add(t); }
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 0; dy < 3; dy++) { if (Math.abs(dx) + Math.abs(dz) > 3 - dy || (dy === 2 && Math.abs(dx) + Math.abs(dz) > 1)) continue; const l = new THREE.Mesh(bg, M(leaf)); l.position.set(x + dx, h - 0.5 + dy, z + dz); l.castShadow = true; scene.add(l); }
+}
+tree(-4.5, -9); tree(5, -11, 5); tree(-9, -15); tree(10, -17); tree(-2, -20, 5);
+// blocky clouds
+for (let i = 0; i < 7; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(4 + rnd() * 5, 0.8, 2 + rnd() * 3), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })); c.position.set(-16 + i * 5.5 + rnd() * 2, 12 + rnd() * 3, -26 - rnd() * 6); scene.add(c); }
+
+// Bob's green bin with a jet engine, behind them
+{
+  const binT = tex(16, 16, '#2e8b3e', (p) => { for (let y = 0; y < 16; y += 5) for (let x = 0; x < 16; x++) p(x, y, '#257533'); });
+  const bin = new THREE.Group(); bin.position.set(1.9, 0, -1.6); bin.rotation.y = -0.4; scene.add(bin);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 1.1), M(binT)); body.position.y = 0.75; body.castShadow = true; bin.add(body);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.15, 1.2), M(tex(16, 16, '#24733a'))); lid.position.set(0, 1.47, 0); bin.add(lid);
+  for (const sx of [-0.45, 0.45]) { const wh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.3, 0.3), M(tex(4, 4, '#1a1a1a'))); wh.position.set(sx, 0.15, -0.35); bin.add(wh); }
+  const jet = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.8), M(tex(8, 8, '#8d939c', (p) => { for (let x = 0; x < 8; x++) p(x, 3, '#5e636b'); }))); jet.position.set(0, 0.8, -0.9); jet.castShadow = true; bin.add(jet);
+  const fl = [['#ffd23b', 0.34, -1.42], ['#ff8a1f', 0.24, -1.72], ['#ff4a1f', 0.14, -1.95]];
+  for (const [c, s, z] of fl) { const f = new THREE.Mesh(new THREE.BoxGeometry(s, s, 0.3), new THREE.MeshBasicMaterial({ color: c })); f.position.set(0, 0.8, z); bin.add(f); }
+}
+
+// ---- pose ----
+sean.root.position.set(-0.62, 0, 0.2); sean.root.rotation.y = 0.22; scene.add(sean.root);
+bob.root.position.set(0.62, 0, 0); bob.root.rotation.y = -0.25; scene.add(bob.root);
+sean.arms[0].rotation.set(0, 0, -0.08); sean.arms[1].rotation.set(-0.15, 0, 1.25);   // Sean: arm up over Bob's shoulder
+sean.head.rotation.set(0.04, 0.12, 0.04); sean.legs[0].rotation.x = 0.08; sean.legs[1].rotation.x = -0.08;
+bob.arms[0].rotation.set(-0.3, 0, -2.5); bob.arms[1].rotation.set(-0.3, 0, 2.5);    // Bob: both arms up, wild
+bob.head.rotation.set(-0.05, -0.1, -0.12); bob.legs[0].rotation.set(0.1, 0, 0.06); bob.legs[1].rotation.set(-0.12, 0, -0.06);
+
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100); cam.position.set(0.3, 1.0, 8.4); cam.lookAt(0.1, 1.25, 0);
+r.render(scene, cam);
+window.png = r.domElement.toDataURL('image/png'); window.done = true;
+</script></body></html>
