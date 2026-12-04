@@ -796,13 +796,13 @@ export async function init(timing) {
   });
   SH[27] = (u, d, S) => passShot(u, d, S, 3, (L, cx, tP) => {
     const r = drive(C.rich, L.car, u > tP ? 'shock' : 'smug'); r.headYaw = u > tP ? -0.6 : 0;
-    if (u > tP) C.rich.acc.shades.position.y = 0.32 * easeOut(seg(u, tP, tP + 0.25));
+    if (u > tP) C.rich.acc.shades.position.y = 0.2 * easeOut(seg(u, tP, tP + 0.25));
   });
   // 28: RICH KID — "Is that a TRASH CAN?!"
   SH[28] = (u, d) => {
     P.ext.visible = true; const cx = -30 + u * 20; const car = LINE[3].car; place(car, cx, 0, 61.5); roll(car, cx); lightsOn(car, 0.3);
     const vc = LINE[4].car, ac = LINE[5].car; place(vc, cx - 16, 0, 56.5); roll(vc, cx); place(ac, cx - 30, 0, 61.5); roll(ac, cx); drive(C.teacher, vc, 'shock'); drive(C.amara, ac, 'shock');
-    const r = drive(C.rich, car, 'shock'); r.armL = [-2.6, 0.6]; r.armR = [-2.6, 0.6]; C.rich.acc.shades.position.y = 0.32; r.headPitch = -0.15;
+    const r = drive(C.rich, car, 'shock'); r.armL = [-2.6, 0.6]; r.armR = [-2.6, 0.6]; C.rich.acc.shades.position.y = 0.2; r.headPitch = -0.15;
     camLerp([ex(cx + 6.8, 5.3, 60.3), ex(cx - 0.5, 4.8, 61.5), 36], [ex(cx + 5.6, 5.0, 60.6), ex(cx - 0.5, 4.9, 61.5), 34], ease(u / d)); hStreaks(0.35, 1);
     const [x, y] = scr(headPt(C.rich, 0.2)); for (let j = 0; j < 3; j++) { const q = (T * 2 + j / 3) % 1; ov(() => { X.save(); X.globalAlpha = 1 - q; X.fillStyle = '#7fd3ff'; X.beginPath(); X.ellipse(x + 150 + j * 30, y - 40 + q * 120, 14, 22, 0, 0, 7); X.fill(); X.restore(); }); }
   };

@@ -673,7 +673,16 @@ export class Char {
     if (o.roundShades) { const g = new THREE.Group(); const fm = mat('#1a1a1a', { metalness: 0.6, roughness: 0.3 }); const lm = new THREE.MeshStandardMaterial({ color: '#0d0d12', metalness: 0.8, roughness: 0.08, emissive: '#1a2a4a', emissiveIntensity: 0.25 });
       for (const sx of [-0.26, 0.26]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.05, 24), lm); l.rotation.x = Math.PI / 2; l.position.set(sx, 0.8, 0.63); g.add(l); const r = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 24), fm); r.position.set(sx, 0.8, 0.64); g.add(r); }
       g.add(box(0.14, 0.04, 0.04, fm, 0, 0.84, 0.64, 0)); for (const sx of [-1, 1]) g.add(box(0.04, 0.04, 0.6, fm, sx * 0.6, 0.82, 0.34, 0)); this.neck.add(g); this.acc.roundShades = g; }
-    if (o.shades) { const g = new THREE.Group(); g.add(box(1.02, 0.24, 0.06, '#111', 0, 0.8, 0.62, 0.05, { metalness: 0.6, roughness: 0.2 })); this.neck.add(g); this.acc.shades = g; }
+    if (o.shades) { // pixel-art shades: stepped black lenses with white pixel glints, a top bar and side arms
+      const g = new THREE.Group(); const px = 0.078, top = 0.97, z0 = 0.635, blk = mat('#0d0d0d', { roughness: 0.6 }), wht = mat('#f2f2f2', { roughness: 0.5 });
+      g.add(box(1.32, px, 0.07, blk, 0, top, z0, 0));
+      const rows = [7, 7, 6, 5, 3];
+      for (const side of [-1, 1]) {
+        rows.forEach((n, r) => { const wdt = n * px; g.add(box(wdt, px, 0.07, blk, side < 0 ? -(0.06 + 7 * px) + wdt / 2 : 0.06 + 7 * px - wdt / 2, top - (r + 1) * px, z0, 0)); });
+        for (const [r, c] of [[1, 1], [1, 2], [2, 2], [2, 3], [3, 3]]) { const x = side < 0 ? -(0.06 + 7 * px) + (c + 0.5) * px : 0.06 + (c + 0.5) * px; g.add(box(px * 0.92, px * 0.92, 0.02, wht, x, top - (r + 1) * px, z0 + 0.04, 0)); }
+        g.add(box(0.05, 0.06, 0.75, blk, side * 0.64, top, z0 - 0.36, 0));
+      }
+      this.neck.add(g); this.acc.shades = g; }
     if (o.silverCross) {
       const sm = mat('#e6e9ee', { metalness: 0.35, roughness: 0.25, emissive: '#8a8f96', emissiveIntensity: 0.25 });
       const c = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 6, 30, Math.PI), sm); c.rotation.z = Math.PI; c.scale.y = 1.5; c.position.set(0, 1.98, 0.52); this.upper.add(c);
