@@ -63,7 +63,29 @@ const look = { ...BOB, sign: null, bindle: false, cape: ['#e9e3d2', '#d2c9b2'] }
 const c = new Char(look); c.s.expr = 'smug'; c.s.hunch = 0; c.s.armL = [-1.05, -0.78]; c.s.armR = [-1.05, -0.78]; c.s.headPitch = 0.05; c.s.headYaw = 0.25; c.s.wind = 1.6;
 c.apply(0.9); c.group.position.set(2.6, 21.55, 0); c.group.rotation.y = 0.35; sc.add(c.group);
 // push the cape sideways so it streams out like it's caught in the wind
-if (c.capeSegs) c.capeSegs.forEach((sg2, i) => { sg2.rotation.x = i === 0 ? 0.6 : 0.05; sg2.rotation.z = i === 0 ? -0.95 : -0.03; sg2.rotation.y = 0; });
+// a real cloth cape instead of the stiff segments: it hangs off the shoulders and streams out sideways in waves
+if (c.capeSegs) c.capeSegs[0].visible = false;
+{ const NU = 28, NV = 60, L = 8.5; const geo = new THREE.PlaneGeometry(1, 1, NU, NV); const P = geo.attributes.position;
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z); const d = V3(-0.92, 0.02, -0.42).normalize();
+  const a0 = V3(1, 0, 0), a1 = V3(0.05, -0.75, -0.65).normalize();
+  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const k = j * (NU + 1) + i; const u = i / NU * 2 - 1, t = j / NV;
+    const s = Math.min(1, t / 0.35); const sm = s * s * (3 - 2 * s);
+    const across = a0.clone().lerp(a1, sm); across.addScaledVector(d, -across.dot(d) * sm).normalize();
+    const nrm = new THREE.Vector3().crossVectors(d, across).normalize();
+    const hw = 1.25 + t * 1.1 + Math.max(0, u) * t * 0.5;
+    const ctr = d.clone().multiplyScalar(t * L).add(V3(0, -t * t * 1.1 - 0.9 * t, -0.15 * (1 - sm)));
+    const wave = (Math.sin(t * 8 - u * 1.6) * 0.75 + Math.sin(t * 15 + u * 2.5) * 0.18) * Math.pow(t, 1.1) + Math.sin(u * 7 + t * 4) * 0.16 * sm;
+    const curl = (1 - sm) * 0.0 + u * u * 0.35 * (1 - t) ;
+    const pnt = ctr.addScaledVector(across, u * hw).addScaledVector(nrm, wave);
+    // over the shoulders the cloth wraps forward a little around the body
+    if (t < 0.12) pnt.z += (0.12 - t) * 3.2 * Math.max(0, Math.abs(u) - 0.55);
+    P.setXYZ(k, pnt.x, pnt.y, pnt.z); }
+  geo.computeVertexNormals();
+  const cm = new THREE.MeshStandardMaterial({ color: '#efe9da', roughness: 0.75, side: THREE.DoubleSide });
+  const cape = new THREE.Mesh(geo, cm); cape.position.set(0, 2.05, -0.62); c.upper.add(cape);
+  // a hem line along the trailing edge for a bit of cartoon definition
+  const edge = []; for (let j = 0; j <= NV; j++) { const k = j * (NU + 1); edge.push(new THREE.Vector3().fromBufferAttribute(P, k)); }
+}
 
 const cam = new THREE.PerspectiveCamera(56, W / H, 0.5, 400); cam.position.set(5, 21, 27); cam.lookAt(-0.5, 27.8, -2); cam.rotateZ(-0.05);
 r.render(sc, cam); X.drawImage(r.domElement, 0, 0);
