@@ -95,10 +95,11 @@ const vg = X.createRadialGradient(W / 2, H * 0.45, H * 0.3, W / 2, H * 0.5, H * 
 
 // glowing ∞ aura tag over Bob's head
 const hp = new THREE.Vector3(); c.neck.localToWorld(hp.set(0, 4.4, 0)); hp.project(cam); const ax = (hp.x + 1) / 2 * W, ay = (1 - hp.y) / 2 * H;
-X.save(); X.shadowColor = '#ffd23b'; X.shadowBlur = 40; X.fillStyle = 'rgba(25,20,10,0.85)'; X.beginPath(); X.roundRect(ax - 70, ay - 40, 140, 80, 40); X.fill(); X.restore();
-X.lineWidth = 5; X.strokeStyle = '#ffd23b'; X.beginPath(); X.roundRect(ax - 70, ay - 40, 140, 80, 40); X.stroke();
-X.font = '64px "Luckiest Guy"'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillStyle = '#ffe14d'; X.fillText('∞', ax, ay + 4);
-X.font = '24px "Luckiest Guy"'; X.fillStyle = '#ffd23b'; X.fillText('AURA', ax, ay - 58);
+const tw = 300, th = 84; X.save(); X.shadowColor = '#bfe9ff'; X.shadowBlur = 36; X.fillStyle = 'rgba(20,22,28,0.88)'; X.beginPath(); X.roundRect(ax - tw / 2, ay - th / 2, tw, th, th / 2); X.fill(); X.restore();
+X.lineWidth = 5; X.strokeStyle = '#d9dde6'; X.beginPath(); X.roundRect(ax - tw / 2, ay - th / 2, tw, th, th / 2); X.stroke();
+X.font = '58px "Luckiest Guy"'; X.textAlign = 'center'; X.textBaseline = 'middle';
+X.fillStyle = 'rgba(255,60,90,0.7)'; X.fillText('UNKNOWN', ax - 3, ay + 4); X.fillStyle = 'rgba(60,220,255,0.7)'; X.fillText('UNKNOWN', ax + 3, ay + 4); X.fillStyle = '#ffffff'; X.fillText('UNKNOWN', ax, ay + 4);
+X.font = '26px "Luckiest Guy"'; X.fillStyle = '#d9dde6'; X.fillText('AURA', ax, ay - 64);
 
 if (TEXT) { const word = (s, y, size, col, rot) => { X.save(); X.translate(W / 2, y); X.rotate(rot); X.font = `${size}px "Luckiest Guy"`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.lineWidth = size * 0.2; X.strokeStyle = '#000'; X.strokeText(s, 0, 0); X.fillStyle = col; X.fillText(s, 0, 0); X.restore(); };
   word('THIS MAN HAS', H * 0.80, 110, '#ffffff', -0.04); word('∞ AURA', H * 0.89, 190, '#ffd23b', 0.03); }
