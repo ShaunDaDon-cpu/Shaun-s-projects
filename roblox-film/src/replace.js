@@ -356,7 +356,7 @@ export async function init(timing) {
     fin.add(box(100, 26, 1, dw, 0, 13, -42, 0.02), box(1, 26, 90, dw, -48, 13, 0, 0.02), box(1, 26, 90, dw, 48, 13, 0, 0.02), box(100, 26, 1, dw, 0, 13, 44, 0.02), box(100, 1, 90, '#2a221e', 0, 26, 0, 0.02));
     for (let k = -4; k <= 4; k++) fin.add(box(6, 9, 0.3, mat('#ff9a50', { emissive: '#c0501a', emissiveIntensity: 0.9 }), k * 10.5, 16, -41.4, 0.02));
     for (let k = -4; k <= 4; k++) fin.add(box(0.8, 0.8, 90, '#4a3a32', k * 10.5, 22, 0, 0.02));
-    { const sg = plane(30, 4, signTex('SMILE!', '#c0392b', '#ffffff', 1024, 140, 'Fredoka')); sg.position.set(0, 9, -41.4); fin.add(sg); }
+    { const sg = plane(32, 8, canvasTex(1280, 320, (g, w2, h2) => { g.fillStyle = '#7a1414'; g.fillRect(0, 0, w2, h2); g.strokeStyle = '#f4f1e6'; g.lineWidth = 10; g.strokeRect(14, 14, w2 - 28, h2 - 28); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = '150px "Luckiest Guy"'; g.fillText('SMILE,', w2 / 2, 165); g.font = '72px "Luckiest Guy"'; g.fillText("WE DON'T MISS A DAY OF WORK HERE", w2 / 2, 270); }), { glow: 0.35 }); sg.position.set(0, 8.0, -41.1); fin.add(sg); }
     const beltM = new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.7 });
     for (const bz of [...BELTZ, -26, -35]) {
       fin.add(box(BL + 2, 1.0, 3.8, '#6a6a70', 0, 1.9, bz, 0.05));
