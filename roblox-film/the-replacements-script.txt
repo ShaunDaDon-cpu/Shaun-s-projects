@@ -1,0 +1,71 @@
+THE REPLACEMENTS - VOICE SCRIPT
+
+=== SEAN (narrator) - paste this whole block into text-to-speech ===
+
+In my town, if you miss one day of work, someone replaces you.
+Not your job. Your whole life.
+They get your house. Your name. Your family.
+And nobody notices.
+So nobody here ever calls in sick.
+The baker works with a fever.
+The mailman delivers with a broken leg.
+Kids go to school even on their birthdays.
+But last week, my dad stayed home to take care of me.
+The next morning, a man was making pancakes in our kitchen.
+He had my dad's face. And my dad's voice.
+Mom kissed him goodbye like nothing was wrong.
+But he put syrup on his eggs.
+My dad HATES syrup.
+So I skipped school to find my real dad.
+I followed the delivery truck that brings the new people.
+It drove to a factory at the edge of town.
+Inside, hundreds of workers were building people.
+Arms. Faces. Smiles.
+And every worker was someone who missed a day.
+My dad was there... painting a face.
+Then I understood.
+The town doesn't replace you to punish you.
+It replaces you because the factory needs workers.
+I ran all the way home.
+Through the window, I saw a boy at the dinner table... wearing my clothes.
+
+=== FAKE DAD (cheerful, a little too bright) ===
+Morning, champ!
+
+=== REAL DAD (tired whisper) ===
+Go home. Now.
+
+=== MOM (warm, sweet) ===
+There you are, sweetie.
+
+
+=== FULL ORDER WITH TIMING (for lining up audio) ===
+ 1  0:00  SEAN      In my town, if you miss one day of work, someone replaces you.
+ 2  0:05  SEAN      Not your job. Your whole life.
+ 3  0:07  SEAN      They get your house. Your name. Your family.
+ 4  0:10  SEAN      And nobody notices.
+ 5  0:12  SEAN      So nobody here ever calls in sick.
+ 6  0:14  SEAN      The baker works with a fever.
+ 7  0:16  SEAN      The mailman delivers with a broken leg.
+ 8  0:19  SEAN      Kids go to school even on their birthdays.
+ 9  0:21  SEAN      But last week, my dad stayed home to take care of me.
+10  0:25  SEAN      The next morning, a man was making pancakes in our kitchen.
+11  0:28  SEAN      He had my dad's face. And my dad's voice.
+12  0:31  FAKE DAD  Morning, champ!
+13  0:32  SEAN      Mom kissed him goodbye like nothing was wrong.
+14  0:35  SEAN      But he put syrup on his eggs.
+15  0:37  SEAN      My dad HATES syrup.
+16  0:40  SEAN      So I skipped school to find my real dad.
+17  0:42  SEAN      I followed the delivery truck that brings the new people.
+18  0:46  SEAN      It drove to a factory at the edge of town.
+19  0:48  SEAN      Inside, hundreds of workers were building people.
+20  0:51  SEAN      Arms. Faces. Smiles.
+21  0:54  SEAN      And every worker was someone who missed a day.
+22  0:57  SEAN      My dad was there... painting a face.
+23  0:59  REAL DAD  Go home. Now.
+24  1:02  SEAN      Then I understood.
+25  1:04  SEAN      The town doesn't replace you to punish you.
+26  1:06  SEAN      It replaces you because the factory needs workers.
+27  1:09  SEAN      I ran all the way home.
+28  1:11  SEAN      Through the window, I saw a boy at the dinner table... wearing my clothes.
+29  1:14  MOM       There you are, sweetie.
