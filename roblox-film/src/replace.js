@@ -377,7 +377,7 @@ export async function init(timing) {
     // belt items: arms, heads, smiles
     const SK = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#5c3a21'];
     const smileTex = canvasTex(256, 110, (g, w2) => { g.strokeStyle = '#0d0d0d'; g.lineWidth = 22; g.lineCap = 'round'; g.beginPath(); g.arc(w2 / 2, -60, 150, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke(); });
-    const wideTex = faceTex('toowide', 0, 0, '#e0ac69', 'toon');
+    const wideTex = faceTex('creep', 0, 0, '#e0ac69', 'toon');
     for (let k = 0; k < 18; k++) {
       const arm = new THREE.Group(); arm.add(box(2.1, 0.9, 0.9, SK[k % 6], 0, 0, 0, 0.12), box(0.5, 0.8, 0.8, SK[k % 6], 1.25, 0, 0, 0.2)); arm.rotation.y = rnd(k) * 0.3; fin.add(arm); beltItems.push([0, k, arm]);
       const head = new THREE.Group(); head.add(box(1.2, 1.2, 1.2, SK[(k + 2) % 6], 0, 0.6, 0, 0.22)); if (k % 3 !== 1) { const f = plane(1.1, 1.0, k % 3 === 0 ? wideTex : faceTex('neutral', 0, 0, SK[(k + 2) % 6], 'toon'), { transparent: true }); f.position.set(0, 0.62, 0.61); head.add(f); } fin.add(head); beltItems.push([1, k, head]);
@@ -458,7 +458,7 @@ export async function init(timing) {
     sean: new Char({ ...SEAN_OUTFITS.jeans, backpack: '#e63946' }),
     boy: new Char(SEAN_OUTFITS.jeans),
     dad: new Char(DAD),
-    fake: new Char({ ...DAD, expr: 'toowide' }),
+    fake: new Char({ ...DAD, expr: 'creep' }),
     wdad: new Char({ ...DAD, ...GREY }),
     mom: new Char({ skin: '#7a4a2c', shirt: '#e86a8a', decal: 'cardigan', pants: '#3d5a80', hair: 'long', hairColor: '#1a1210', shoes: '#ffffff', earrings: true, faceStyle: 'toon', expr: 'smile' }),
     baker: new Char({ skin: '#b9cf96', shirt: '#f4f4f0', pants: '#4a4a5a', hair: 'buzz', hairColor: '#5a3418', shoes: '#222', faceStyle: 'toon', expr: 'smile' }),
@@ -666,7 +666,7 @@ export async function init(timing) {
   // 11  he turns around: Dad's face, Dad's voice... but wrong
   SH[11] = (u, d, S) => {
     townOn('morning'); nightLamps(1);
-    const k = ease(seg(u, 0.2, 1.4)); const s = put(C.fake, hs(-4.4, 0, -3.4), lerp(Math.PI, 0.35, k)); s.expr = 'toowide'; s.armR = [-1.0, 0.1]; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
+    const k = ease(seg(u, 0.2, 1.4)); const s = put(C.fake, hs(-4.4, 0, -3.4), lerp(Math.PI, 0.35, k)); s.expr = 'creep'; s.armR = [-1.0, 0.1]; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
     place(P.stack, HX - 1.2, 3.35, HZ - 5.6, 0);
     const tv = w(S, 'voice');
     camLerp([hs(-1, 5.6, 3.6), hs(-4.4, 5.2, -3.4), 42], [hs(-2.6, 5.5, 0.4), hs(-4.3, 5.4, -3.4), 34], ease(u / d));
@@ -675,13 +675,13 @@ export async function init(timing) {
   // 12  "Morning, champ!"
   SH[12] = (u, d) => {
     townOn('morning'); nightLamps(1);
-    const s = put(C.fake, hs(-3.8, 0, -2.6), 0.5); s.expr = 'toowide'; s.headRoll = 0.18 + Math.sin(T * 1.3) * 0.03; s.armR = [-2.4, 0.3]; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
+    const s = put(C.fake, hs(-3.8, 0, -2.6), 0.5); s.expr = 'creep'; s.headRoll = 0.18 + Math.sin(T * 1.3) * 0.03; s.armR = [-2.4, 0.3]; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
     camLerp([hs(-1.2, 5.6, 3.8), hs(-3.8, 5.0, -2.6), 36], [hs(-1.6, 5.5, 2.8), hs(-3.8, 5.1, -2.6), 34], ease(u / d));
   };
   // 13  Mom kisses him goodbye like nothing's wrong; Sean watches from the table
   SH[13] = (u, d, S) => {
     townOn('morning'); nightLamps(1);
-    const f = put(C.fake, hs(-0.6, 0, -1.8), -0.5); f.expr = 'toowide'; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
+    const f = put(C.fake, hs(-0.6, 0, -1.8), -0.5); f.expr = 'creep'; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
     const tk = w(S, 'kissed'); const kk = seg(u, tk - 0.3, tk + 0.1) - seg(u, tk + 0.6, tk + 0.9);
     const m = put(C.mom, hs(-2.6, 0, -1.9), 1.4); m.expr = kk > 0.5 ? 'closed' : 'happy'; m.tilt = -0.25 * kk; m.headPitch = 0.1 * kk; m.armL = [-0.4, -0.1]; attach(P.purse, C.mom.handL, 0, -0.5, 0, 0, 0, 0);
     if (u > tk + 0.9) { const k = seg(u, tk + 0.9, d); m.armR = [-2.5, 0.3]; C.mom.group.position.set(HX + lerp(-2.6, -5.5, k), 0, HZ + lerp(-1.9, 5.5, k)); C.mom.group.rotation.y = lerp(1.4, -0.4, Math.min(1, k * 3)); walkS(m, 8); }
@@ -697,7 +697,7 @@ export async function init(timing) {
     const pour = seg(u, ts + 0.2, ts + 0.5);
     if (pour > 0) { P.stream.visible = true; const top = 5.0, bot = 3.35; P.stream.position.set(HX + 2.6, (top + bot) / 2, HZ + 1.4); P.stream.scale.set(1, top - bot, 1); }
     syrupPool.scale.setScalar(lerp(0.05, 1.3, seg(u, ts + 0.3, d)));
-    const s = put(C.fake, hs(1.0, 0, 0.6), 1.3); s.expr = 'toowide'; s.armR = [-1.9, -0.2];
+    const s = put(C.fake, hs(1.0, 0, 0.6), 1.3); s.expr = 'creep'; s.armR = [-1.9, -0.2];
     camLerp([hs(4.4, 5.4, 3.6), hs(2.8, 3.4, 1.5), 40], [hs(3.9, 4.9, 2.9), hs(2.8, 3.4, 1.5), 34], ease(u / d));
   };
   // 15  My dad HATES syrup
@@ -797,8 +797,8 @@ export async function init(timing) {
   // shared: the family dinner seen through the lit window
   const dinner = (u, turn = 0, momIn = 1) => {
     townOn('night'); nightLamps(1); W.lampM.emissiveIntensity = 2.2; W.nearChair.visible = false;
-    const b = sitAt(C.boy, hs(5, 0, -1.2), 0); b.expr = turn > 0.5 ? 'toowide' : 'smile'; b.headYaw = 0; b.headPitch = lerp(0.12, -0.08, turn); b.armL = [-1.1, 0]; b.armR = [-1.1 + Math.sin(T * 3) * 0.15 * (1 - turn), 0];
-    const f = sitAt(C.fake, hs(1.0, 0, 1.5), Math.PI / 2); f.expr = 'toowide'; f.headYaw = -0.5;
+    const b = sitAt(C.boy, hs(5, 0, -1.2), 0); b.expr = turn > 0.5 ? 'creep' : 'smile'; b.headYaw = 0; b.headPitch = lerp(0.12, -0.08, turn); b.armL = [-1.1, 0]; b.armR = [-1.1 + Math.sin(T * 3) * 0.15 * (1 - turn), 0];
+    const f = sitAt(C.fake, hs(1.0, 0, 1.5), Math.PI / 2); f.expr = 'creep'; f.headYaw = -0.5;
     const m = put(C.mom, hs(lerp(-1.5, 0.4, momIn), 0, lerp(-3.4, -3.0, momIn)), 0.5 * momIn + 0.2); m.expr = 'happy'; m.armL = [-1.6 * momIn, -0.3]; m.armR = [-1.2 * momIn, 0.2];
     return b;
   };
