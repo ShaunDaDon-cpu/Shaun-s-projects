@@ -58,7 +58,8 @@ add(music, e0, mbox(mtof(64.3), 2.5), 0.55); add(music, e0 + 0.45, mbox(mtof(67.
 
 # ---------- SFX ----------
 add(sfx, st(9) + 0.15, creak(), 0.9); add(sfx, st(9) + 0.5, creak(), 0.5); add(sfx, st(9) + 1.25, steps(1.05, 4), 0.35)
-add(sfx, wt(1, 'replaces'), pop(), 0.8); add(sfx, wt(1, 'replaces'), whoosh(0.4, 0.5), 0.5); add(sfx, st(1) + 0.1, steps(1.8, 4), 0.3)
+add(sfx, st(1) + 3.6, pop(), 0.8); add(sfx, st(1) + 3.6, whoosh(0.4, 0.5), 0.5); add(sfx, st(1) + 0.1, steps(0.9, 6), 0.35)
+add(sfx, st(1) + 1.0, thud(), 0.5); add(sfx, st(1) + 1.8, creak(), 0.8); add(sfx, st(1) + 2.25, creak(), 0.6)   # grab; neck creaks as the head turns
 add(sfx, wt(6, 'fever'), lp_noise(0.35, 1200, 0.5) * np.exp(-tt(0.35) * 8), 0.5)          # little cough
 for k in range(int(shots[7]['dur'] / (np.pi / 5.5))): add(sfx, st(7) + k * np.pi / 5.5, thud(), 0.35)   # hop, hop
 add(sfx, st(8) + 0.4, horn(0.3), 0.35)                                                    # party horn

@@ -562,16 +562,31 @@ export async function init(timing) {
   // 1  aerial over the bright little town, settling onto main street
   // 1  the example: the neighbor stays home sick... the truck pulls up... his replacement walks in
   SH[1] = (u, d, S) => {
-    townOn('gloom'); W.porch.intensity = 14; W.winSpill.intensity = 16; W.gloomKey = true; W.keyI = 9; const tr = w(S, 'replaces');
+    townOn('gloom'); W.porch.intensity = 14; W.winSpill.intensity = 16; W.gloomKey = true; W.keyI = 9;
     place(P.truck, -33, 0, 60, 0);
-    if (u < tr) { const g = put(C.gary, tw(-24, 0.12, 41.4), 0.25); g.expr = u > 1.2 ? 'worried' : 'sad'; g.headYaw = u > 1.2 ? -0.6 : 0; g.hunch = 0.2; attach(P.thermoA, C.gary.neck, 0.3, 0.32, 0.7, 0.3, 0, 1.3); g.armL = [-0.5, 0.1]; }
-    const k = seg(u, 0.1, tr), k1 = seg(k, 0, 0.6), k2 = seg(k, 0.6, 1);
-    const cp = k < 0.6 ? [lerp(-30.5, -27.0, k1), lerp(54, 47, k1), Math.atan2(3.5, -7)] : [lerp(-27.0, -24.3, k2), lerp(47, 42.9, k2), Math.atan2(2.7, -4.1)];
-    const c2 = put(C.gary2, tw(cp[0], 0.12, cp[1]), u > tr ? lerp(Math.PI - 0.6, 0.35, ease(seg(u, tr + 0.15, tr + 0.5))) : cp[2]);
-    c2.expr = 'toowide'; if (k < 1) walkS(c2, 8); if (u > tr + 0.6) c2.armR = [-2.7 + Math.sin(T * 7) * 0.3, 0.3];
-    if (u < tr) camLerp([tw(-19.5, 6.4, 57), tw(-25.2, 3.4, 44), 50], [tw(-19.8, 6.2, 55.5), tw(-25.0, 3.5, 44), 48], ease(u / tr));
-    else camLerp([tw(-19.8, 6.2, 55.5), tw(-25.0, 3.5, 44), 48], [tw(-21.6, 5.2, 49.5), tw(-24.2, 4.4, 42.9), 38], ease(seg(u, tr + 0.4, d)));
-    if (u > tr && u < tr + 0.6) { const [x, y] = toScreen(tw(-24, 3.5, 41.4)); poof(x, y, (u - tr) / 0.6, 0.8); }
+    const tGrab = 0.95, tLift = 1.35, tPoof = 3.6;
+    // the replacer walks up the path
+    const k = seg(u, 0.1, tGrab), k1 = seg(k, 0, 0.55), k2 = seg(k, 0.55, 1);
+    const cp = k < 0.55 ? [lerp(-30.5, -27.0, k1), lerp(54, 47.5, k1), Math.atan2(3.5, -6.5)] : [lerp(-27.0, -24.0, k2), lerp(47.5, 43.8, k2), lerp(Math.atan2(3, -3.7), Math.PI, k2)];
+    const c2 = put(C.gary2, tw(cp[0], 0.12, cp[1]), cp[2]); c2.expr = 'toowide'; if (k < 1) walkS(c2, 9);
+    const lift = ease(seg(u, tGrab, tLift)), drop = ease(seg(u, tPoof + 0.25, tPoof + 0.7));
+    c2.armR = [lerp(0, -2.45, lift) * (1 - drop), lerp(0.05, 0.75, lift) * (1 - drop)];
+    c2.headYaw = Math.PI * ease(seg(u, 1.8, 2.7)) + (u > 2.7 ? Math.sin(T * 3) * 0.04 : 0);       // the head turns all the way around
+    c2.headRoll = 0.12 * seg(u, 2.2, 2.7);
+    if (u < tPoof) {
+      const g = put(C.gary, tw(-24, 0.12, 41.4), 0.0); attach(P.thermoA, C.gary.neck, 0.3, 0.32, 0.7, 0.3, 0, 1.3);
+      if (u < tGrab) { g.expr = u > 0.55 ? 'worried' : 'sad'; g.hunch = 0.2; g.armL = [-0.5, 0.1]; }
+      else {
+        C.gary2.apply(T); C.gary2.group.updateMatrixWorld(true); const hp = C.gary2.handR.getWorldPosition(V(0, 0, 0));
+        const gy = lerp(0.12, hp.y - 4.35, lift); C.gary.group.position.set(lerp(-24, hp.x - 0.3, lift), gy, lerp(41.4, hp.z - 0.6, lift)); C.gary.baseY = gy;
+        g.expr = 'shock'; g.headPitch = -0.35; g.armL = [-2.3, -0.35]; g.armR = [-2.3, 0.35];               // both hands on the arm
+        g.legs = [Math.sin(T * 15) * 0.55, -Math.sin(T * 15) * 0.55]; g.headRoll = Math.sin(T * 11) * 0.08;  // kicking
+      }
+    }
+    if (u < 2.7) camLerp([tw(-20.5, 6.4, 57), tw(-25.4, 4.6, 43), 50], [tw(-21.0, 6.4, 55), tw(-25.6, 5.4, 42.8), 48], ease(u / 2.7));
+    else camLerp([tw(-21.0, 6.4, 55), tw(-25.6, 5.4, 42.8), 48], [tw(-21.2, 6.2, 48.8), tw(-23.9, 6.0, 43.6), 34], ease(seg(u, 2.7, d)));
+    if (u > 1.4 && u < tPoof) shake = 0.03;
+    if (u > tPoof && u < tPoof + 0.6) { const [x, y] = toScreen(tw(-25.3, 5.0, 42.6)); poof(x, y, (u - tPoof) / 0.6, 0.8); }
   };
   // 2  Sean on his way to school, everyone smiling
   SH[2] = (u, d) => {
