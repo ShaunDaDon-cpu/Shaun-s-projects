@@ -658,7 +658,7 @@ export async function init(timing) {
   // 10  next morning: a man making pancakes, back to us
   SH[10] = (u, d) => {
     townOn('morning'); nightLamps(1);
-    const s = put(C.fake, hs(-4.4, 0, -3.4), Math.PI); s.armR = [-1.3, 0.1]; attach(P.pan, C.fake.handR, 0, -0.4, 0.4, Math.PI / 2, 0, 0);
+    const s = put(C.fake, hs(-4.4, 0, -3.4), Math.PI).expr = 'smile'; s.armR = [-1.3, 0.1]; attach(P.pan, C.fake.handR, 0, -0.4, 0.4, Math.PI / 2, 0, 0);
     const fl = (u * 0.9) % 1; place(P.pancake, HX - 4.4, 3.9 + Math.sin(fl * Math.PI) * 2.2, HZ - 4.6, 0); P.pancake.rotation.x = fl * Math.PI * 2;
     place(P.stack, HX - 1.2, 3.35, HZ - 5.6, 0);
     camLerp([hs(5, 5.4, 4.5), hs(-4, 4.6, -4), 46], [hs(3.5, 5.0, 3), hs(-4.2, 4.6, -4), 40], ease(u / d));
@@ -666,7 +666,7 @@ export async function init(timing) {
   // 11  he turns around: Dad's face, Dad's voice... but wrong
   SH[11] = (u, d, S) => {
     townOn('morning'); nightLamps(1);
-    const k = ease(seg(u, 0.2, 1.4)); const s = put(C.fake, hs(-4.4, 0, -3.4), lerp(Math.PI, 0.35, k)); s.expr = 'creep'; s.armR = [-1.0, 0.1]; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
+    const k = ease(seg(u, 0.2, 1.4)); const s = put(C.fake, hs(-4.4, 0, -3.4), lerp(Math.PI, 0.35, k)); s.expr = 'smile'; s.armR = [-1.0, 0.1]; attach(P.spatula, C.fake.handR, 0, -0.5, 0.2, 0, 0, 0);
     place(P.stack, HX - 1.2, 3.35, HZ - 5.6, 0);
     const tv = w(S, 'voice');
     camLerp([hs(-1, 5.6, 3.6), hs(-4.4, 5.2, -3.4), 42], [hs(-2.6, 5.5, 0.4), hs(-4.3, 5.4, -3.4), 34], ease(u / d));
