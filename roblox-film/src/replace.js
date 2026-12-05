@@ -465,7 +465,7 @@ export async function init(timing) {
     mail: new Char({ skin: '#e0ac69', shirt: '#3a5a9a', decal: 'polo', pants: '#2d3a6a', cap: '#3a5a9a', hair: 'crop', hairColor: '#2b1a10', shoes: '#222', faceStyle: 'toon', expr: 'grin' }),
     bob: new Char({ ...BOB, sign: 'NOBODY\nIS REAL', bindle: false }),
     gary: new Char({ skin: '#f1c27d', shirt: '#8fb8e8', decal: 'stripes', pants: '#8fb8e8', hair: 'messy', hairColor: '#b5522a', shoes: '#c0392b', faceStyle: 'toon', expr: 'sad' }),          // the neighbor who calls in sick (pajamas)
-    gary2: new Char({ skin: '#f1c27d', shirt: '#e8e8e8', decal: 'polo', pants: '#2d3a6a', hair: 'messy', hairColor: '#b5522a', shoes: '#222', faceStyle: 'toon', expr: 'toowide' }),        // ...and his replacement
+    gary2: new Char({ skin: '#f1c27d', shirt: '#e8e8e8', decal: 'polo', pants: '#2d3a6a', hair: 'messy', hairColor: '#b5522a', shoes: '#222', faceStyle: 'toon', expr: 'creep' }),        // ...and his replacement
   };
   const SEAN = C.sean;
   // baker's tall chef hat, mailman's leg cast + crutch + bag
@@ -568,7 +568,7 @@ export async function init(timing) {
     // the replacer walks up the path
     const k = seg(u, 0.1, tGrab), k1 = seg(k, 0, 0.55), k2 = seg(k, 0.55, 1);
     const cp = k < 0.55 ? [lerp(-30.5, -27.0, k1), lerp(54, 47.5, k1), Math.atan2(3.5, -6.5)] : [lerp(-27.0, -24.0, k2), lerp(47.5, 43.8, k2), lerp(Math.atan2(3, -3.7), Math.PI, k2)];
-    const c2 = put(C.gary2, tw(cp[0], 0.12, cp[1]), cp[2]); c2.expr = 'toowide'; if (k < 1) walkS(c2, 9);
+    const c2 = put(C.gary2, tw(cp[0], 0.12, cp[1]), cp[2]); c2.expr = 'creep'; if (k < 1) walkS(c2, 9);
     const lift = ease(seg(u, tGrab, tLift)), drop = ease(seg(u, tPoof + 0.25, tPoof + 0.7));
     c2.armR = [lerp(0, -2.45, lift) * (1 - drop), lerp(0.05, 0.75, lift) * (1 - drop)];
     c2.headYaw = Math.PI * ease(seg(u, 1.8, 2.7)) + (u > 2.7 ? Math.sin(T * 3) * 0.04 : 0);       // the head turns all the way around
@@ -584,7 +584,7 @@ export async function init(timing) {
       }
     }
     if (u < 2.7) camLerp([tw(-20.5, 6.4, 57), tw(-25.4, 4.6, 43), 50], [tw(-21.0, 6.4, 55), tw(-25.6, 5.4, 42.8), 48], ease(u / 2.7));
-    else camLerp([tw(-21.0, 6.4, 55), tw(-25.6, 5.4, 42.8), 48], [tw(-21.2, 6.2, 48.8), tw(-23.9, 6.0, 43.6), 34], ease(seg(u, 2.7, d)));
+    else camLerp([tw(-21.0, 6.4, 55), tw(-25.6, 5.4, 42.8), 48], [tw(-21.2, 5.9, 48.8), tw(-23.9, 5.55, 43.6), 34], ease(seg(u, 2.7, d)));
     if (u > 1.4 && u < tPoof) shake = 0.03;
     if (u > tPoof && u < tPoof + 0.6) { const [x, y] = toScreen(tw(-25.3, 5.0, 42.6)); poof(x, y, (u - tPoof) / 0.6, 0.8); }
   };
