@@ -1,6 +1,6 @@
 """Cut the uploaded all-lines recording for The Replacements into build/replace/vo/lNN.wav.
 Line onsets come from a word-timestamped transcript of the recording (build/replace/tts/words.json).
-usage: python3 import_replace_vo.py build/replace/tts/full48.wav"""
+usage: python3 import_replace_vo.py build/replace/tts2/full48.wav build/replace/tts2/words.json"""
 import sys, wave, json
 import numpy as np
 SR = 48000
@@ -8,9 +8,9 @@ w = wave.open(sys.argv[1]); a = np.frombuffer(w.readframes(w.getnframes()), np.i
 assert w.getframerate() == SR
 dur = len(a) / SR
 # first word of each of the 29 lines -> its start time in the recording
-STARTS = [0.0, 4.26, 6.06, 9.02, 10.2, 12.66, 14.3, 16.46, 18.54, 21.7, 24.82, 27.8, 28.92, 31.52, 33.48, 34.84,
-          37.3, 40.46, 42.78, 45.82, 47.46, 50.08, 52.48, 53.92, 55.04, 57.68, 61.04, 62.56, 67.6]
-W = json.load(open('build/replace/tts/words.json'))
+STARTS = [0.0, 3.16, 5.12, 7.66, 8.98, 11.12, 12.76, 14.92, 17.46, 20.32, 23.44, 26.4, 27.6, 30.14, 31.98, 33.4,
+          35.7, 38.68, 40.8, 44.16, 45.8, 48.4, 50.74, 52.6, 53.64, 56.34, 59.44, 61.18, 65.12]
+W = json.load(open(sys.argv[2]))
 
 def quietest(t0, t1, win=0.04):
     best, bt = 1e9, t0
