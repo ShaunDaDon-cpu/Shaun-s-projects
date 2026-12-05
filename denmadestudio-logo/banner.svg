@@ -5,11 +5,11 @@
   <g transform="translate(1000 400) scale(1.6)">
     <path d="M-150 30 L0 -110 L150 30" fill="none" stroke="#3E3A36" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M-100 140 L-100 30 A100 100 0 0 1 100 30 L100 140 Z" fill="#B5573A"/>
-    <path d="M0 110 C-55 70 -55 25 -25 22 C-12 21 -3 30 0 40 C3 30 12 21 25 22 C55 25 55 70 0 110 Z" fill="#F6EEE3"/>
+    <g stroke="#F6EEE3" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 20 L0 95"/><path d="M-30 65 L0 95 L30 65"/><path d="M-40 118 L40 118"/></g>
     <line x1="-170" y1="140" x2="170" y2="140" stroke="#3E3A36" stroke-width="12" stroke-linecap="round"/>
   </g>
   <text x="1380" y="450" font-family="Caladea, serif" font-size="230" font-weight="700" fill="#3E3A36">DenMade</text>
   <text x="1390" y="580" font-family="Inter, sans-serif" font-size="80" font-weight="600" letter-spacing="46" fill="#B5573A">STUDIO</text>
-  <text x="1390" y="680" font-family="Caladea, serif" font-style="italic" font-size="64" fill="#6B625A">handmade with heart</text>
+  <text x="1390" y="680" font-family="Caladea, serif" font-style="italic" font-size="64" fill="#6B625A">digital designs &amp; downloads</text>
   </g>
 </svg>
