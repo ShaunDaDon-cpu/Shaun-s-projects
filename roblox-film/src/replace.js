@@ -838,10 +838,11 @@ export async function init(timing) {
       X.fillStyle = '#050505'; X.fillRect(0, 0, W_OUT, H_OUT);
       const pop = (t0) => easeBack(clamp((u - t0) * 3));
       const word = (s, y, t0, col, size, rot) => { const k = pop(t0); if (k <= 0) return; X.save(); X.translate(W_OUT / 2, y); X.scale(k, k); X.rotate(rot); txt(s, 0, 0, size, col, '#000', 0.2); X.restore(); };
-      word('WOULD', H_OUT * 0.3, 0.15, '#ffffff', 170, -0.04);
-      word('YOU', H_OUT * 0.4, 0.4, '#e02b2b', 240, 0.03);
-      word('NOTICE?', H_OUT * 0.51, 0.65, '#ffffff', 200, -0.03);
-      { const ka = pop(1.1); if (ka > 0) { const y = H_OUT * 0.7 + Math.abs(Math.sin(u * 5)) * 40; X.save(); X.translate(W_OUT / 2, y); X.scale(ka, ka); X.fillStyle = '#e02b2b'; X.strokeStyle = '#fff'; X.lineWidth = 8; X.beginPath(); X.moveTo(-45, -90); X.lineTo(45, -90); X.lineTo(45, 0); X.lineTo(100, 0); X.lineTo(0, 100); X.lineTo(-100, 0); X.lineTo(-45, 0); X.closePath(); X.fill(); X.stroke(); X.restore(); } }
+      word('WOULD', H_OUT * 0.25, 0.15, '#ffffff', 170, -0.04);
+      word('YOU', H_OUT * 0.35, 0.4, '#e02b2b', 240, 0.03);
+      word('MISS', H_OUT * 0.455, 0.65, '#ffffff', 200, -0.03);
+      word('WORK?', H_OUT * 0.555, 0.9, '#ffffff', 200, 0.02);
+      { const ka = pop(1.3); if (ka > 0) { const y = H_OUT * 0.73 + Math.abs(Math.sin(u * 5)) * 40; X.save(); X.translate(W_OUT / 2, y); X.scale(ka, ka); X.fillStyle = '#e02b2b'; X.strokeStyle = '#fff'; X.lineWidth = 8; X.beginPath(); X.moveTo(-45, -90); X.lineTo(45, -90); X.lineTo(45, 0); X.lineTo(100, 0); X.lineTo(0, 100); X.lineTo(-100, 0); X.lineTo(-45, 0); X.closePath(); X.fill(); X.stroke(); X.restore(); } }
       X.fillStyle = '#000'; X.globalAlpha = 1 - clamp(u / 0.2); X.fillRect(0, 0, W_OUT, H_OUT); X.globalAlpha = 1;
     });
   };
