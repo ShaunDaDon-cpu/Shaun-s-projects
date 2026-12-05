@@ -557,7 +557,14 @@ export async function init(timing) {
 
   // ================= SHOTS =================
   const SH = {};
-  SH.cover = () => SH[11](2.2, 2.8, shots[10]);
+  // TikTok cover (t < 0, no words): the real Sean and his replacement side by side in front of the house at night
+  SH.cover = () => {
+    townOn('gloom'); W.gloomKey = true; W.keyI = 70; W.porch.intensity = 10; W.winSpill.intensity = 14;
+    const r = put(SEAN, tw(HX + 2.0, 0.12, HZ + 12.6), 0.32); r.expr = 'shock'; r.armL = [-0.3, 0.05]; r.armR = [-0.1, 0]; r.headYaw = 0.1; r.tilt = -0.03;
+    const f = put(C.boy, tw(HX + 4.6, 0.12, HZ + 11.0), -0.38); f.expr = 'creep'; f.armL = [-0.1, 0]; f.armR = [-0.1, 0]; f.headYaw = -0.25; f.headRoll = -0.22; f.headPitch = -0.06;
+    camSet(tw(HX + 3.0, 6.4, HZ + 26), tw(HX + 3.15, 5.0, HZ + 11.6), 25);
+    vignette(0.55);
+  };
 
   // 1  aerial over the bright little town, settling onto main street
   // 1  the example: the neighbor stays home sick... the truck pulls up... his replacement walks in
