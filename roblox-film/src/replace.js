@@ -658,7 +658,7 @@ export async function init(timing) {
   // 10  next morning: a man making pancakes, back to us
   SH[10] = (u, d) => {
     townOn('morning'); nightLamps(1);
-    const s = put(C.fake, hs(-4.4, 0, -3.4), Math.PI).expr = 'smile'; s.armR = [-1.3, 0.1]; attach(P.pan, C.fake.handR, 0, -0.4, 0.4, Math.PI / 2, 0, 0);
+    const s = put(C.fake, hs(-4.4, 0, -3.4), Math.PI); s.expr = 'smile'; s.armR = [-1.3, 0.1]; attach(P.pan, C.fake.handR, 0, -0.4, 0.4, Math.PI / 2, 0, 0);
     const fl = (u * 0.9) % 1; place(P.pancake, HX - 4.4, 3.9 + Math.sin(fl * Math.PI) * 2.2, HZ - 4.6, 0); P.pancake.rotation.x = fl * Math.PI * 2;
     place(P.stack, HX - 1.2, 3.35, HZ - 5.6, 0);
     camLerp([hs(5, 5.4, 4.5), hs(-4, 4.6, -4), 46], [hs(3.5, 5.0, 3), hs(-4.2, 4.6, -4), 40], ease(u / d));
