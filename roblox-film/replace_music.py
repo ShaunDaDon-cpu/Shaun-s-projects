@@ -99,13 +99,14 @@ drop(st(23) - 0.05, vend(23) + 0.5)                # Go home. Now.
 drop(st(29) - 0.1, st(29) + vend(29) - st(29) + 1.45)  # There you are, sweetie. (+1 s of silence, then black)
 duck *= gate
 music *= 0.55 / (np.abs(music).max() + 1e-9)
+if os.environ.get('NOMUSIC'): music *= 0   # voice + SFX only: add the trending sound in TikTok instead
 sduck = 1 - 0.35 * np.clip(venv / 0.08, 0, 1)
 mix = music * duck[:, None] + sfx * 0.55 * sduck[:, None] + vo[:, None] * 0.95
 fade = np.clip((TOTAL - 0.2 - np.arange(N) / SR) / 1.2, 0, 1)
 mix *= fade[:, None]
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 mix *= 0.95 / np.abs(mix).max()
-with wave.open(os.path.join(B, "mix.wav"), "wb") as w:
+with wave.open(os.path.join(B, "mix_nomusic.wav" if os.environ.get("NOMUSIC") else "mix.wav"), "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((mix * 32767).astype(np.int16).tobytes())
 print("mix done", round(TOTAL, 2), "s")
