@@ -408,6 +408,7 @@ export async function init(timing) {
     // bed, pillow, blanket
     bed.add(box(4.6, 1.4, 7.4, '#6a4a7a', -1, 0.7, -3.4, 0.08), box(4.2, 0.8, 7.0, '#f4f4f0', -1, 1.8, -3.4, 0.2), box(4.8, 4, 0.4, '#6a4a7a', -1, 2.0, -7.0, 0.1));
     bed.add(box(2.6, 0.6, 1.3, '#ffffff', -1, 2.45, -6.0, 0.25));
+    W.covBlanket = box(4.5, 1.7, 5.0, '#3a7bbf', -1, 3.45, -2.0, 0.6); W.covBlanket.visible = false; bed.add(W.covBlanket);
     bed.add(box(4.4, 1.25, 4.6, '#3a7bbf', -1, 2.75, -1.9, 0.3), box(4.45, 0.3, 0.5, '#f4f4f0', -1, 3.3, -4.15, 0.12));
     // nightstand + lamp, window, poster, rug
     bed.add(box(2, 2.2, 2, '#c08a52', 2.6, 1.1, -6, 0.05), cyl(0.3, 0.4, 0.3, '#444', 2.6, 2.35, -6, 12), cyl(0.06, 0.06, 1.0, '#444', 2.6, 2.9, -6, 6));
@@ -557,13 +558,14 @@ export async function init(timing) {
 
   // ================= SHOTS =================
   const SH = {};
-  // TikTok cover (t < 0, no words): the real Sean and his replacement side by side in front of the house at night
+  // TikTok cover (t < 0, no words): Sean asleep in bed while the replacer stands in the open doorway
   SH.cover = () => {
-    townOn('gloom'); W.gloomKey = true; W.keyI = 70; W.porch.intensity = 10; W.winSpill.intensity = 14;
-    const r = put(SEAN, tw(HX + 2.0, 0.12, HZ + 12.6), 0.32); r.expr = 'shock'; r.armL = [-0.3, 0.05]; r.armR = [-0.1, 0]; r.headYaw = 0.1; r.tilt = -0.03;
-    const f = put(C.boy, tw(HX + 4.6, 0.12, HZ + 11.0), -0.38); f.expr = 'creep'; f.armL = [-0.1, 0]; f.armR = [-0.1, 0]; f.headYaw = -0.25; f.headRoll = -0.22; f.headPitch = -0.06;
-    camSet(tw(HX + 3.0, 6.4, HZ + 26), tw(HX + 3.15, 5.0, HZ + 11.6), 25);
-    vignette(0.55);
+    P.bed.visible = true; mood2('gloom'); W.gloomKey = false; const br = at(BEDR);
+    W.bedLamp.intensity = 40; W.bdoor.rotation.y = 1.35; W.hallLight.intensity = 55; W.bedKey = true;
+    const s = put(SEAN, br(-1, 2.75, -0.7), 0); SEAN.group.rotation.set(-Math.PI / 2, 0, 0, 'YXZ'); s.expr = 'closed'; s.headYaw = -0.75;
+    const r = put(C.boy, br(8.7, 0, -2.0), -Math.PI / 2 + 0.1); r.expr = 'creep'; r.headRoll = -0.25; r.headPitch = 0.1; r.armR = [-1.6, 0.2]; r.armL = [-0.1, 0];
+    camSet(br(-7.6, 6.2, -4.3), br(6, 2.9, -3.7), 64);
+    vignette(0.6);
   };
 
   // 1  aerial over the bright little town, settling onto main street
@@ -877,7 +879,7 @@ export async function init(timing) {
     let si = shots.findIndex((S) => t >= S.start && t < S.start + S.dur); if (si < 0) si = shots.length - 1;
     const S = shots[si]; const u = t - S.start;
     used.clear(); allChars.forEach((c) => { c.group.visible = false; c.reset(); c.group.rotation.set(0, 0, 0, 'YXZ'); c.group.scale.setScalar(1); });
-    dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => (o.visible = false)); W.bedLamp.intensity = 0; W.hallLight.intensity = 0; W.bdoor.rotation.y = 0;
+    dynamic.forEach((o) => (o.visible = false)); holdables.forEach((o) => (o.visible = false)); W.bedLamp.intensity = 0; W.hallLight.intensity = 0; W.bdoor.rotation.y = 0; W.covBlanket.visible = false;
     nightLamps(0); W.lampM.emissiveIntensity = 0.4; W.winM.emissiveIntensity = 0.15; W.porch.intensity = 0; W.winSpill.intensity = 0; W.street.forEach((l) => (l.intensity = 0)); W.nearChair.visible = true; W.tagSean.visible = false; W.tagBlank.visible = true; W.paintFace.material.map = paintStages[0]; syrupPool.scale.setScalar(0.01);
     mood('day'); scene.fog.near = 90; scene.fog.far = 380;
     if (t < 0) { SH.cover(); used.forEach((c) => c.apply(1.3)); renderer.render(scene, cam); X.drawImage(glc, 0, 0, W_OUT, H_OUT); OV.forEach((f) => f()); return; }
