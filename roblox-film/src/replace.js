@@ -563,8 +563,8 @@ export async function init(timing) {
     P.bed.visible = true; mood2('gloom'); W.gloomKey = false; const br = at(BEDR);
     W.bedLamp.intensity = 40; W.bdoor.rotation.y = 1.35; W.hallLight.intensity = 55; W.bedKey = true;
     const s = put(SEAN, br(-1, 2.75, -0.7), 0); SEAN.group.rotation.set(-Math.PI / 2, 0, 0, 'YXZ'); s.expr = 'closed'; s.headYaw = -0.75;
-    const r = put(C.boy, br(8.7, 0, -2.0), -Math.PI / 2 + 0.1); r.expr = 'creep'; r.headRoll = -0.25; r.headPitch = 0.1; r.armR = [-1.6, 0.2]; r.armL = [-0.1, 0];
-    camSet(br(-7.6, 6.2, -4.3), br(6, 2.9, -3.7), 64);
+    const r = put(C.boy, br(2.9, 0, -3.5), -Math.PI / 2 - 0.25); r.expr = 'creep'; r.tilt = 0.38; r.headPitch = 0.3; r.headRoll = -0.22; r.armL = [-0.9, 0.05]; r.armR = [-1.25, -0.05];
+    camSet(br(-7.4, 5.6, -4.6), br(2.0, 4.2, -3.9), 56);
     vignette(0.6);
   };
 
