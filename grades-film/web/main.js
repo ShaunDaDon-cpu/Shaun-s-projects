@@ -48,7 +48,7 @@ const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 // ---------- overlay state (per frame) ----------
 let OV;
-function resetOV() { OV = { red: 0, flash: 0, black: 0, tint: null, tintA: 0 }; }
+function resetOV() { OV = { red: 0, flash: 0, black: 0, tint: null, tintA: 0, bonk: -1 }; }
 
 // alarm helper (hall)
 function alarmHall(t, on) {
@@ -73,33 +73,37 @@ function defineShots() {
     build(g) {
       const n = mk(CAST.narrator); n.place(-3.5, 0.1, 6.1, Math.PI); g.add(n.root);
       n.bar.sprite.scale.set(2.2, 0.55, 1); n.bar.sprite.position.y = 6.35;
-      const ap = paperAirplane(); ap.scale.setScalar(0.42); g.add(ap);
+      const ap = paperAirplane(); ap.scale.setScalar(0.72); ap.material.emissive = new THREE.Color('#ffffff'); ap.material.emissiveIntensity = 0.45; g.add(ap);
+      const ghosts = []; for (let i = 0; i < 5; i++) { const gh = paperAirplane(); gh.scale.setScalar(0.72); gh.castShadow = false; gh.material = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35 - i * 0.06, side: THREE.DoubleSide, depthWrite: false }); g.add(gh); ghosts.push(gh); }
       const st = stars(); g.add(st);
       const extras = [];
-      [[3.5, 3.5], [-10.5, 3.5], [3.5, 11], [-3.5, 11], [-10.5, 11], [10.5, 11]].forEach(([x, z], i) => { const c = mk(studentCfg(i + 1)); c.place(x, 0.1, z + 2.6, Math.PI); g.add(c.root); extras.push(c); });
+      [[3.5, 3.5], [-10.5, 3.5], [3.5, 11], [-3.5, 11], [-10.5, 11], [10.5, 11]].forEach(([x, z], i) => { const c = mk(studentCfg(i + 1)); c.place(x, 0.1, z + 2.6, Math.PI); c.bar.sprite.visible = false; g.add(c.root); extras.push(c); });
       const thrower = extras[3];
-      return { n, ap, st, extras, thrower };
+      return { n, ap, ghosts, st, extras, thrower };
     },
     update(t, s, c) {
       const hit = 1.05;
       const sitP = { lLeg: [-1.57, 0, 0], rLeg: [-1.57, 0, 0], lArm: [-0.9, 0, 0.1], rArm: [-0.9, 0, -0.1] };
       s.extras.forEach((e, i) => { e.pose({ ...sitP, head: [0.25 + Math.sin(t * 2 + i) * 0.05, 0, 0] }); e.face(i === 3 ? 'smug' : 'focus'); });
       s.thrower.pose({ ...sitP, rArm: [-2.4 + easeOut(seg(t, 0.25, 0.55)) * 1.2, 0, 0], head: [0, 0, 0] });
-      // airplane path
-      const k = seg(t, 0.35, hit);
-      const p0 = [-3.0, 5.6, 13.2], p1 = [-3.25, 5.15, 6.55];
-      if (t < hit) {
-        const p = lerpV(p0, p1, easeIn(k * 0.6 + 0.4 * k)); p[1] += Math.sin(k * Math.PI) * 0.5;
-        s.ap.position.set(...p); s.ap.rotation.set(0.2, Math.PI + Math.sin(k * 6) * 0.15, Math.sin(k * 9) * 0.3); s.ap.visible = t > 0.3;
-      } else {
-        const kk = seg(t, hit, hit + 0.8);
-        s.ap.position.set(-3.1 + kk * 0.4, 5.15 - easeIn(kk) * 2.3, 6.45 + kk * 0.3); s.ap.rotation.set(1.2 + kk * 3, Math.PI, kk * 2);
+      // airplane path: enters from frame-left in front of camera, arcs into his forehead
+      const P0 = [-1.5, 5.9, 4.6], P1 = [-2.3, 6.1, 5.0], P2 = [-2.95, 5.2, 5.5];
+      const bez = (u) => { const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, cc = u * u; return [a * P0[0] + b * P1[0] + cc * P2[0], a * P0[1] + b * P1[1] + cc * P2[1], a * P0[2] + b * P1[2] + cc * P2[2]]; };
+      const t0 = 0.12;
+      const uAt = (tt) => seg(tt, t0, hit);
+      const placePlane = (o, u) => { const p = bez(u); const q = bez(Math.min(1, u + 0.02)); o.position.set(...p); o.lookAt(q[0] + (u >= 1 ? 0.1 : 0), q[1], q[2] + (u >= 1 ? 0.1 : 0)); o.rotateZ(Math.sin(u * 7) * 0.35); };
+      if (t < hit) { placePlane(s.ap, uAt(t)); s.ap.visible = t > t0; }
+      else {
+        const kk = seg(t, hit, hit + 0.9);
+        s.ap.visible = kk < 1; s.ap.position.set(-3.0 + easeOut(kk) * 1.4, 5.3 + Math.sin(kk * Math.PI) * 0.5 - easeIn(kk) * 2.4, 5.7 + kk * 0.3); s.ap.rotation.set(0.6 + kk * 2.5, 0.8, kk * 3);
       }
+      s.ghosts.forEach((gh, i) => { const tt = t - (i + 1) * 0.035; gh.visible = t < hit + 0.02 && tt > t0; if (gh.visible) placePlane(gh, uAt(tt)); });
+      OV.bonk = t > hit ? t - hit : -1;
       // narrator
       const after = t - hit;
       const wob = after > 0 ? Math.exp(-after * 4) : 0;
       s.n.pose({ lLeg: [-1.57, 0, 0], rLeg: [-1.57, 0, 0], lArm: [-1.0, 0, 0.15], rArm: [-1.0, 0, -0.15], head: [after > 0 ? -0.12 * wob : 0.05, after > 0 ? Math.sin(after * 18) * 0.35 * wob : Math.sin(t * 1.3) * 0.03, after > 0 ? 0.25 * Math.sin(after * 5) * Math.min(1, after * 3) : 0], body: [0, 0, after > 0 ? Math.sin(after * 6) * 0.05 : 0] });
-      s.n.face(t < hit ? (t < 0.75 ? 'deadpan' : 'shocked') : after < 0.3 ? 'hurt' : 'dizzy');
+      s.n.face(t < hit ? (t < 0.5 ? 'deadpan' : 'shocked') : after < 0.3 ? 'hurt' : 'dizzy');
       s.st.visible = after > 0.25; s.st.position.set(-3.5, 5.55, 6.1); spinStars(s.st, t, 0.9); s.st.scale.setScalar(0.6);
       // bar: flashing 1 HP; at hit flickers to 0
       const blink = (Math.sin(t * 14) > 0 ? 1 : 0);
@@ -108,7 +112,8 @@ function defineShots() {
       OV.red = 0.35 + 0.3 * blink + (after > 0 && after < 0.5 ? 0.4 : 0);
       // camera: extreme close-up, slow push, hit shake
       const push = easeIO(seg(t, 0, 2.8));
-      let p = [-3.75, 5.0, 1.2 + push * 0.9], l = [-3.5, 5.45, 6.1];
+      const snap = easeOut(seg(t, hit, hit + 0.14));
+      let p = lerpV([-3.55, 4.9, -0.6 + push * 0.6], [-3.75, 5.0, 1.5 + push * 0.3], snap), l = lerpV([-3.25, 4.55, 6.1], [-3.5, 5.45, 6.1], snap);
       if (after > 0) { const sh = shake(t, 0.12 * Math.exp(-after * 5)); p = add3(p, sh); }
       c.cam(p, l, 40, -0.04 + (after > 0 ? 0.03 * Math.sin(after * 20) * Math.exp(-after * 4) : 0));
     },
@@ -881,6 +886,16 @@ function renderAt(gt) {
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.32)'); cg.fillStyle = vg; cg.fillRect(0, 0, W, H);
   if (OV.red > 0) { const rg = cg.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.68); rg.addColorStop(0, 'rgba(255,0,0,0)'); rg.addColorStop(1, `rgba(255,0,20,${0.55 * OV.red})`); cg.fillStyle = rg; cg.fillRect(0, 0, W, H); }
   if (OV.flash > 0) { cg.fillStyle = `rgba(255,255,255,${OV.flash})`; cg.fillRect(0, 0, W, H); }
+  if (OV.bonk >= 0 && OV.bonk < 0.75) {
+    const k = OV.bonk; const sc = k < 0.12 ? lerp(0.3, 1.25, k / 0.12) : lerp(1.25, 1.0, Math.min(1, (k - 0.12) / 0.15));
+    cg.save(); cg.globalAlpha = k > 0.6 ? 1 - (k - 0.6) / 0.15 : 1; cg.translate(W * 0.33, H * 0.3); cg.rotate(-0.2); cg.scale(sc, sc);
+    cg.fillStyle = '#fff'; cg.strokeStyle = '#000'; cg.lineWidth = 10; cg.beginPath();
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const r = i % 2 ? 150 : 225; cg.lineTo(Math.cos(a) * r * 1.25, Math.sin(a) * r * 0.8); }
+    cg.closePath(); cg.fillStyle = '#ffe14d'; cg.fill(); cg.stroke();
+    cg.font = '150px "Luckiest Guy"'; cg.textAlign = 'center'; cg.textBaseline = 'middle'; cg.lineJoin = 'round';
+    cg.lineWidth = 24; cg.strokeStyle = '#000'; cg.strokeText('BONK!', 0, 8); cg.fillStyle = '#ff3b3b'; cg.fillText('BONK!', 0, 8);
+    cg.restore();
+  }
   drawCaption(gt);
   if (OV.black > 0) { cg.fillStyle = '#000'; cg.fillRect(0, 0, W, H); }
 }
