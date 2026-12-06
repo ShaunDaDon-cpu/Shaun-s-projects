@@ -9,6 +9,7 @@ rs = np.random.RandomState(7)
 TL = json.load(open('timeline.json'))
 EV = json.load(open(sys.argv[1]))
 OUT = sys.argv[2]
+VODIR = sys.argv[3] if len(sys.argv) > 3 else 'audio/vo'
 TOTAL = max(l['shotEnd'] for l in TL['lines']) + 0.35
 N = int(TOTAL * SR) + SR
 music = np.zeros((N, 2)); sfx = np.zeros((N, 2)); vo = np.zeros(N)
@@ -297,7 +298,7 @@ for e in EV: render_event(e)
 
 # ---------------- VO ----------------
 for i, l in enumerate(lines, 1):
-    w = wave.open(f'audio/vo/{i:02d}.wav'); sr = w.getframerate()
+    w = wave.open(f'{VODIR}/{i:02d}.wav'); sr = w.getframerate()
     a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768
     a = resample_poly(a, SR, sr)
     a = hp(a, 80); a = a + 0.25 * bp(a, 2500, 6000)  # presence
