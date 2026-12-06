@@ -412,41 +412,87 @@ export function bubbleWrap(c) {
 }
 
 // ---------- health bar ----------
+export const fmtHP = (v) => (v > 0 && v < 1 ? v.toFixed(1) : Math.round(v).toLocaleString('en-US'));
 export class HealthBar {
   constructor(o) {
-    this.o = { grade: 'F', color: '#ff3b3b', hp: '1 HP', fill: 0.03, flash: 0, ...o };
+    this.o = { grade: 'F', color: '#ff3b3b', max: 10, flash: 0, ...o };
+    this.o.cur = this.o.max; this.o.ghost = this.o.max;
     this.tex = canvasTex(640, 160, (g) => this.draw(g));
     const m = new THREE.SpriteMaterial({ map: this.tex, depthTest: true, transparent: true });
     this.sprite = new THREE.Sprite(m); this.sprite.scale.set(3.6, 0.9, 1); this.sprite.renderOrder = 10;
     this.key = '';
+    if (this.o.huge) this.buildHuge();
+  }
+  // A-grade: absurdly long camera-facing bar that runs off screen and through walls
+  buildHuge() {
+    const g = new THREE.Group(); const o = this.o;
+    const LEN = 90;
+    this.hugeTex = canvasTex(4096, 64, (c) => this.drawHuge(c));
+    const bar = new THREE.Mesh(new THREE.PlaneGeometry(LEN, 0.62).translate(LEN / 2, 0, 0), new THREE.MeshBasicMaterial({ map: this.hugeTex, transparent: true, depthWrite: false, toneMapped: false }));
+    bar.position.x = -1.25; bar.renderOrder = 9; g.add(bar);
+    const badgeTex = canvasTex(160, 160, (c) => { c.fillStyle = o.color; c.beginPath(); c.arc(80, 80, 66, 0, 7); c.fill(); c.lineWidth = 9; c.strokeStyle = '#fff'; c.stroke(); c.font = `900 ${o.grade.length > 1 ? 64 : 80}px "Luckiest Guy", Impact, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 10; c.strokeStyle = '#000'; c.strokeText(o.grade, 80, 88); c.fillStyle = '#fff'; c.fillText(o.grade, 80, 88); });
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true, depthWrite: false, toneMapped: false }));
+    badge.position.set(-1.55, 0, 0.01); badge.renderOrder = 11; g.add(badge);
+    const popTex = canvasTex(256, 96, (c) => { c.font = '900 64px "Luckiest Guy", Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 12; c.strokeStyle = '#000'; c.strokeText('-0.01%', 128, 52); c.fillStyle = '#fff'; c.fillText('-0.01%', 128, 52); });
+    const pop = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.98), new THREE.MeshBasicMaterial({ map: popTex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
+    pop.renderOrder = 12; pop.visible = false; g.add(pop);
+    const q = new THREE.Quaternion(), pq = new THREE.Quaternion();
+    bar.onBeforeRender = badge.onBeforeRender = (r, sc, cam) => {
+      g.parent.getWorldQuaternion(pq); q.copy(pq).invert().multiply(cam.quaternion); g.quaternion.copy(q); g.updateMatrixWorld(true);
+    };
+    this.hugeBar = bar; this.pop = pop; this.sprite = g;
+  }
+  drawHuge(c) {
+    const { color, max, cur, ghost, flash } = this.o; const W = 4096;
+    c.clearRect(0, 0, W, 64);
+    c.fillStyle = '#1b1d24'; c.fillRect(0, 4, W, 56);
+    const f = Math.max(0, Math.min(1, cur / max)), gh = Math.max(0, Math.min(1, ghost / max));
+    c.fillStyle = '#ffffff'; c.fillRect(6, 10, (W - 12) * gh, 44);
+    c.fillStyle = flash > 0 ? mixHex(color, '#ffffff', flash) : color; c.fillRect(6, 10, (W - 12) * f, 44);
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(6, 13, (W - 12) * f, 12);
+    c.fillStyle = 'rgba(0,0,0,0.25)'; for (let x = 6 + 46; x < W; x += 46) c.fillRect(x, 10, 3, 44);
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, 5); c.fillRect(0, 59, W, 5); c.fillRect(0, 0, 5, 64);
   }
   set(p) {
     Object.assign(this.o, p);
     const k = JSON.stringify(this.o);
-    if (k !== this.key) { this.key = k; redraw(this.tex, (g) => this.draw(g)); }
+    if (k !== this.key) { this.key = k; if (this.hugeTex) redraw(this.hugeTex, (g) => this.drawHuge(g)); else redraw(this.tex, (g) => this.draw(g)); }
+  }
+  // deterministic damage animation: hit at time `hit` removing fraction `frac` of max
+  damage(t, hit, frac, from = 1) {
+    const M = this.o.max, start = M * from;
+    if (t < hit) { if (this.pop) this.pop.visible = false; return this.set({ cur: start, ghost: start, flash: 0 }); }
+    const a = t - hit, end = Math.max(0, start - M * frac);
+    if (this.pop) { this.pop.visible = a < 1.3; this.pop.position.set(0.2, 0.6 + a * 0.9, 0.02); this.pop.material.opacity = a > 0.9 ? 1 - (a - 0.9) / 0.4 : 1; this.pop.scale.setScalar(a < 0.1 ? 0.5 + a * 5 : 1); }
+    this.set({ cur: lerp(start, end, easeOut(seg(a, 0, 0.16))), ghost: lerp(start, end, easeIO(seg(a, 0.4, 0.95))), flash: a < 0.45 ? 0.65 * (Math.floor(a * 22) % 2) : 0 });
   }
   draw(g) {
-    const { grade, color, hp, fill, flash } = this.o;
+    const { grade, color, max, cur, ghost, flash, len } = this.o;
+    const L = len ?? 1;                       // bar length by grade (F short ... A long)
+    const BW = 70 + 400 * L, total = 146 + BW + 12;
+    const x0 = (640 - total) / 2;            // keep the whole bar centered over the head
+    const bx = x0 + 120, inner = bx + 11, IW = BW - 22;
     g.save();
     g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 10;
-    g.fillStyle = '#1b1d24'; rr(g, 118, 44, 500, 76, 24); g.fill();
+    g.fillStyle = '#1b1d24'; rr(g, bx, 44, BW, 76, 24); g.fill();
     g.shadowBlur = 0;
-    g.strokeStyle = '#ffffff'; g.lineWidth = 7; rr(g, 118, 44, 500, 76, 24); g.stroke();
-    const fw = Math.max(fill > 0 ? 34 : 0, 478 * fill);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 7; rr(g, bx, 44, BW, 76, 24); g.stroke();
+    const w = (v) => (v <= 0 ? 0 : Math.max(18, IW * Math.min(1, v / max)));
+    if (ghost > cur) { g.fillStyle = 'rgba(255,255,255,0.92)'; rr(g, inner, 55, w(ghost), 54, 16); g.fill(); }
     const col = flash > 0 ? mixHex(color, '#ffffff', flash) : color;
+    const fw = w(cur);
     if (fw > 0) {
-      g.fillStyle = col; rr(g, 150, 55, Math.min(fw, 458), 54, 16); g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.33)'; rr(g, 156, 59, Math.max(0, Math.min(fw, 458) - 12), 16, 8); g.fill();
+      g.fillStyle = col; rr(g, inner, 55, fw, 54, 16); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.35)'; rr(g, inner + 6, 59, Math.max(0, fw - 12), 16, 8); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 3;
+      for (let k = 1; k < Math.round(2 + L * 8); k++) { const xx = inner + (IW * k) / Math.round(2 + L * 8); if (xx < inner + fw - 4) { g.beginPath(); g.moveTo(xx, 58); g.lineTo(xx, 106); g.stroke(); } }
     }
-    g.font = '900 38px "Luckiest Guy", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 8; g.strokeStyle = '#000'; g.strokeText(hp, 380, 86); g.fillStyle = '#fff'; g.fillText(hp, 380, 86);
-    // badge
     g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 10;
-    g.fillStyle = color; g.beginPath(); g.arc(80, 82, 66, 0, 7); g.fill();
+    g.fillStyle = color; g.beginPath(); g.arc(x0 + 80, 82, 66, 0, 7); g.fill();
     g.shadowBlur = 0;
     g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
-    g.font = '900 78px "Luckiest Guy", Impact, sans-serif';
-    g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText(grade, 80, 90); g.fillStyle = '#fff'; g.fillText(grade, 80, 90);
+    g.font = `900 ${grade.length > 1 ? 64 : 78}px "Luckiest Guy", Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText(grade, x0 + 80, 90); g.fillStyle = '#fff'; g.fillText(grade, x0 + 80, 90);
     g.restore();
   }
 }
@@ -457,6 +503,7 @@ export function mixHex(a, b, k) {
   return `rgb(${m(16)},${m(8)},${m(0)})`;
 }
 export const GRADE = {
-  F: { grade: 'F', color: '#ff2d3a' }, C: { grade: 'C', color: '#ffc21a' }, B: { grade: 'B', color: '#38d65a' },
-  A: { grade: 'A', color: '#ffb300' }, Ap: { grade: 'A+', color: '#ffb300' }, D: { grade: 'D', color: '#ff8a1a' },
+  F: { grade: 'F', color: '#ff2d3a', max: 10, dmg: 0.85, len: 0.12 }, D: { grade: 'D', color: '#ff8a1a', max: 25, dmg: 0.55, len: 0.32 },
+  C: { grade: 'C', color: '#ffc21a', max: 45, dmg: 0.32, len: 0.52 }, B: { grade: 'B', color: '#38d65a', max: 70, dmg: 0.15, len: 0.75 },
+  A: { grade: 'A', color: '#ffb300', max: 100, dmg: 0.0001, len: 1.0, huge: true }, Ap: { grade: 'A+', color: '#ffb300', max: 100, dmg: 0.0001, len: 1.0, huge: true },
 };

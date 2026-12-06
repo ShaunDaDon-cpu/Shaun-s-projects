@@ -66,58 +66,61 @@ function mistUpdate(t, on, spread = 1) {
 // SHOTS
 // ======================================================================
 function defineShots() {
-  // ---- 1: Extreme close-up, 1 HP, paper airplane bonk
+  // ---- 1: Wide classroom -> classmate throws paper airplane -> close-up BONK, F bar crashes
   shot({
     line: 1, set: 'classroom',
-    light: { t: [-3.5, 3, 6], dir: [-0.5, 1, -0.4], s: 14, hemi: 1.4 },
+    light: { t: [0, 3, 6], dir: [-0.5, 1, -0.3], s: 20, hemi: 1.4 },
     build(g) {
       const n = mk(CAST.narrator); n.place(-3.5, 0.1, 6.1, Math.PI); g.add(n.root);
-      n.bar.sprite.scale.set(2.2, 0.55, 1); n.bar.sprite.position.y = 6.35;
-      const ap = paperAirplane(); ap.scale.setScalar(0.72); ap.material.emissive = new THREE.Color('#ffffff'); ap.material.emissiveIntensity = 0.45; g.add(ap);
-      const ghosts = []; for (let i = 0; i < 5; i++) { const gh = paperAirplane(); gh.scale.setScalar(0.72); gh.castShadow = false; gh.material = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.35 - i * 0.06, side: THREE.DoubleSide, depthWrite: false }); g.add(gh); ghosts.push(gh); }
+      const th = mk({ ...studentCfg(7, 'B'), hair: 'capback', hatColor: '#6a4c93', shirt: '#2a9d8f', face: { blush: false } }); th.place(3.5, 0.1, 13.6, Math.PI + 0.25); g.add(th.root);
+      const ap = paperAirplane(); ap.scale.setScalar(0.95); ap.material.emissive = new THREE.Color('#ffffff'); ap.material.emissiveIntensity = 0.5; g.add(ap);
+      const ghosts = []; for (let i = 0; i < 6; i++) { const gh = paperAirplane(); gh.scale.setScalar(0.95); gh.castShadow = false; gh.material = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.4 - i * 0.06, side: THREE.DoubleSide, depthWrite: false }); g.add(gh); ghosts.push(gh); }
       const st = stars(); g.add(st);
       const extras = [];
-      [[3.5, 3.5], [-10.5, 3.5], [3.5, 11], [-3.5, 11], [-10.5, 11], [10.5, 11]].forEach(([x, z], i) => { const c = mk(studentCfg(i + 1)); c.place(x, 0.1, z + 2.6, Math.PI); c.bar.sprite.visible = false; g.add(c.root); extras.push(c); });
-      const thrower = extras[3];
-      return { n, ap, ghosts, st, extras, thrower };
+      [[3.5, 3.5], [-10.5, 3.5], [10.5, 3.5], [-3.5, 11], [-10.5, 11], [10.5, 11], [-10.5, -4], [-3.5, -4], [3.5, -4], [10.5, -4]].forEach(([x, z], i) => { const c = mk(studentCfg(i + 1)); c.place(x, 0.1, z + 2.6, Math.PI); if (c.bar.hugeTex) c.bar.sprite.scale.setScalar(0.72); else c.bar.sprite.scale.set(2.6, 0.65, 1); g.add(c.root); extras.push(c); });
+      return { n, th, ap, ghosts, st, extras };
     },
     update(t, s, c) {
-      const hit = 1.05;
-      const sitP = { lLeg: [-1.57, 0, 0], rLeg: [-1.57, 0, 0], lArm: [-0.9, 0, 0.1], rArm: [-0.9, 0, -0.1] };
-      s.extras.forEach((e, i) => { e.pose({ ...sitP, head: [0.25 + Math.sin(t * 2 + i) * 0.05, 0, 0] }); e.face(i === 3 ? 'smug' : 'focus'); });
-      s.thrower.pose({ ...sitP, rArm: [-2.4 + easeOut(seg(t, 0.25, 0.55)) * 1.2, 0, 0], head: [0, 0, 0] });
-      // airplane path: enters from frame-left in front of camera, arcs into his forehead
-      const P0 = [-1.5, 5.9, 4.6], P1 = [-2.3, 6.1, 5.0], P2 = [-2.95, 5.2, 5.5];
-      const bez = (u) => { const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, cc = u * u; return [a * P0[0] + b * P1[0] + cc * P2[0], a * P0[1] + b * P1[1] + cc * P2[1], a * P0[2] + b * P1[2] + cc * P2[2]]; };
-      const t0 = 0.12;
-      const uAt = (tt) => seg(tt, t0, hit);
-      const placePlane = (o, u) => { const p = bez(u); const q = bez(Math.min(1, u + 0.02)); o.position.set(...p); o.lookAt(q[0] + (u >= 1 ? 0.1 : 0), q[1], q[2] + (u >= 1 ? 0.1 : 0)); o.rotateZ(Math.sin(u * 7) * 0.35); };
-      if (t < hit) { placePlane(s.ap, uAt(t)); s.ap.visible = t > t0; }
-      else {
-        const kk = seg(t, hit, hit + 0.9);
-        s.ap.visible = kk < 1; s.ap.position.set(-3.0 + easeOut(kk) * 1.4, 5.3 + Math.sin(kk * Math.PI) * 0.5 - easeIn(kk) * 2.4, 5.7 + kk * 0.3); s.ap.rotation.set(0.6 + kk * 2.5, 0.8, kk * 3);
-      }
-      s.ghosts.forEach((gh, i) => { const tt = t - (i + 1) * 0.035; gh.visible = t < hit + 0.02 && tt > t0; if (gh.visible) placePlane(gh, uAt(tt)); });
-      OV.bonk = t > hit ? t - hit : -1;
-      // narrator
+      const hit = 1.12, throwT = 0.42;
       const after = t - hit;
+      const sitP = { lLeg: [-1.57, 0, 0], rLeg: [-1.57, 0, 0] };
+      s.extras.forEach((e, i) => { e.pose({ ...sitP, lArm: [-0.9, 0, 0.1], rArm: [-0.9 + Math.sin(t * 9 + i) * 0.08, 0, -0.1], head: [0.35, after > 0.05 ? (i % 2 ? 0.5 : -0.5) * easeOut(seg(after, 0.05, 0.3)) : 0, 0] }); e.face(after > 0.1 ? (i % 3 ? 'shocked' : 'happy') : 'focus'); });
+      // thrower: wind up, throw, then laugh
+      const wind = easeOut(seg(t, 0.05, 0.32)), fling = easeOut(seg(t, 0.32, throwT + 0.06));
+      const laugh = after > 0.05 ? Math.sin(after * 30) * 0.06 : 0;
+      s.th.pose({ ...sitP, rArm: [lerp(-0.9, -2.9, wind) + fling * 1.7, 0, 0.1], lArm: [after > 0.1 ? -2.0 : -0.9, 0, after > 0.1 ? 0.5 : 0.1], head: [-0.1 + laugh, 0, 0], body: [laugh, 0, 0] });
+      s.th.face(after > 0.05 ? 'happy' : t > 0.2 ? 'smug' : 'neutral');
+      // airplane
+      const P0 = [2.3, 6.3, 13.0], P1 = [-0.5, 8.6, 10.5], P2 = [-3.45, 5.15, 6.75];
+      const bez = (u) => { const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, cc = u * u; return [a * P0[0] + b * P1[0] + cc * P2[0], a * P0[1] + b * P1[1] + cc * P2[1], a * P0[2] + b * P1[2] + cc * P2[2]]; };
+      const uAt = (tt) => seg(tt, throwT, hit);
+      const placePlane = (o, u) => { const p = bez(u); const q = bez(Math.min(1, u + 0.02) + (u >= 0.98 ? 0.0 : 0)); o.position.set(...p); if (u < 0.98) o.lookAt(...q); o.rotateZ(Math.sin(u * 7) * 0.3); };
+      if (t < throwT) { s.ap.visible = false; }
+      else if (t < hit) { s.ap.visible = true; placePlane(s.ap, uAt(t)); }
+      else { const kk = seg(t, hit, hit + 1.0); s.ap.visible = kk < 1; s.ap.position.set(-3.5 + easeOut(kk) * 1.5, 5.9 + Math.sin(kk * Math.PI) * 0.6 - easeIn(kk) * 2.8, 6.0 - kk * 0.9); s.ap.rotation.set(0.6 + kk * 2.5, 0.8, kk * 3); }
+      s.ghosts.forEach((gh, i) => { const tt = t - (i + 1) * 0.03; gh.visible = t < hit && tt > throwT; if (gh.visible) placePlane(gh, uAt(tt)); });
+      // narrator
       const wob = after > 0 ? Math.exp(-after * 4) : 0;
-      s.n.pose({ lLeg: [-1.57, 0, 0], rLeg: [-1.57, 0, 0], lArm: [-1.0, 0, 0.15], rArm: [-1.0, 0, -0.15], head: [after > 0 ? -0.12 * wob : 0.05, after > 0 ? Math.sin(after * 18) * 0.35 * wob : Math.sin(t * 1.3) * 0.03, after > 0 ? 0.25 * Math.sin(after * 5) * Math.min(1, after * 3) : 0], body: [0, 0, after > 0 ? Math.sin(after * 6) * 0.05 : 0] });
-      s.n.face(t < hit ? (t < 0.5 ? 'deadpan' : 'shocked') : after < 0.3 ? 'hurt' : 'dizzy');
+      s.n.pose({ ...sitP, lArm: [-1.0, 0, 0.15], rArm: [-1.0, 0, -0.15], head: [after > 0 ? 0.35 * wob : 0.18, after > 0 ? Math.sin(after * 18) * 0.35 * wob : 0, after > 0 ? 0.25 * Math.sin(after * 5) * Math.min(1, after * 3) : 0], body: [0, 0, after > 0 ? Math.sin(after * 6) * 0.05 : 0] });
+      s.n.face(after < 0 ? 'deadpan' : after < 0.3 ? 'hurt' : 'dizzy');
       s.st.visible = after > 0.25; s.st.position.set(-3.5, 5.55, 6.1); spinStars(s.st, t, 0.9); s.st.scale.setScalar(0.6);
-      // bar: flashing 1 HP; at hit flickers to 0
-      const blink = (Math.sin(t * 14) > 0 ? 1 : 0);
-      const flick = after > 0 && after < 0.45 ? (Math.floor(after * 22) % 2) : 0;
-      s.n.bar.set({ fill: flick ? 0 : 0.02, flash: blink * 0.55, hp: flick ? '0 HP?!' : '1 HP' });
-      OV.red = 0.35 + 0.3 * blink + (after > 0 && after < 0.5 ? 0.4 : 0);
-      // camera: extreme close-up, slow push, hit shake
-      const push = easeIO(seg(t, 0, 2.8));
-      const snap = easeOut(seg(t, hit, hit + 0.14));
-      let p = lerpV([-3.55, 4.9, -0.6 + push * 0.6], [-3.75, 5.0, 1.5 + push * 0.3], snap), l = lerpV([-3.25, 4.55, 6.1], [-3.5, 5.45, 6.1], snap);
-      if (after > 0) { const sh = shake(t, 0.12 * Math.exp(-after * 5)); p = add3(p, sh); }
-      c.cam(p, l, 40, -0.04 + (after > 0 ? 0.03 * Math.sin(after * 20) * Math.exp(-after * 4) : 0));
+      s.n.bar.damage(t, hit, GRADE.F.dmg);
+      OV.bonk = after >= 0 ? after : -1;
+      OV.red = after > 0 ? 0.35 + 0.3 * (Math.sin(t * 14) > 0 ? 1 : 0) + (after < 0.5 ? 0.4 : 0) : 0;
+      // camera: wide establishing, follow plane, cut to close-up on impact
+      if (after < 0) {
+        s.n.bar.sprite.scale.set(3.6, 0.9, 1); s.n.bar.sprite.position.y = 6.35;
+        const k = easeIO(seg(t, 0, hit));
+        c.cam(lerpV([-10.5, 12.5, -10], [-9.0, 11.0, -6.5], k), lerpV([0.5, 3.0, 8.5], [-1.2, 4.0, 8.0], k), 54);
+      } else {
+        s.n.bar.sprite.scale.set(2.2, 0.55, 1); s.n.bar.sprite.position.y = 6.35;
+        const push = easeIO(seg(after, 0, 1.6));
+        let p = [-3.75, 5.0, 1.5 + push * 0.4], l = [-3.5, 5.45, 6.1];
+        p = add3(p, shake(t, 0.12 * Math.exp(-after * 5)));
+        c.cam(p, l, 40, -0.04 + 0.03 * Math.sin(after * 20) * Math.exp(-after * 4));
+      }
     },
-    events: (w) => [[0.02, 'lowhp_loop', { dur: 2.7 }], [0.4, 'whoosh_small'], [1.05, 'bonk'], [1.1, 'flatline_blip'], [1.4, 'dizzy_tweet']],
+    events: () => [[0.1, 'whoosh_small'], [0.42, 'whoosh_small'], [1.12, 'bonk'], [1.17, 'hp_drain'], [1.45, 'giggle'], [1.5, 'dizzy_tweet'], [1.6, 'lowhp_loop', { dur: 1.0 }]],
   });
 
   // ---- 2: Report card F stamps
@@ -183,11 +186,11 @@ function defineShots() {
         s.k.face(after < 1.3 ? 'dizzy' : 'happy');
       }
       puff(s.ds, seg(after, 0.85, 1.6), 2.5); s.ds.position.set(KX + 7, 0.3, KZ + 1.2);
-      s.k.bar.set({ flash: after > 0 && after < 0.6 ? 0.5 * (Math.floor(after * 20) % 2) : 0 });
+      s.k.bar.damage(t, hit, GRADE.C.dmg);
       s.by.forEach((b, i) => { b.pose({ head: [0, after > 0 ? -0.5 : 0, 0] }); b.face(after > 0.1 ? 'shocked' : 'neutral'); });
       // camera: low 3/4 along road
       const pk = easeIO(seg(t, 0, c.d));
-      let p = lerpV([KX + 9, 2.6, 9.5], [KX + 12, 3.6, 8.5], pk), l = lerpV([KX - 4, 3.2, KZ], [KX + 4, 2.6, KZ], easeIO(seg(t, hit - 0.2, hit + 1.2)));
+      let p = lerpV([KX + 10, 3.4, 11.5], [KX + 13, 4.2, 10.5], pk), l = lerpV([KX - 4, 4.0, KZ], [KX + 4, 3.8, KZ], easeIO(seg(t, hit - 0.2, hit + 1.2)));
       if (after > 0 && after < 0.6) p = add3(p, shake(t, 0.25 * (1 - after / 0.6)));
       c.cam(p, l, 52);
     },
@@ -223,11 +226,11 @@ function defineShots() {
         if (a > 1.2) { const wk = (a - 1.2); s.k.place(RX + wk * 4, 0, landZ, Math.PI / 2 * Math.min(1, wk * 4)); s.k.walk(wk * 9, 0.7, { rArm: [-1.6, 0, 0.2] }); }
       }
       puff(s.ds, seg(t, land, land + 0.8), 3); s.ds.position.set(RX, 0.3, landZ);
-      s.k.bar.set({ fill: t > land && t < land + 0.4 ? 0.5 : 0.62, flash: t > land && t < land + 0.4 ? 0.6 : 0 });
+      s.k.bar.damage(t, land, GRADE.B.dmg);
       // camera tilt down following
       const f = easeIO(seg(t, 0.2, land + 0.1));
-      const p = lerpV([RX + 5, 5, 6], [RX + 6, 3.0, 4.5], f);
-      const yy = t < land ? lerp(15.5, 2.5, f) : 2.6;
+      const p = lerpV([RX + 5, 5, 7], [RX + 6.5, 3.6, 6.5], f);
+      const yy = t < land ? lerp(15.5, 3.8, f) : 3.8;
       let l = [RX, yy, lerp(roofZ, landZ, f)];
       const pp = t > land && t < land + 0.4 ? add3(p, shake(t, 0.25 * (1 - (t - land) / 0.4))) : p;
       c.cam(pp, l, 52);
@@ -265,7 +268,7 @@ function defineShots() {
       s.pivot.rotation.z = after > 0 ? Math.sin(seg(after, 0, 0.7) * Math.PI) * 0.22 : 0;
       puff(s.smoke, seg(after, 0, 1.6), 4); s.smoke.position.set(front + 1.5, 2.5, GZ);
       s.spark.visible = after > 0 && after < 1.2; s.spark.position.set(GX, 6.4, GZ); spinStars(s.spark, t, 2.0);
-      s.k.bar.set({ flash: after > 0 && after < 0.5 ? 0.6 * (Math.floor(after * 16) % 2) : 0 });
+      s.k.bar.damage(t, hit, GRADE.A.dmg);
       let p = lerpV([GX - 6.5, 2.6, GZ + 15], [GX - 5.5, 2.8, GZ + 13], easeIO(seg(t, 0, c.d))), l = [GX + 2.5, 3.8, GZ];
       if (after > 0 && after < 0.6) p = add3(p, shake(t, 0.3 * (1 - after / 0.6)));
       c.cam(p, l, 54);
@@ -277,7 +280,7 @@ function defineShots() {
   shot({
     line: 6, set: 'home',
     light: { t: [0, 0, -2], dir: [-0.6, 1, 0.5], s: 16, hemi: 1.4, color: '#ffe6c7' },
-    build(g) { const n = mk(CAST.narrator); n.bar.set({ hp: '2 HP', fill: 0.04 }); g.add(n.root); const st = stars(); g.add(st); return { n, st }; },
+    build(g) { const n = mk(CAST.narrator); g.add(n.root); const st = stars(); g.add(st); return { n, st }; },
     update(t, s, c) {
       const hit = c.w(6, 4) - 0.05; // "stubbed"
       const fall = c.w(6, 7) + 0.1;
@@ -296,7 +299,7 @@ function defineShots() {
         s.n.face(a < 0.4 ? 'hurt' : 'dizzy');
       }
       const after = t - hit;
-      s.n.bar.set({ hp: after > 0.12 ? '1 HP' : '2 HP', fill: after > 0.12 ? 0.02 : 0.04, flash: after > 0 && after < 0.6 ? 0.6 * (Math.floor(after * 18) % 2) : 0 });
+      s.n.bar.damage(t, hit, 0.5);
       s.st.visible = t > fall + 0.4; s.st.position.set(0.95 - (fall - hit) * 0.4 + 4.6, 1.0, z); spinStars(s.st, t, 0.9);
       // camera: follow, punch in at hit
       const x = s.n.root.position.x;
@@ -415,7 +418,7 @@ function defineShots() {
         s.n.place(0.3 + f * 1.5, Math.sin(f * Math.PI) * 4, FZ - 3.2 - easeOut(f) * 34, 0);
         s.n.pose({ body: [-f * 9, 0, f * 2], lArm: [0, 0, -2], rArm: [0, 0, 2], lLeg: [0.8, 0, 0], rLeg: [-0.8, 0, 0] }).face('hurt');
       }
-      s.n.bar.set({ fill: a > 0 ? 0.005 : 0.02, flash: a > 0 ? 0.6 * (Math.floor(a * 18) % 2) : 0, hp: a > 0 ? '0.01 HP' : '1 HP' });
+      s.n.bar.damage(t, fl, 0.99);
       let p = [6.0, 4.8, FZ - 1.6], l = [-0.5, 3.8, FZ - 1.6];
       if (a > 0) { const k = easeOut(seg(a, 0, 0.6)); l = lerpV(l, [0.5, 3.2, FZ - 30], k); p = add3(p, shake(t, 0.15 * Math.exp(-a * 3))); }
       c.cam(p, l, 66);
@@ -442,7 +445,7 @@ function defineShots() {
       s.n.root.rotation.set(-Math.PI / 2, 0, 0);
       s.n.pose({ rLeg: [-0.55, 0, 0], lArm: [-0.4, 0, 0.1], head: [0, Math.sin(t * 1.5) * 0.1, 0] });
       s.n.face(t < 1.2 ? 'dizzy' : 'sad');
-      s.n.bar.set({ hp: '1 HP', fill: 0.02, flash: Math.sin(t * 10) > 0 ? 0.4 : 0 });
+      s.n.bar.set({ cur: 1.5, ghost: 1.5, flash: Math.sin(t * 10) > 0 ? 0.4 : 0 });
       redraw(sets.monTex, (g, w, h) => monitor(g, w, h, t));
       const k = easeIO(seg(t, 0, c.d));
       c.cam(lerpV([3.6, 9.6, 8.5], [2.6, 8.6, 6.8], k), [0, 3.6, -4.2], 46);
@@ -660,7 +663,7 @@ function defineShots() {
       const cover = seg(t, 0.1, 1.0);
       s.ty.pose({ rArm: [-3.1 + Math.sin(t * 9) * 0.25, 0, 0], lArm: [0, 0, -0.4], bob: -cover * 1.2, lLeg: [-0.6 * cover, 0, 0], rLeg: [-0.6 * cover, 0, 0] }).face('scared');
       s.ty.bar.sprite.position.y = 6.35 + cover * 3.6;
-      s.ty.bar.set({ flash: t > 0.4 ? 0.5 * (Math.floor(t * 12) % 2) : 0 });
+      s.ty.bar.damage(t, 0.55, GRADE.Ap.dmg);
       s.zs.forEach((z) => {
         const f = seg(t, z.t0, z.t0 + 0.45);
         if (f <= 0) { z.place(z.from[0], 0, z.from[1], Math.atan2(-z.from[0], -10 - z.from[1])).zwalk(t * 6, 1).face('zglow'); return; }
@@ -805,7 +808,7 @@ function reportCard(g, w, h, t, times, letter) {
     const ts = times[i]; if (t > ts) { const k = Math.min(1, (t - ts) / 0.1); const sc = 1.8 - 0.8 * k; g.save(); g.translate(w - 130, y); g.rotate(-0.18 + i * 0.07); g.scale(sc, sc); g.globalAlpha = Math.min(1, k * 1.5);
       g.strokeStyle = '#e01e2b'; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, 46, 0, 7); g.stroke(); g.fillStyle = '#e01e2b'; g.font = '900 72px "Luckiest Guy", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(letter, 0, 6); g.restore(); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; }
   });
-  if (t > times[4] + 0.25) { g.save(); g.translate(w / 2, h - 90); g.rotate(-0.06); const k = Math.min(1, (t - times[4] - 0.25) / 0.12); g.scale(2 - k, 2 - k); g.fillStyle = '#e01e2b'; g.font = '900 52px "Luckiest Guy", Impact, sans-serif'; g.textAlign = 'center'; g.fillText('MAX HP: 1', 0, 0); g.restore(); }
+  if (t > times[4] + 0.25) { g.save(); g.translate(w / 2, h - 90); g.rotate(-0.06); const k = Math.min(1, (t - times[4] - 0.25) / 0.12); g.scale(2 - k, 2 - k); g.fillStyle = '#e01e2b'; g.font = '900 52px "Luckiest Guy", Impact, sans-serif'; g.textAlign = 'center'; g.fillText('HEALTH: TINY', 0, 0); g.restore(); }
 }
 function goldCard(g, lb) {
   const w = 300, h = 400;
@@ -822,7 +825,7 @@ function monitor(g, w, h, t) {
   g.strokeStyle = '#21ff6a'; g.lineWidth = 4; g.beginPath();
   for (let x = 0; x < w; x++) { const tt = t * 1.25 - (w - x) / w * 1.6; const ph = ((tt % 0.8) + 0.8) % 0.8; let y = 100; if (ph < 0.06) y -= Math.sin(ph / 0.06 * Math.PI) * 60; else if (ph < 0.1) y += 20; g.lineTo(x, y); }
   g.stroke();
-  g.fillStyle = '#21ff6a'; g.font = '900 28px monospace'; g.fillText('HP: 1', 12, 34); g.fillStyle = '#ff5050'; g.fillText('♥', 200, 34);
+  g.fillStyle = '#21ff6a'; g.font = '900 28px monospace'; g.fillText('HP: LOW', 12, 34); g.fillStyle = '#ff5050'; g.fillText('♥', 200, 34);
 }
 
 // ======================================================================

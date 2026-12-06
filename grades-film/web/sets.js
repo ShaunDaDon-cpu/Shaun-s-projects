@@ -208,7 +208,7 @@ export function buildSets(scene) {
     const clock = plane(2.4, 2.4, canvasTex(128, 128, (c) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.lineWidth = 8; c.strokeStyle = '#222'; c.stroke(); c.lineWidth = 6; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 24); c.moveTo(64, 64); c.lineTo(92, 74); c.stroke(); }));
     clock.position.set(12, 12.5, -15.7); g.add(clock);
     const p1 = poster('READ!', '#3d7bd9', '#ffffff', 3.5, 4.8, 'BOOKS = POWER'); p1.position.set(13, 7.5, -15.7); g.add(p1);
-    const p2 = poster('A = 9999 HP', '#ffb300', '#ffffff', 3.5, 4.8, 'STUDY = LIVE'); p2.position.set(-13, 7.5, -15.7); g.add(p2);
+    const p2 = poster('A = MAX HP', '#ffb300', '#ffffff', 3.5, 4.8, 'STUDY = LIVE'); p2.position.set(-13, 7.5, -15.7); g.add(p2);
     // teacher desk
     const td = new THREE.Group(); td.position.set(8, 0, -10); g.add(td);
     td.add(at(rbox(7, 3.4, 3, '#8a5a35', 0.1), 0, 1.7, 0)); td.add(at(rbox(1, 1, 1, '#e74c3c', 0.3), -2, 3.9, 0)); td.add(at(rbox(0.3, 0.5, 0.3, '#5d3', 0.1), -2, 4.6, 0));
@@ -392,18 +392,18 @@ export function drawBoard(c, mode) {
   c.fillStyle = '#2f5d50'; c.fillRect(0, 0, 1024, 420);
   c.fillStyle = 'rgba(255,255,255,0.06)'; for (let i = 0; i < 30; i++) c.fillRect((i * 97) % 1024, (i * 53) % 420, 120, 10);
   c.fillStyle = '#f5f5f5'; c.textAlign = 'center'; c.font = '900 64px "Luckiest Guy", Impact, sans-serif';
-  if (mode === 'finals') { c.fillText('FINAL EXAM', 512, 120); c.font = '900 44px "Luckiest Guy", Impact, sans-serif'; c.fillText('NO TALKING  •  PENCILS ONLY', 512, 220); c.fillStyle = '#ffd60a'; c.fillText('FAIL = 1 HP', 512, 320); }
-  else { c.fillText('GRADES = HEALTH', 512, 110); c.font = '900 50px "Luckiest Guy", Impact, sans-serif'; c.fillStyle = '#ffd60a'; c.fillText('A = 9999 HP    B = 800 HP', 512, 210); c.fillStyle = '#ff8fab'; c.fillText('C = 300 HP    F = 1 HP (good luck)', 512, 300); }
+  if (mode === 'finals') { c.fillText('FINAL EXAM', 512, 120); c.font = '900 44px "Luckiest Guy", Impact, sans-serif'; c.fillText('NO TALKING  •  PENCILS ONLY', 512, 220); c.fillStyle = '#ffd60a'; c.fillText('FAIL = TINY HEALTH', 512, 320); }
+  else { c.fillText('GRADES = HEALTH', 512, 110); c.font = '900 50px "Luckiest Guy", Impact, sans-serif'; c.fillStyle = '#ffd60a'; c.fillText('A = MAX HEALTH    B = BIG', 512, 210); c.fillStyle = '#ff8fab'; c.fillText('C = OK    F = TINY (good luck)', 512, 300); }
 }
 
 // ---------- cast ----------
 export const CAST = {
-  narrator: { skin: '#f3c9a0', shirt: '#ff7a1a', pants: '#2b3a67', shoes: '#f2f2f2', socks: '#ffffff', hair: 'messy', hairColor: '#4a2c1a', hood: true, decal: 'hoodie', face: { freckles: true, bandaid: true, browColor: '#3a2212' }, bar: { ...GRADE.F, hp: '1 HP', fill: 0.02 } },
-  tyler: { skin: '#f6d2b0', shirt: '#b3121f', sleeve: '#f5f5f5', cuff: '#b3121f', pants: '#22252e', shoes: '#ffffff', hair: 'swoop', hairColor: '#f2c94c', decal: 'letterman', face: { thickBrows: true, browColor: '#b08a2e' }, bar: { ...GRADE.Ap, hp: '99,999 HP', fill: 1 } },
-  cKid: { skin: '#8d5a3b', shirt: '#ffd23f', pants: '#c2a878', shoes: '#e63946', sleeves: 'short', hair: 'beanie', hatColor: '#2e9e5b', hatColor2: '#20734a', decal: 'tee', decalColor: '#2e9e5b', face: {}, bar: { ...GRADE.C, hp: '300 HP', fill: 0.3 } },
-  bKid: { skin: '#ffdcb5', shirt: '#14b8a6', pants: '#3a3f58', shoes: '#111111', sleeves: 'short', hair: 'capback', hairColor: '#1b1b1b', hatColor: '#d63031', decal: 'stripes', decalColor: 'rgba(255,255,255,0.35)', face: { blush: true }, bar: { ...GRADE.B, hp: '800 HP', fill: 0.62 } },
-  aGirl: { skin: '#c68863', shirt: '#7b2cbf', pants: '#1d1d2c', shoes: '#ffffff', hair: 'ponytail', hairColor: '#1a1110', hatColor: '#ffc300', decal: 'sweater', face: { lashes: true, blush: true }, bar: { ...GRADE.A, hp: '9,999 HP', fill: 1 } },
-  nerd: { skin: '#ead0b8', shirt: '#9ad1d4', pants: '#5b4636', shoes: '#3b2416', hair: 'bowl', hairColor: '#6b3e1f', decal: 'nerd', glasses: '#1b1b1b', face: { blush: true }, bar: { ...GRADE.A, hp: '9,500 HP', fill: 0.98 } },
+  narrator: { skin: '#f3c9a0', shirt: '#ff7a1a', pants: '#2b3a67', shoes: '#f2f2f2', socks: '#ffffff', hair: 'messy', hairColor: '#4a2c1a', hood: true, decal: 'hoodie', face: { freckles: true, bandaid: true, browColor: '#3a2212' }, bar: { ...GRADE.F } },
+  tyler: { skin: '#f6d2b0', shirt: '#b3121f', sleeve: '#f5f5f5', cuff: '#b3121f', pants: '#22252e', shoes: '#ffffff', hair: 'swoop', hairColor: '#f2c94c', decal: 'letterman', face: { thickBrows: true, browColor: '#b08a2e' }, bar: { ...GRADE.Ap } },
+  cKid: { skin: '#8d5a3b', shirt: '#ffd23f', pants: '#c2a878', shoes: '#e63946', sleeves: 'short', hair: 'beanie', hatColor: '#2e9e5b', hatColor2: '#20734a', decal: 'tee', decalColor: '#2e9e5b', face: {}, bar: { ...GRADE.C } },
+  bKid: { skin: '#ffdcb5', shirt: '#14b8a6', pants: '#3a3f58', shoes: '#111111', sleeves: 'short', hair: 'capback', hairColor: '#1b1b1b', hatColor: '#d63031', decal: 'stripes', decalColor: 'rgba(255,255,255,0.35)', face: { blush: true }, bar: { ...GRADE.B } },
+  aGirl: { skin: '#c68863', shirt: '#7b2cbf', pants: '#1d1d2c', shoes: '#ffffff', hair: 'ponytail', hairColor: '#1a1110', hatColor: '#ffc300', decal: 'sweater', face: { lashes: true, blush: true }, bar: { ...GRADE.A } },
+  nerd: { skin: '#ead0b8', shirt: '#9ad1d4', pants: '#5b4636', shoes: '#3b2416', hair: 'bowl', hairColor: '#6b3e1f', decal: 'nerd', glasses: '#1b1b1b', face: { blush: true }, bar: { ...GRADE.A } },
   mom: { skin: '#f3c9a0', shirt: '#ff8fab', pants: '#4a4e69', shoes: '#9b2226', hair: 'bun', hairColor: '#5a3825', decal: 'apron', face: { lashes: true, blush: true } },
 };
 const ZSKIN = ['#8fbf6a', '#7fae7a', '#9cbf84', '#7da36b', '#a2b88a'];
@@ -420,10 +420,10 @@ const SKINS = ['#f3c9a0', '#8d5a3b', '#c68863', '#ffdcb5', '#6b4226', '#ead0b8']
 const SHAIR = ['messy', 'bowl', 'buzz', 'curly', 'ponytail', 'capback', 'beanie', 'bun'];
 export function studentCfg(i, grade = null) {
   const r = rng(i * 104729 + 7);
-  const gr = grade || ['C', 'B', 'C', 'D', 'B'][Math.floor(r() * 5)];
+  const gr = grade || ['C', 'B', 'D', 'D', 'B', 'C', 'F'][Math.floor(r() * 7)];
   const hp = { A: '9,999 HP', B: '800 HP', C: '300 HP', D: '90 HP', F: '1 HP' }[gr];
   const fill = { A: 1, B: 0.62, C: 0.3, D: 0.12, F: 0.02 }[gr];
   const hair = SHAIR[Math.floor(r() * SHAIR.length)];
-  return { skin: SKINS[Math.floor(r() * SKINS.length)], shirt: SSHIRT[Math.floor(r() * SSHIRT.length)], pants: ['#2b3a67', '#3d405b', '#6c584c', '#1d1d2c', '#4361ee'][Math.floor(r() * 5)], shoes: ['#ffffff', '#111111', '#e63946'][Math.floor(r() * 3)], sleeves: r() < 0.5 ? 'short' : 'long', hair, hairColor: ['#2b1d14', '#1a1110', '#6b3e1f', '#c99a3b', '#8a3324'][Math.floor(r() * 5)], hatColor: SSHIRT[Math.floor(r() * SSHIRT.length)], decal: ['tee', 'stripes', null, 'vest'][Math.floor(r() * 4)], decalColor: '#ffffff', backpack: r() < 0.5 ? SSHIRT[Math.floor(r() * SSHIRT.length)] : null, face: { blush: r() < 0.4, lashes: ['ponytail', 'bun'].includes(hair), freckles: r() < 0.2 }, glasses: gr === 'A' && r() < 0.6 ? '#222' : null, bar: { ...GRADE[gr], hp, fill } };
+  return { skin: SKINS[Math.floor(r() * SKINS.length)], shirt: SSHIRT[Math.floor(r() * SSHIRT.length)], pants: ['#2b3a67', '#3d405b', '#6c584c', '#1d1d2c', '#4361ee'][Math.floor(r() * 5)], shoes: ['#ffffff', '#111111', '#e63946'][Math.floor(r() * 3)], sleeves: r() < 0.5 ? 'short' : 'long', hair, hairColor: ['#2b1d14', '#1a1110', '#6b3e1f', '#c99a3b', '#8a3324'][Math.floor(r() * 5)], hatColor: SSHIRT[Math.floor(r() * SSHIRT.length)], decal: ['tee', 'stripes', null, 'vest'][Math.floor(r() * 4)], decalColor: '#ffffff', backpack: r() < 0.5 ? SSHIRT[Math.floor(r() * SSHIRT.length)] : null, face: { blush: r() < 0.4, lashes: ['ponytail', 'bun'].includes(hair), freckles: r() < 0.2 }, glasses: gr === 'A' && r() < 0.6 ? '#222' : null, bar: { ...GRADE[gr] } };
 }
 export const mk = (cfg) => new Char(cfg);
