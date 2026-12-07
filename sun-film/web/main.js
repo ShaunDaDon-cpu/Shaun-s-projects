@@ -1,5 +1,5 @@
 import { THREE, seg, lerp, lerpV, easeIO, easeOut, easeIn, backOut, rng, noise1, rbox, mat, at, canvasTex, redraw, plane } from './core.js';
-import { OFF, buildSets, CAST, richCfg, mk, glowUp, halo, glowTex, jar, chainLinks, rainUpdate, drawMiaSun, drawPhoto, drawBill, textTex } from './sets.js';
+import { OFF, buildSets, CAST, richCfg, poorCfg, skyPaint, mk, glowUp, halo, glowTex, jar, chainLinks, rainUpdate, drawMiaSun, drawPhoto, drawBill, textTex } from './sets.js';
 
 const W = 1080, H = 1920, FPS = 60;
 const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
@@ -20,9 +20,11 @@ scene.add(sun); scene.add(sun.target);
 const fill = new THREE.DirectionalLight('#cfe3ff', 0.6); scene.add(fill); scene.add(fill.target);
 
 let sets, TL;
-const ENV = { poor: { bg: '#121a3a', fog: ['#151d3e', 80, 460] }, rich: { bg: '#7fd0ff', fog: ['#d6f0ff', 160, 800] }, home: { bg: '#000000' }, desk: { bg: '#000000' }, tower: { bg: '#000000' } };
-const L_NIGHT = { dir: [-0.4, 1, 0.6], color: '#9fb4ff', int: 1.1, hemi: 0.9, sky: '#8090d0', ground: '#2a2a44', fill: 0.35, s: 40 };
-const L_NOON = { dir: [0.35, 1, 0.55], color: '#fff1cf', int: 3.2, hemi: 1.5, sky: '#ffffff', ground: '#b9e08e', fill: 0.6, s: 40 };
+const ENV = { poor: { city: true, fog: ['#9aa3b5', 140, 950] }, rich: { city: true, fog: ['#d6ecff', 220, 1200] }, home: { bg: '#000000' }, desk: { bg: '#000000' }, tower: { bg: '#000000' } };
+const SUNDIR = [-0.55, 1, 0.15];
+const L_NIGHT = { dir: SUNDIR, color: '#fff1cf', int: 3.0, hemi: 1.2, sky: '#aab4ca', ground: '#55555c', fill: 0.5, s: 40 };
+const L_CITY = { dir: SUNDIR, color: '#fff1cf', int: 3.2, hemi: 1.25, sky: '#ffffff', ground: '#8a9a7a', fill: 0.3, s: 260, t: [-150, 0, -20] };
+const L_NOON = { dir: SUNDIR, color: '#fff1cf', int: 3.2, hemi: 1.5, sky: '#ffffff', ground: '#b9e08e', fill: 0.6, s: 40 };
 const L_CANDLE = { dir: [0.3, 1, 0.6], color: '#ffb36b', int: 0.35, hemi: 0.42, sky: '#6a5a8a', ground: '#2a1d14', fill: 0.15, s: 16 };
 const L_GOLD = { dir: [0.1, 1, 0.5], color: '#ffd27a', int: 2.0, hemi: 1.3, sky: '#ffe7a0', ground: '#c97a00', fill: 0.5, s: 24 };
 const L_STAIR = { dir: [0.3, 1, 0.4], color: '#ffe0b0', int: 0.9, hemi: 0.75, sky: '#d8c8b0', ground: '#4a3a2a', fill: 0.3, s: 20 };
@@ -44,8 +46,8 @@ function camSet(off, p, l, fov = 42, roll = 0) {
 function lightSet(off, o) {
   const t = o.t || [0, 0, 0], d = o.dir || [0.5, 1, 0.6], s = o.s || 20;
   sun.target.position.set(t[0] + off[0], t[1] + off[1], t[2] + off[2]);
-  sun.position.set(t[0] + off[0] + d[0] * 60, t[1] + off[1] + d[1] * 60, t[2] + off[2] + d[2] * 60);
-  const sc = sun.shadow.camera; sc.left = -s; sc.right = s; sc.top = s; sc.bottom = -s; sc.near = 1; sc.far = 200; sc.updateProjectionMatrix();
+  sun.position.set(t[0] + off[0] + d[0] * 150, t[1] + off[1] + d[1] * 150, t[2] + off[2] + d[2] * 150);
+  const sc = sun.shadow.camera; sc.left = -s; sc.right = s; sc.top = s; sc.bottom = -s; sc.near = 1; sc.far = 500; sc.updateProjectionMatrix();
   sun.color.set(o.color || '#fff3df'); sun.intensity = o.int ?? 2.6;
   hemi.intensity = o.hemi ?? 1.3; hemi.color.set(o.sky || '#ffffff'); hemi.groundColor.set(o.ground || '#b9a68e');
   fill.target.position.copy(sun.target.position); fill.position.set(sun.target.position.x - d[0] * 40, sun.target.position.y + 10, sun.target.position.z - d[2] * 40 + 30); fill.intensity = o.fill ?? 0.6;
@@ -56,7 +58,7 @@ const mixL = (a, b, k) => { const o = {}; for (const key of Object.keys(b)) { co
 const col = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, k))).getHexString();
 
 let OV;
-function resetOV() { OV = { flash: 0, flashCol: '255,255,255', black: 0, tint: null, tintA: 0, glows: [], split: null, bg: null, fog: null, rain: 1, rainSpeed: 38, lamps: 1, letter: 0, wobble: 0, title: null }; }
+function resetOV() { OV = { flash: 0, flashCol: '255,255,255', black: 0, tint: null, tintA: 0, glows: [], split: null, bg: null, fog: null, rain: 1, rainSpeed: 38, lamps: 1, letter: 0, wobble: 0, title: null, storm: 1, skyDark: 0, clouds: 1, labels: null }; }
 
 // poses
 const SIT = { lLeg: [-1.57, 0, 0], rLeg: [-1.57, 0, 0] };
@@ -79,28 +81,19 @@ function pushGlow(p, r, a, c = '255,236,170') { OV.glows.push({ p, r, a, c }); }
 function defineShots() {
   const stdPoor = { set: 'poor', light: L_NIGHT };
 
-  // ---- 1: SPLIT hook — rich pool party at noon | Mia in the rain at night
+  // ---- 1: AERIAL hook — the whole city split by the gold line: rich side (sun tower) | our side (storm)
   shot({
-    line: 1, set: 'rich', split: 'poor', light: L_NOON,
-    build(g, g2) {
-      const kids = []; [[-5, 9.5, 0.4], [5, 9.5, -0.3], [-12, 12, 0.9], [11.5, 11, -0.9]].forEach(([x, z, ry], i) => { const c = mk(richCfg(i + 1)); c.place(x, 0, z, ry); g.add(c.root); kids.push(c); });
-      const gm = mk({ ...CAST.goldman, glasses: '#111' }); gm.place(-10, 1.0, 14.5, 0.6); g.add(gm.root);
-      const mia = mk(CAST.mia, 0.75); mia.place(2, 0.3, -4.2, -0.4); g2.add(mia.root);
-      const pic = canvasTex(256, 256, (c, w, h) => drawMiaSun(c, w, h, 1)); const pp = plane(1.5, 1.5, pic); pp.position.set(0.3, 2.6, 1.4); pp.rotation.x = -0.3; mia.root.add(pp);
-      return { kids, gm, mia };
-    },
+    line: 1, set: 'poor', light: L_CITY,
+    build(g) { return {}; },
     update(t, s, c) {
-      s.kids.forEach((k, i) => { const d = Math.sin(t * 4 + i * 1.7); k.pose({ lArm: [-0.4, 0, -0.6 - 0.8 * Math.max(0, d)], rArm: [-2.6 + d * 0.3, 0, 0.3], body: [0, 0, d * 0.08], bob: Math.abs(d) * 0.25, head: [0, Math.sin(t * 2 + i) * 0.3, 0] }); k.face(i % 2 ? 'happy' : 'smug'); });
-      s.gm.pose({ lLeg: [-1.4, 0, 0], rLeg: [-1.4, 0, 0], body: [-0.5, 0, 0], lArm: [-0.2, 0, -0.5], rArm: [-2.8, 0, 0.2], head: [0.3, 0, 0] }); s.gm.face('smug');
-      s.mia.pose({ ...SIT, lArm: [-1.0, 0, 0.2], rArm: [-1.0, 0, -0.2], head: [-0.35 - 0.05 * Math.sin(t), -0.2, 0] }); s.mia.face('sad');
+      lampsUpdate(t, 0.6); OV.rain = 0;
       const k = easeOut(seg(t, 0, c.d));
-      OV.split = {
-        x: W * lerp(0.62, 0.5, easeOut(seg(t, 0, 0.5))),
-        a: { cam: [lerpV([-3, 9, 40], [-2, 7.5, 32], k), [-1, 12, -20], 50] },
-        b: { set: 'poor', light: L_NIGHT, cam: [lerpV([5.2, 4.2, 4.5], [4.2, 3.6, 1.8], k), [1.7, 2.6, -4.2], 50] },
-      };
+      c.cam(lerpV([-150, 88, 215], [-150, 62, 135], k), lerpV([-150, 0, -60], [-150, 24, -70], k), 62);
+      const a = seg(t, 0.25, 0.6);
+      OV.labels = [['RICH SIDE', W * 0.25, 470, '#ffd23f', a], ['OUR SIDE', W * 0.75, 470, '#c9d4ff', a]];
+      pushGlow([-300, 140, -78], 260, 0.7, '255,236,170');
     },
-    events: () => [[0, 'mus_A'], [0.0, 'hit_low'], [0.0, 'rain', { dur: 3.0, g: 0.6 }], [0.05, 'splash_party']],
+    events: () => [[0, 'mus_A'], [0.0, 'hit_low'], [0.0, 'rain', { dur: 3.0, g: 0.35 }], [0.05, 'whoosh_big'], [0.3, 'splash_party']],
   });
 
   // ---- 2: lamps die one by one -> dark
@@ -114,7 +107,7 @@ function defineShots() {
       if (t > kk) { s.me.pose({ head: [-0.4, 0.3, 0] }); s.me.face('scared'); }
       const k = easeIO(seg(t, 0, c.d));
       c.cam(lerpV([34, 2.5, 16], [30, 2.2, 13], k), [0, 6, -4], 46);
-      OV.black = 0.45 * seg(t, kk, kk + 0.4);
+      OV.black = 0.2 * seg(t, kk, kk + 0.4);
     },
     events: (w) => [0, 1, 2, 3, 4, 5, 6].map((i) => [lerp(w(2, 5), w(2, 8), (6 - i) / 6), 'lamp_off']).concat([[0, 'rain', { dur: 2.4 }]]),
   });
@@ -130,20 +123,20 @@ function defineShots() {
     update(t, s, c) {
       s.ks.forEach((k, i) => { const x = -30 + ((t * (5 + i) + i * 11) % 60); k.place(x, 0, 1 + (i % 3) * 2.5, Math.PI / 2); k.run(t * 9 + i, { head: [0, 0, 0] }); k.face('happy'); });
       const k = easeIO(seg(t, 0, c.d));
-      c.cam(lerpV([30, 5, 24], [6, 20, 10], k), lerpV([0, 6, -10], [0, 60, -70], k), 50);
+      c.cam(lerpV([30, 5, 24], [8, 24, 18], k), lerpV([0, 6, -10], [0, 95, -78], k), 52);
     },
     events: () => [[0, 'whoosh_big'], [0.2, 'birds', { dur: 3 }], [0.3, 'kids_laugh']],
   });
   // ---- 3b: our side: me + Mia on the curb watching the far glow
   shot({
     line: 3, startWord: 9, ...stdPoor,
-    build(g) { const me = mk(CAST.me); me.place(-1.5, 0.3, -4.4, Math.PI - 0.3); g.add(me.root); const mia = mk(CAST.mia, 0.75); mia.place(1.4, 0.3, -4.2, Math.PI - 0.4); g.add(mia.root); return { me, mia }; },
+    build(g) { const me = mk(CAST.me); me.place(0, 0.3, 1.0, -Math.PI / 2 - 0.15); g.add(me.root); const mia = mk(CAST.mia, 0.75); mia.place(0.2, 0.3, 3.6, -Math.PI / 2 - 0.3); g.add(mia.root); return { me, mia }; },
     update(t, s, c) {
       lampsUpdate(t, 0.4);
       s.me.pose({ ...SIT, lArm: [-0.9, 0, 0.3], rArm: [-0.4, 0, -0.2], head: [-0.25, -0.15, 0], body: breathe(t) }); s.me.face('sad');
       s.mia.pose({ ...SIT, lArm: [-1.1, 0, 0.1], rArm: [-1.1, 0, -0.1], head: [-0.3, -0.25, 0.1], body: breathe(t + 1) }); s.mia.face('sad');
       const k = easeIO(seg(t, 0, c.d));
-      c.cam(lerpV([0.5, 6.5, 6], [0.3, 5.5, 4.5], k), [-40, 22, -140], 44);
+      c.cam(lerpV([9, 8.5, 7.5], [7.5, 8, 6.5], k), [-300, 70, -78], 44);
     },
     events: (w) => [[0, 'rain', { dur: 3.2 }], [w(3, 14) - 0.1, 'thunder_far']],
   });
@@ -276,12 +269,12 @@ function defineShots() {
   // ---- 9b: on our roof, aiming at the tower
   shot({
     line: 9, startWord: 7, ...stdPoor,
-    build(g) { const me = mk(CAST.me); me.place(-1.5, 8.6, -13, Math.PI + 0.35); g.add(me.root); const j = jar(); j.position.set(1.2, 2.2, 1.0); me.rArm.add(j); j.position.set(0, -1.9, 0.4); return { me }; },
+    build(g) { const me = mk(CAST.me); me.place(-1.5, 8.6, -13, -Math.PI / 2 - 0.1); g.add(me.root); const j = jar(); j.position.set(1.2, 2.2, 1.0); me.rArm.add(j); j.position.set(0, -1.9, 0.4); return { me }; },
     update(t, s, c) {
       lampsUpdate(t, 0.5);
       s.me.pose({ rArm: [-1.9, 0, 0.1], lArm: [-0.2, 0, -0.1], head: [-0.15, 0.1, 0] }); s.me.face('fight');
       const zt = c.w(9, 16); const z = easeIO(seg(t, zt - 0.2, zt + 0.6));
-      c.cam(lerpV([1.8, 15, -2], [0.8, 13.5, -6.5], easeIO(seg(t, 0, zt))), lerpV([-30, 18, -100], [-170, 160, -260], z), lerp(50, 22, z));
+      c.cam(lerpV([6, 18, -10.5], [4.2, 17, -11.5], easeIO(seg(t, 0, zt))), lerpV([-30, 16, -30], [-300, 140, -78], z), lerp(50, 14, z));
     },
     events: (w) => [[0, 'rain', { dur: 3.3 }], [0, 'mus_B'], [w(9, 16) - 0.2, 'whoosh_big']],
   });
@@ -604,13 +597,13 @@ function defineShots() {
     update(t, s, c) {
       const bt = c.w(23, 7) - 0.05, off = seg(t, bt, bt + 0.08), dim = seg(t, 0.2, bt);
       const twr = sets.richTower.userData; twr.sun.visible = twr.halo.visible = t < bt; twr.sun.material.color.set(col('#fff6c2', '#ff9a3c', dim));
-      sets.richSky.material.color.set(col(col('#7fd0ff', '#ff9a6a', dim), '#05060c', off));
+      OV.skyDark = 0.35 * dim + 0.65 * off;
       OV.bg = null;
       s.ks.forEach((k) => { k.pose({ head: [-0.5, 0, 0], lArm: [off > 0 ? -2.8 : 0, 0, 0], rArm: [off > 0 ? -2.8 : 0, 0, 0] }); k.face(off > 0 ? 'scared' : 'shocked'); });
-      c.cam(lerpV([0, 4, 34], [0, 3.5, 30], seg(t, 0, c.d)), [0, 22, -40], 52);
+      c.cam(lerpV([0, 4, 34], [0, 3.5, 30], seg(t, 0, c.d)), [0, 55, -78], 56);
       OV.black = 0.82 * off;
     },
-    leave() { const twr = sets.richTower.userData; twr.sun.visible = twr.halo.visible = true; twr.sun.material.color.set('#fff6c2'); sets.richSky.material.color.set('#7fd0ff'); },
+    leave() { const twr = sets.richTower.userData; twr.sun.visible = twr.halo.visible = true; twr.sun.material.color.set('#fff6c2'); },
     light2: (t, c) => { const bt = c.w(23, 7) - 0.05; const k = seg(t, bt, bt + 0.08); return mixL(mixL(L_NOON, { color: '#ff9a3c', int: 1.6 }, seg(t, 0.2, bt)), { int: 0.02, hemi: 0.08, fill: 0 }, k); },
     events: (w) => [[0.1, 'power_down'], [w(23, 7) - 0.05, 'blackout']],
   });
@@ -622,7 +615,7 @@ function defineShots() {
     update(t, s, c) {
       const sr = seg(t, c.w(24, 8) - 0.6, c.d);
       OV.rain = 1 - seg(t, 0, c.w(24, 8)); lampsUpdate(t, 1 - sr);
-      OV.bg = col(col('#0a0f22', '#ff9a5a', seg(sr, 0, 0.5)), '#8fd3ff', seg(sr, 0.5, 1)); OV.fog = OV.bg;
+      OV.storm = 1 - sr; OV.clouds = 1 - seg(sr, 0, 0.6);
       s.ns.forEach((n, i) => { const k = seg(t, c.w(24, 10) + i * 0.15, c.w(24, 10) + 0.6 + i * 0.15); n.place(n.root.position.x, 0, lerp(-9.5, -6.5, k), 0); n.pose({ head: [-0.6 * k, 0, 0], rArm: [-2.8 * k, 0, 0.2] }); n.face(k > 0.5 ? 'shocked' : 'neutral'); });
       c.cam(lerpV([0, 2, 22], [0, 7, 30], easeIO(seg(t, 0, c.d))), lerpV([0, 4, -10], [0, 14, -20], easeIO(seg(t, 0, c.d))), 54);
       pushGlow([0, 14, -22], 900 * sr, sr * 0.9, '255,214,120');
@@ -636,7 +629,7 @@ function defineShots() {
     line: 25, endWord: 7, set: 'poor', light: { ...L_NOON, color: '#ffe0b0', dir: [0.3, 0.8, 0.7], int: 2.6 },
     build(g) { const mia = mk(CAST.mia, 0.75); g.add(mia.root); return { mia }; },
     update(t, s, c) {
-      OV.rain = 0; lampsUpdate(t, 0); OV.bg = '#8fd3ff'; OV.fog = '#cfe9ff';
+      OV.rain = 0; lampsUpdate(t, 0); OV.storm = 0; OV.clouds = 0;
       const stopT = c.w(25, 3); const k = seg(t, 0, stopT);
       s.mia.place(0, 0, lerp(-9, -2, easeOut(k)), 0);
       if (t < stopT) { s.mia.run(t * 13); s.mia.face('hopeful'); } else { s.mia.pose({ head: [-0.7 * easeOut(seg(t, stopT, stopT + 0.4)), 0, 0] }); s.mia.face('shocked'); }
@@ -649,7 +642,7 @@ function defineShots() {
     line: 25, startWord: 7, set: 'poor', light: { ...L_NOON, color: '#ffe0b0', dir: [0.3, 0.8, 0.7], int: 2.6 },
     build(g) { const mia = mk(CAST.mia, 0.75); mia.place(0, 0, -2, 0); g.add(mia.root); const pic = canvasTex(256, 256, (c2, w, h) => drawMiaSun(c2, w, h, 1)); const pp = plane(1.8, 1.8, pic); g.add(pp); return { mia, pp }; },
     update(t, s, c) {
-      OV.rain = 0; lampsUpdate(t, 0); OV.bg = '#8fd3ff'; OV.fog = '#cfe9ff';
+      OV.rain = 0; lampsUpdate(t, 0); OV.storm = 0; OV.clouds = 0;
       const up = easeOut(seg(t, 0.2, 0.6));
       s.mia.pose({ head: [-0.45, 0, 0], rArm: [lerp(-0.2, -2.4, up), 0, 0.2] }); s.mia.face(t > c.w(25, 8) ? 'happy' : 'deadpan');
       s.pp.position.set(1.3, lerp(2.5, 5.4, up), -1.6); s.pp.rotation.set(-0.5, 0, 0);
@@ -668,7 +661,7 @@ function defineShots() {
       return { kid, me, mia };
     },
     update(t, s, c) {
-      OV.rain = 0; lampsUpdate(t, 0); OV.bg = '#8fd3ff'; OV.fog = '#cfe9ff';
+      OV.rain = 0; lampsUpdate(t, 0); OV.storm = 0; OV.clouds = 0;
       const wv = Math.sin(t * 9);
       s.kid.pose({ ...SIT, rArm: [-2.9, 0, 0.2 + wv * 0.35], lArm: [-0.4, 0, 0.2], head: [0.15, 0.1 * wv, 0] }); s.kid.face('happy');
       s.me.pose({ ...SIT, lArm: [-0.6, 0, 0.2], rArm: [-0.6, 0, -0.2], head: [0.15, 0.3, 0] }); s.me.face('happy');
@@ -720,14 +713,22 @@ function ctxFor(sh) {
   const off = OFF[sh.set];
   return { d: sh.end - sh.start, w: (line, idx) => gw(line, idx) - sh.start, vo: (line) => lineOf(line).voStart - sh.start, cam: (p, l, fov, roll) => camSet(off, p, l, fov, roll) };
 }
+let skyKey = '', cloudK = -1;
 function envFor(k) {
   const e = ENV[k];
   const bg = (OV.bg && k === cur.shot.set) ? OV.bg : e.bg;
-  scene.background = k === 'rich' ? null : new THREE.Color(bg);
+  scene.background = e.city ? null : new THREE.Color(bg);
   scene.fog = e.fog ? new THREE.Fog((OV.fog && k === cur.shot.set) ? OV.fog : e.fog[0], e.fog[1], e.fog[2]) : null;
-  for (const s of Object.keys(OFF)) sets[s].visible = s === k;
+  for (const s of Object.keys(OFF)) sets[s].visible = s === k || (e.city && ENV[s].city);
+  sets.sky.visible = !!e.city;
+  if (e.city) {
+    const key = OV.storm.toFixed(3) + '|' + OV.skyDark.toFixed(3); if (key !== skyKey) { skyPaint(sets.sky, OV.storm, OV.skyDark); skyKey = key; }
+    if (OV.clouds !== cloudK) { cloudK = OV.clouds; sets.cloudMat.opacity = OV.clouds; sets.clouds.visible = OV.clouds > 0.02; const cs = OV.clouds > 0.5; sets.clouds.traverse((o) => { if (o.isMesh) o.castShadow = cs; }); }
+  }
 }
 function sceneFx(k, gt) {
+  if (k === 'poor' || k === 'rich') { const fb = sets.fireBarrel.userData; const f = 0.8 + 0.2 * noise1(gt * 11, 4); fb.f.scale.set(1, f, 1); fb.pl.intensity = 25 * f; }
+  if (k === 'rich') sets.rain.visible = false;
   if (k === 'poor') { sets.rain.visible = OV.rain > 0.02; sets.rain.material.opacity = 0.45 * OV.rain; const cp = camera.position; rainUpdate(sets.rain, gt, [cp.x - OFF.poor[0], Math.max(0, cp.y - 15), cp.z - OFF.poor[2] - 20], OV.rainSpeed); }
   if (k === 'home') {
     redraw(sets.winTex, (g, w, h) => { g.fillStyle = '#0d1630'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(150,180,255,0.55)'; g.lineWidth = 2; const r = rng(3); for (let i = 0; i < 60; i++) { const x = r() * w, y = ((gt * 300 + r() * h * 3) % (h + 60)) - 30; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + 26); g.stroke(); } });
@@ -772,6 +773,7 @@ function renderAt(gt) {
   const vg = cg.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, H * 0.72);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.34)'); cg.fillStyle = vg; cg.fillRect(0, 0, W, H);
   if (OV.flash > 0) { cg.fillStyle = `rgba(${OV.flashCol},${Math.min(1, OV.flash)})`; cg.fillRect(0, 0, W, H); }
+  if (OV.labels) OV.labels.forEach(([txt, x, y, fc, a]) => { cg.save(); cg.globalAlpha = a; cg.font = '86px "Luckiest Guy"'; cg.textAlign = 'center'; cg.lineJoin = 'round'; cg.lineWidth = 18; cg.strokeStyle = '#000'; cg.strokeText(txt, x, y); cg.fillStyle = fc; cg.fillText(txt, x, y); cg.restore(); });
   if (OV.title) { cg.save(); cg.globalAlpha = OV.title.a; cg.font = '72px "Luckiest Guy"'; cg.textAlign = 'center'; cg.lineJoin = 'round'; cg.lineWidth = 16; cg.strokeStyle = '#000'; cg.strokeText(OV.title.txt, W / 2, 260); cg.fillStyle = '#9fb8ff'; cg.fillText(OV.title.txt, W / 2, 260); cg.restore(); }
   if (OV.black > 0) { cg.fillStyle = `rgba(0,0,0,${Math.min(1, OV.black)})`; cg.fillRect(0, 0, W, H); }
   drawCaption(gt);

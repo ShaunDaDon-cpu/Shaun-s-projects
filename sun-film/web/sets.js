@@ -1,7 +1,9 @@
 import { THREE, rbox, mat, at, canvasTex, plane, rr, rng, Char } from './core.js';
 import { house, tree, lampPost, fence } from './props.js';
+import { buildPoor, buildRich, citySky, skyPaint, richCfg, poorCfg, sportsCar, suv } from './city.js';
+export { skyPaint, richCfg, poorCfg, sportsCar, suv };
 
-export const OFF = { poor: [0, 0, 0], rich: [300, 0, 0], home: [0, 0, 300], desk: [-300, 0, 0], tower: [600, 0, 0] };
+export const OFF = { poor: [150, 0, 0], rich: [-150, 0, 0], home: [0, 0, 1400], desk: [-1400, 0, 1400], tower: [1400, 0, 0] };
 
 export const textTex = (w, h, bg, lines, opts = {}) => canvasTex(w, h, (g) => {
   g.fillStyle = bg; rr(g, 0, 0, w, h, opts.r || 0); g.fill();
@@ -32,7 +34,7 @@ export function goldTower(h = 80) {
   g.add(at(rbox(6, 6, 6, gold, 0.5), 0, h + 9, 0));
   const G = textTex(512, 256, '#7a5200', [['G', 220, '#ffd23f', 0.55]], { r: 40, border: '#ffd23f' });
   const sign = plane(9, 4.5, G, { emissive: '#ffffff', emissiveMap: G, emissiveIntensity: 0.4 }); sign.position.set(0, h - 6, 8.5); g.add(sign);
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(7, 32, 16), new THREE.MeshBasicMaterial({ color: '#fff6c2', toneMapped: false })); sun.position.y = h + 20; g.add(sun);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(7, 32, 16), new THREE.MeshBasicMaterial({ color: '#fff6c2', toneMapped: false })); sun.position.y = h + 20; sun.userData.keep = true; g.add(sun);
   const hl = halo(60); hl.position.y = h + 20; g.add(hl);
   g.userData = { sun, halo: hl, h };
   return g;
@@ -71,19 +73,14 @@ export function chainLinks(a, b, n = 12, color = '#9aa0a6') {
 
 // ---------- characters ----------
 export const CAST = {
-  me: { skin: '#f3c9a0', shirt: '#6c7a89', pants: '#2b3a67', shoes: '#e9e9e9', hair: 'messy', hairColor: '#3a2416', hood: true, decal: 'hoodie', face: { freckles: true, browColor: '#3a2212' } },
-  mia: { skin: '#f3c9a0', shirt: '#ffd6e8', pants: '#5a6fa8', shoes: '#ff5fa2', sleeves: 'short', hair: 'pigtails', hairColor: '#4a2c1a', hatColor: '#b57bff', decal: 'tee', decalColor: '#b57bff', face: { lashes: true, blush: true, freckles: true } },
-  mom: { skin: '#f3c9a0', shirt: '#8e9aaf', pants: '#3d405b', shoes: '#5c5c5c', hair: 'bun', hairColor: '#4a2c1a', decal: 'apron', face: { lashes: true } },
+  me: { skin: '#f3c9a0', shirt: '#6c7a89', pants: '#3d4656', shoes: '#8a8a8a', hair: 'messy', hairColor: '#3a2416', hood: true, decal: 'hoodie', face: { freckles: true, dirt: true, browColor: '#3a2212' } },
+  mia: { skin: '#f3c9a0', shirt: '#d9a9bf', pants: '#5a6a8a', shoes: '#b04a7a', sleeves: 'short', hair: 'pigtails', hairColor: '#4a2c1a', hatColor: '#b57bff', decal: 'patched', scarf: '#b57bff', face: { lashes: true, blush: true, freckles: true } },
+  mom: { skin: '#f3c9a0', shirt: '#7d8597', pants: '#3d405b', shoes: '#5c5c5c', hair: 'bun', hairColor: '#4a2c1a', decal: 'apron', scarf: '#7a4b4b', face: { lashes: true, dirt: true } },
   sunkid: { skin: '#ffe9a8', shirt: '#fff3c4', pants: '#f2d27a', shoes: '#e8b923', hair: 'curly', hairColor: '#ffbf1f', decal: 'torn', face: { blush: true } },
   sunkidHoodie: { skin: '#ffe9a8', shirt: '#8a4fff', pants: '#3d2c8d', shoes: '#ffffff', hood: true, hair: 'curly', hairColor: '#ffbf1f', decal: 'hoodie', face: { blush: true } },
-  goldman: { skin: '#f6d2b0', shirt: '#1c1c22', sleeve: '#1c1c22', cuff: '#ffffff', pants: '#1c1c22', shoes: '#0d0d0d', hair: 'tophat', hairColor: '#cfcfcf', hatColor: '#111111', decal: 'vest', decalColor: '#d4a017', face: { thickBrows: true, browColor: '#9a9a9a' } },
-  guard: { skin: '#8d5a3b', shirt: '#22252e', pants: '#22252e', shoes: '#0d0d0d', hair: 'buzz', hairColor: '#111', glasses: '#000000', decal: 'vest', decalColor: '#444', face: { thickBrows: true } },
+  goldman: { skin: '#f6d2b0', shirt: '#1c1c22', sleeve: '#1c1c22', cuff: '#ffffff', pants: '#1c1c22', shoes: '#0d0d0d', hair: 'tophat', hairColor: '#cfcfcf', hatColor: '#111111', decal: 'suit', decalColor: '#d4a017', goldChain: true, watch: true, face: { thickBrows: true, browColor: '#9a9a9a' } },
+  guard: { skin: '#8d5a3b', shirt: '#22252e', sleeve: '#22252e', pants: '#22252e', shoes: '#0d0d0d', hair: 'buzz', hairColor: '#111', glasses: '#000000', decal: 'suit', decalColor: '#0b0b0b', face: { thickBrows: true } },
 };
-const RSH = ['#ff8fab', '#ffd23f', '#06d6a0', '#3a86ff', '#ffffff', '#f4a261'];
-export function richCfg(i) {
-  const r = rng(i * 7919 + 3);
-  return { skin: ['#f3c9a0', '#c68863', '#ffdcb5', '#8d5a3b'][Math.floor(r() * 4)], shirt: RSH[Math.floor(r() * RSH.length)], pants: '#ffffff', shoes: '#ffffff', sleeves: 'short', hair: ['swoop', 'ponytail', 'capback', 'bun'][Math.floor(r() * 4)], hairColor: ['#f2c94c', '#1a1110', '#c99a3b'][Math.floor(r() * 3)], hatColor: '#ffffff', glasses: '#111111', decal: ['stripes', 'tee', null][Math.floor(r() * 3)], decalColor: '#ffffff', face: { blush: true, lashes: r() < 0.5 } };
-}
 export const mk = (cfg, s = 1) => { const c = new Char(cfg); c.root.scale.setScalar(s); return c; };
 export function glowUp(c, color = '#ffcf40', i = 0.9) {
   c.root.traverse((o) => { if (o.isMesh && o !== c.faceMesh && o.material && o.material.emissive) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(color); o.material.emissiveIntensity = i; } });
@@ -96,53 +93,11 @@ export function buildSets(scene) {
   const S = {};
   const mkSet = (k) => { const g = new THREE.Group(); g.position.set(...OFF[k]); scene.add(g); S[k] = g; return g; };
 
-  // ---------------- POOR street (always night, raining) ----------------
-  const P = mkSet('poor');
-  P.add(ground(400, 400, '#20242e'));
-  { const rd = ground(400, 14, '#2b303b', 0.4); rd.position.set(0, 0.02, 3); P.add(rd); }
-  P.add(at(rbox(400, 0.4, 5, '#3d4250', 0.05), 0, 0.2, -5.5));
-  for (let x = -180; x < 180; x += 6) P.add(at(rbox(3, 0.05, 0.4, '#8a8f99', 0.02), x, 0.05, 3));
-  const pud = mat('#3e5f9e', { roughness: 0.02, metalness: 0.8, emissive: '#1d2c55', emissiveIntensity: 0.6 });
-  [[-12, 5], [7, 1], [22, 6], [-30, 2]].forEach(([x, z], i) => { const p = new THREE.Mesh(new THREE.CircleGeometry(1.6 + i * 0.3, 20), pud); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.04, z); p.scale.x = 1.8; P.add(p); });
-  const cols = ['#4b5868', '#5a5f73', '#3f4f5e', '#566070', '#4a4f63'];
-  const houses = [];
-  for (let i = -4; i <= 4; i++) {
-    const our = i === 0;
-    const h = house(our ? '#6d7f96' : cols[((i % 5) + 5) % 5], our ? '#4a3b3b' : '#2f3542', 12, 8, 10, { flat: our, door: '#3b2a20' });
-    h.position.set(i * 17, 0, -14); P.add(h); houses.push(h);
-    h.traverse((o) => { if (o.isMesh && o.material.emissive && o.material.color.getHexString() === '9fd8ff') { o.material = o.material.clone(); o.material.color.set('#2a3550'); o.material.emissive.set(i === 0 || i % 3 === 0 ? '#ffb65c' : '#121a2e'); o.material.emissiveIntensity = i === 0 || i % 3 === 0 ? 0.8 : 0.3; } });
-  }
-  // our roof: a little ledge + antenna
-  P.add(at(rbox(0.2, 3, 0.2, '#999', 0.05), 4, 10.2, -16));
-  const lamps = [];
-  for (let x = -60; x <= 60; x += 20) { const l = lampPost(); l.position.set(x + 8, 0, -5); P.add(l); const pl = new THREE.PointLight('#ffcf8a', 40, 18, 1.6); pl.position.set(x + 8, 8.3, -3.1); P.add(pl); const bulb = l.children[2]; lamps.push({ pl, bulb }); }
-  // the far-away golden tower glowing over the rich side
-  const farTower = goldTower(120); farTower.position.set(-170, 0, -260); farTower.scale.setScalar(1.2); P.add(farTower);
-  farTower.traverse((o) => { if (o.material) o.material.fog = false; });
-  const rain = makeRain(1600, [70, 40, 70]); P.add(rain);
-  S.poorLamps = lamps; S.rain = rain; S.farTower = farTower; S.ourHouse = houses[4];
+  buildPoor(mkSet('poor'), S, goldTower, lampPost, makeRain);
+  buildRich(mkSet('rich'), S, goldTower);
+  S.sky = citySky(); scene.add(S.sky);
 
-  // ---------------- RICH side (always noon) ----------------
-  const R = mkSet('rich');
-  R.add(ground(500, 500, '#7ed957'));
-  { const rd = ground(500, 14, '#f5e6b8', 0.5); rd.position.set(0, 0.02, 3); R.add(rd); }
-  for (let x = -200; x < 200; x += 8) R.add(at(rbox(4, 0.05, 0.4, '#ffd23f', 0.02), x, 0.05, 3));
-  const mans = [['#ffffff', '#e8b923'], ['#fff1d6', '#c9302c'], ['#f7f7ff', '#3a86ff'], ['#ffe9f0', '#e8b923']];
-  for (let i = -3; i <= 3; i++) { if (i === 0) continue; const [c, r] = mans[((i % 4) + 4) % 4]; const h = house(c, r, 20, 12, 14, { wins: [[-6, 8.5], [6, 8.5], [-6, 3.5], [6, 3.5]], door: '#c9a227' }); h.position.set(i * 30, 0, -22); R.add(h); }
-  for (let i = -6; i <= 6; i++) { const t = tree(0.8, rng(i + 50)); t.position.set(i * 15 + 7, 0, -8); R.add(t); }
-  // pool party
-  const pool = at(rbox(16, 0.3, 8, mat('#3fd0ff', { roughness: 0.05, metalness: 0.2, emissive: '#1aa6e0', emissiveIntensity: 0.35 }), 0.2), 0, 0.15, 14); R.add(pool);
-  R.add(at(rbox(17.4, 0.25, 9.4, '#ffffff', 0.1), 0, 0.1, 14));
-  for (const x of [-10, 10]) { R.add(at(rbox(2, 0.5, 5, '#ff8fab', 0.15), x, 0.8, 14)); R.add(at(rbox(0.2, 5, 0.2, '#ffffff', 0.05), x, 2.5, 18)); R.add(at(new THREE.Mesh(new THREE.ConeGeometry(3, 1.2, 8), mat(x < 0 ? '#ffd23f' : '#3a86ff')), x, 5.3, 18)); }
-  const tower = goldTower(80); tower.position.set(0, 0, -70); R.add(tower);
-  // gold gate + fence in front of the tower
   const gold = mat('#e8b923', { metalness: 0.6, roughness: 0.3 });
-  for (let x = -26; x <= 26; x += 1.3) R.add(at(rbox(0.35, 7, 0.35, gold, 0.05), x, 3.5, -52));
-  for (let x = -26; x <= 26; x += 1.3) R.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 4), gold), x, 7.4, -52));
-  R.add(at(rbox(52, 0.4, 0.4, gold, 0.05), 0, 6, -52)); R.add(at(rbox(52, 0.4, 0.4, gold, 0.05), 0, 1.2, -52));
-  const skyM = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 12), new THREE.MeshBasicMaterial({ color: '#7fd0ff', side: THREE.BackSide, fog: false })); R.add(skyM);
-  S.richTower = tower; S.richSky = skyM; S.pool = pool;
-
   // ---------------- HOME (tiny, candle-lit) ----------------
   const Hm = mkSet('home');
   Hm.add(ground(30, 30, '#5a4636'));
