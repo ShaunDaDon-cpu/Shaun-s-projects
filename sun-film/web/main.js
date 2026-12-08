@@ -1,3 +1,4 @@
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { THREE, seg, lerp, lerpV, easeIO, easeOut, easeIn, backOut, rng, noise1, rbox, mat, at, canvasTex, redraw, plane } from './core.js';
 import { OFF, buildSets, CAST, richCfg, poorCfg, skyPaint, mk, glowUp, halo, glowTex, jar, chainLinks, rainUpdate, drawMiaSun, drawPhoto, drawBill, textTex } from './sets.js';
 
@@ -20,9 +21,9 @@ scene.add(sun); scene.add(sun.target);
 const fill = new THREE.DirectionalLight('#cfe3ff', 0.6); scene.add(fill); scene.add(fill.target);
 
 let sets, TL;
-const ENV = { poor: { city: true, fog: ['#9aa3b5', 140, 950] }, rich: { city: true, fog: ['#d6ecff', 220, 1200] }, home: { bg: '#000000' }, desk: { bg: '#000000' }, tower: { bg: '#000000' } };
+const ENV = { poor: { city: true, fog: ['#5f6a80', 70, 560], env: 0.35 }, rich: { city: true, fog: ['#d6ecff', 240, 1300], env: 0.65 }, home: { bg: '#000000', env: 0.04 }, desk: { bg: '#000000', env: 0.3 }, tower: { bg: '#000000', env: 0.2 } };
 const SUNDIR = [-0.55, 1, 0.15];
-const L_NIGHT = { dir: SUNDIR, color: '#fff1cf', int: 3.0, hemi: 1.2, sky: '#aab4ca', ground: '#55555c', fill: 0.5, s: 40 };
+const L_NIGHT = { dir: SUNDIR, color: '#fff1cf', int: 3.0, hemi: 1.05, sky: '#8e9cbc', ground: '#3a3a42', fill: 0.4, s: 40 };
 const L_CITY = { dir: SUNDIR, color: '#fff1cf', int: 3.2, hemi: 1.25, sky: '#ffffff', ground: '#8a9a7a', fill: 0.3, s: 260, t: [-150, 0, -20] };
 const L_NOON = { dir: SUNDIR, color: '#fff1cf', int: 3.2, hemi: 1.5, sky: '#ffffff', ground: '#b9e08e', fill: 0.6, s: 40 };
 const L_CANDLE = { dir: [0.3, 1, 0.6], color: '#ffb36b', int: 0.35, hemi: 0.42, sky: '#6a5a8a', ground: '#2a1d14', fill: 0.15, s: 16 };
@@ -87,11 +88,11 @@ function defineShots() {
     build(g) { return {}; },
     update(t, s, c) {
       lampsUpdate(t, 0.6); OV.rain = 0;
-      const k = easeOut(seg(t, 0, c.d));
-      c.cam(lerpV([-150, 88, 215], [-150, 62, 135], k), lerpV([-150, 0, -60], [-150, 24, -70], k), 62);
+      const u = seg(t, 0, c.d), k = 1 - Math.pow(1 - u, 1.6);
+      c.cam(lerpV([-196, 9, 64], [-150, 118, 205], k), lerpV([-160, 22, -10], [-150, 8, -55], k), lerp(58, 60, k), lerp(-0.12, 0, k));
       const a = seg(t, 0.25, 0.6);
       OV.labels = [['RICH SIDE', W * 0.25, 470, '#ffd23f', a], ['OUR SIDE', W * 0.75, 470, '#c9d4ff', a]];
-      pushGlow([-300, 140, -78], 260, 0.7, '255,236,170');
+      pushGlow([-300, 220, -78], 260, 0.7, '255,236,170');
     },
     events: () => [[0, 'mus_A'], [0.0, 'hit_low'], [0.0, 'rain', { dur: 3.0, g: 0.35 }], [0.05, 'whoosh_big'], [0.3, 'splash_party']],
   });
@@ -123,7 +124,7 @@ function defineShots() {
     update(t, s, c) {
       s.ks.forEach((k, i) => { const x = -30 + ((t * (5 + i) + i * 11) % 60); k.place(x, 0, 1 + (i % 3) * 2.5, Math.PI / 2); k.run(t * 9 + i, { head: [0, 0, 0] }); k.face('happy'); });
       const k = easeIO(seg(t, 0, c.d));
-      c.cam(lerpV([30, 5, 24], [8, 24, 18], k), lerpV([0, 6, -10], [0, 95, -78], k), 52);
+      c.cam(lerpV([30, 5, 24], [8, 24, 18], k), lerpV([0, 6, -10], [0, 160, -78], k), 52);
     },
     events: () => [[0, 'whoosh_big'], [0.2, 'birds', { dur: 3 }], [0.3, 'kids_laugh']],
   });
@@ -136,7 +137,7 @@ function defineShots() {
       s.me.pose({ ...SIT, lArm: [-0.9, 0, 0.3], rArm: [-0.4, 0, -0.2], head: [-0.25, -0.15, 0], body: breathe(t) }); s.me.face('sad');
       s.mia.pose({ ...SIT, lArm: [-1.1, 0, 0.1], rArm: [-1.1, 0, -0.1], head: [-0.3, -0.25, 0.1], body: breathe(t + 1) }); s.mia.face('sad');
       const k = easeIO(seg(t, 0, c.d));
-      c.cam(lerpV([9, 8.5, 7.5], [7.5, 8, 6.5], k), [-300, 70, -78], 44);
+      c.cam(lerpV([9, 8.5, 7.5], [7.5, 8, 6.5], k), [-300, 120, -78], 46);
     },
     events: (w) => [[0, 'rain', { dur: 3.2 }], [w(3, 14) - 0.1, 'thunder_far']],
   });
@@ -274,7 +275,7 @@ function defineShots() {
       lampsUpdate(t, 0.5);
       s.me.pose({ rArm: [-1.9, 0, 0.1], lArm: [-0.2, 0, -0.1], head: [-0.15, 0.1, 0] }); s.me.face('fight');
       const zt = c.w(9, 16); const z = easeIO(seg(t, zt - 0.2, zt + 0.6));
-      c.cam(lerpV([6, 18, -10.5], [4.2, 17, -11.5], easeIO(seg(t, 0, zt))), lerpV([-30, 16, -30], [-300, 140, -78], z), lerp(50, 14, z));
+      c.cam(lerpV([6, 18, -10.5], [4.2, 17, -11.5], easeIO(seg(t, 0, zt))), lerpV([-30, 16, -30], [-300, 200, -78], z), lerp(50, 16, z));
     },
     events: (w) => [[0, 'rain', { dur: 3.3 }], [0, 'mus_B'], [w(9, 16) - 0.2, 'whoosh_big']],
   });
@@ -600,7 +601,7 @@ function defineShots() {
       OV.skyDark = 0.35 * dim + 0.65 * off;
       OV.bg = null;
       s.ks.forEach((k) => { k.pose({ head: [-0.5, 0, 0], lArm: [off > 0 ? -2.8 : 0, 0, 0], rArm: [off > 0 ? -2.8 : 0, 0, 0] }); k.face(off > 0 ? 'scared' : 'shocked'); });
-      c.cam(lerpV([0, 4, 34], [0, 3.5, 30], seg(t, 0, c.d)), [0, 55, -78], 56);
+      c.cam(lerpV([0, 4, 34], [0, 3.5, 30], seg(t, 0, c.d)), [0, 110, -78], 56);
       OV.black = 0.82 * off;
     },
     leave() { const twr = sets.richTower.userData; twr.sun.visible = twr.halo.visible = true; twr.sun.material.color.set('#fff6c2'); },
@@ -717,7 +718,7 @@ let skyKey = '', cloudK = -1;
 function envFor(k) {
   const e = ENV[k];
   const bg = (OV.bg && k === cur.shot.set) ? OV.bg : e.bg;
-  scene.background = e.city ? null : new THREE.Color(bg);
+  scene.background = e.city ? null : new THREE.Color(bg); scene.environmentIntensity = e.env ?? 0.3;
   scene.fog = e.fog ? new THREE.Fog((OV.fog && k === cur.shot.set) ? OV.fog : e.fog[0], e.fog[1], e.fog[2]) : null;
   for (const s of Object.keys(OFF)) sets[s].visible = s === k || (e.city && ENV[s].city);
   sets.sky.visible = !!e.city;
@@ -785,6 +786,7 @@ async function init() {
   document.fonts.add(await ff.load());
   TL = await (await fetch('/timeline.json')).json();
   WORDS = TL.lines.flatMap((l) => l.words);
+  { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
   sets = buildSets(scene);
   defineShots();
   S.forEach((s) => { const L = lineOf(s.line); s.start = s.startWord != null ? L.words[s.startWord][1] - 0.04 : L.shotStart; });

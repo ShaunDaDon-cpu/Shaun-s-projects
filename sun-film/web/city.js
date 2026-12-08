@@ -1,4 +1,5 @@
 import { THREE, rbox, mat, at, canvasTex, plane, rr, rng, Char } from './core.js';
+import { fancyCar, mansion, brickBlock, grassClump, massiveWall } from './city2.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // ---------------------------------------------------------------- utils
@@ -214,9 +215,9 @@ export function skyPaint(m, storm, dark) {
 export function buildPoor(P, S, goldTower, lampPost, makeRain) {
   const r = rng(404);
   const asphalt = tex(512, 512, (g, w, h) => { g.fillStyle = '#5c5f63'; g.fillRect(0, 0, w, h); const q = rng(3); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${q() < 0.5 ? 0 : 255},${q() < 0.5 ? 0 : 255},${q() < 0.5 ? 0 : 255},0.05)`; g.fillRect(q() * w, q() * h, 3, 3); } g.strokeStyle = 'rgba(20,20,20,0.6)'; g.lineWidth = 2; for (let i = 0; i < 14; i++) { g.beginPath(); let x = q() * w, y = q() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (q() - 0.5) * 60; y += (q() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); } g.fillStyle = 'rgba(30,30,30,0.7)'; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(q() * w, q() * h, 18 + q() * 16, 10 + q() * 8, q(), 0, 7); g.fill(); } }, [40, 40]);
-  const dirt = tex(256, 256, (g, w, h) => { g.fillStyle = '#7a7056'; g.fillRect(0, 0, w, h); const q = rng(8); for (let i = 0; i < 900; i++) { g.fillStyle = q() < 0.5 ? 'rgba(60,50,30,0.25)' : 'rgba(120,130,80,0.25)'; g.fillRect(q() * w, q() * h, 4, 4); } }, [60, 60]);
+  const dirt = tex(256, 256, (g, w, h) => { g.fillStyle = '#4f4a3c'; g.fillRect(0, 0, w, h); const q = rng(8); for (let i = 0; i < 900; i++) { g.fillStyle = q() < 0.5 ? 'rgba(60,50,30,0.25)' : 'rgba(120,130,80,0.25)'; g.fillRect(q() * w, q() * h, 4, 4); } }, [60, 60]);
   P.add(gnd(300, 420, new THREE.MeshStandardMaterial({ map: dirt, roughness: 1 })));
-  const road = gnd(300, 14, new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.6 })); road.position.set(0, 0.03, 3); P.add(road);
+  const road = gnd(300, 14, new THREE.MeshStandardMaterial({ map: asphalt, color: '#6a7488', roughness: 0.12, metalness: 0.45 })); road.position.set(0, 0.03, 3); P.add(road);
   for (const z of [-60, 60]) { const rd = gnd(300, 12, new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.6 })); rd.position.set(0, 0.03, z); P.add(rd); }
   P.add(at(rbox(300, 0.4, 5, M('#7c7a74'), 0.05), 0, 0.2, -5.5)); P.add(at(rbox(300, 0.4, 5, M('#7c7a74'), 0.05), 0, 0.2, 11.5));
   for (let x = -146; x < 146; x += 6) if (r() < 0.7) P.add(at(rbox(3, 0.05, 0.4, M('#c9c0a0'), 0.02), x, 0.06, 3));
@@ -224,9 +225,10 @@ export function buildPoor(P, S, goldTower, lampPost, makeRain) {
   for (let i = 0; i < 14; i++) { const p = new THREE.Mesh(new THREE.CircleGeometry(1.3 + r() * 1.4, 18), pud); p.rotation.x = -Math.PI / 2; p.position.set(-140 + r() * 280, 0.05, -2 + r() * 10); p.scale.x = 1.7; P.add(p); }
   // main street houses (z=-14 facing +z); ours at x=0 with a flat roof
   const houses = [];
-  for (let i = -8; i <= 8; i++) { const h = shack(rng(i + 90), { flat: i === 0, color: i === 0 ? '#8d9aa8' : null }); h.position.set(i * 17, 0, -14); P.add(h); houses.push(h); }
+  for (let i = -8; i <= 8; i++) { const h = i === 0 ? shack(rng(i + 90), { flat: true, color: '#8d9aa8' }) : brickBlock(rng(i + 90), Math.abs(i) <= 2 ? { stories: 1 } : {}); h.position.set(i * 17, 0, -14); P.add(h); houses.push(h); }
   // back rows (city depth)
-  for (const [z, ry] of [[-40, 0], [-80, Math.PI], [-100, 0], [40, Math.PI], [78, 0], [100, Math.PI], [-140, 0], [140, Math.PI]]) for (let x = -138; x <= 140; x += 19) { if (r() < 0.12) continue; const h = shack(rng(x * 7 + z), {}); h.position.set(x + (r() - 0.5) * 3, 0, z); h.rotation.y = ry + (r() - 0.5) * 0.1; P.add(h); }
+  for (const [z, ry] of [[-40, 0], [-80, Math.PI], [-100, 0], [40, Math.PI], [78, 0], [100, Math.PI], [-140, 0], [140, Math.PI]]) for (let x = -128; x <= 140; x += 19) { if (r() < 0.12) continue; const h = brickBlock(rng(x * 7 + z)); h.position.set(x + (r() - 0.5) * 3, 0, z); h.rotation.y = ry + (r() - 0.5) * 0.1; P.add(h); }
+  for (let i = 0; i < 260; i++) { const gc = grassClump(r); const zz = r() < 0.5 ? -9 + r() * 3 : 13 + r() * 12; gc.position.set(-140 + r() * 285, 0, r() < 0.8 ? zz : -30 + r() * 60); P.add(gc); }
   // trash everywhere
   for (let i = 0; i < 60; i++) { const tb = trashBag(r); tb.position.set(-145 + r() * 290, 0, r() < 0.6 ? -7.5 + r() * 1.5 : 10 + r() * 3); P.add(tb); }
   for (let i = 0; i < 18; i++) { const tc = trashCan(r() < 0.4); tc.position.set(-140 + r() * 280, tc.position.y, -7.2 + (r() < 0.5 ? 0 : 18)); P.add(tc); }
@@ -248,17 +250,12 @@ export function buildPoor(P, S, goldTower, lampPost, makeRain) {
   for (let x = -60; x <= 60; x += 20) { const l = lampPost(); l.position.set(x + 8, 0, -5); l.rotation.z = r() < 0.4 ? (r() - 0.5) * 0.12 : 0; l.userData.keep = true; P.add(l); const pl = new THREE.PointLight('#ffcf8a', 30, 16, 1.6); pl.position.set(x + 8, 8.3, -3.1); P.add(pl); lamps.push({ pl, bulb: l.children[2] }); }
   // fire barrel group w/ homeless people
   const fb = fireBarrel(); fb.position.set(-30, 0, 11); P.add(fb);
-  // the dividing line at local x=-150: gold stripe, low gold barrier, warning signs
-  const lineM = M('#ffcf33', { emissive: '#ffb000', emissiveIntensity: 0.7 });
-  P.add(at(rbox(1.6, 0.1, 420, lineM, 0.02), -150, 0.06, 0));
-  for (let z = -200; z <= 200; z += 2.2) if (Math.abs(z - 3) > 7) P.add(at(rbox(0.35, 3.2, 0.35, M('#c9a227', { metalness: 0.6, roughness: 0.3 }), 0.05), -148.5, 1.6, z));
-  P.add(at(rbox(0.3, 0.3, 420, M('#c9a227', { metalness: 0.6, roughness: 0.3 }), 0.05), -148.5, 3.0, 0));
-  const warn = canvasTex(512, 300, (g, w, h) => { g.fillStyle = '#ffd23f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#111'; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#111'; g.textAlign = 'center'; g.font = '900 54px "Luckiest Guy", Impact'; g.fillText('GOLDMAN SUN CO.', w / 2, 90); g.font = '900 40px "Luckiest Guy", Impact'; g.fillText('NO SUNLIGHT PAST', w / 2, 170); g.fillText('THIS LINE', w / 2, 225); });
-  for (const z of [-8, 14]) { const sp = plane(5, 3, warn); sp.position.set(-146, 5.5, z); sp.rotation.y = Math.PI / 2; P.add(sp); P.add(at(rbox(0.3, 4, 0.3, M('#444'), 0.05), -146, 2, z)); }
-  const gate = at(rbox(0.5, 0.5, 13, M('#e01e2b', { emissive: '#600', emissiveIntensity: 0.3 }), 0.1), -147.5, 2.6, 3); P.add(gate);
+  // the MASSIVE wall at local x=-150
+  const wall = massiveWall(60); wall.position.set(-150, 0, 0); P.add(wall);
   // storm clouds over the poor side
   const clouds = new THREE.Group(); clouds.userData.keep = true; const cm = new THREE.MeshStandardMaterial({ color: '#4a5060', roughness: 1, transparent: true, opacity: 1 });
-  for (let i = 0; i < 70; i++) { const c = rbox(30 + r() * 30, 8 + r() * 8, 30 + r() * 30, cm, 4); c.position.set(-122 + r() * 285, 98 + r() * 14, -210 + r() * 420); c.castShadow = true; c.receiveShadow = false; clouds.add(c); }
+  const deck = rbox(300, 3, 440, cm, 1); deck.position.set(4, 61.5, 0); deck.castShadow = true; clouds.add(deck);
+  for (let i = 0; i < 80; i++) { const sx = 26 + r() * 30; const c = rbox(sx, 8 + r() * 10, 26 + r() * 30, cm, 4); c.position.set(-146 + sx / 2 + r() * (290 - sx), 66 + r() * 10, -210 + r() * 420); c.castShadow = true; c.receiveShadow = false; clouds.add(c); }
   P.add(clouds);
   const rain = makeRain(1800, [80, 45, 80]); rain.userData.keep = true; P.add(rain);
   // background homeless NPCs (static)
@@ -282,7 +279,7 @@ export function buildRich(R, S, goldTower) {
   for (const z of [3, -60, 60]) { const rd = gnd(300, 14, roadM); rd.position.set(0, 0.03, z); R.add(rd); for (let x = -146; x < 146; x += 8) R.add(at(rbox(4, 0.05, 0.4, M('#ffd23f'), 0.02), x, 0.06, z)); }
   for (const z of [-5.5, 11.5]) R.add(at(rbox(300, 0.4, 5, M('#f2efe8'), 0.05), 0, 0.2, z));
   // the tower in the middle with a plaza
-  const tower = goldTower(120); tower.position.set(0, 0, -78); R.add(tower);
+  const tower = goldTower(200); tower.position.set(0, 0, -78); R.add(tower);
   R.add(at(new THREE.Mesh(new THREE.CylinderGeometry(30, 30, 0.3, 48), M('#f5ecd2', { roughness: 0.6 })), 0, 0.15, -78));
   const fount = new THREE.Group(); fount.add(at(new THREE.Mesh(new THREE.CylinderGeometry(5, 5.5, 1.2, 32), M('#ffffff')), 0, 0.6, 0)); fount.add(at(new THREE.Mesh(new THREE.CircleGeometry(4.6, 32), M('#3fd0ff', { emissive: '#1aa6e0', emissiveIntensity: 0.4 })), 0, 1.22, 0, -Math.PI / 2)); fount.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 3.5, 12), M('#c9a227', { metalness: 0.7, roughness: 0.3 })), 0, 2.5, 0)); fount.position.set(0, 0, -40); R.add(fount);
   // gold gate + fence (z=-52)
@@ -290,18 +287,18 @@ export function buildRich(R, S, goldTower) {
   for (let x = -26; x <= 26; x += 1.3) { R.add(at(rbox(0.35, 7, 0.35, gold, 0.05), x, 3.5, -52)); R.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 4), gold), x, 7.4, -52)); }
   R.add(at(rbox(52, 0.4, 0.4, gold, 0.05), 0, 6, -52)); R.add(at(rbox(52, 0.4, 0.4, gold, 0.05), 0, 1.2, -52));
   // modern houses along the main street + around the tower
-  for (let x = -136; x <= 140; x += 30) { if (Math.abs(x) < 28) continue; const h = modernHouse(rng(x + 7)); h.position.set(x, 0, -24); R.add(h); }
-  for (const [z, ry] of [[-110, 0], [-150, Math.PI], [40, Math.PI], [80, 0], [118, Math.PI], [-190, 0]]) for (let x = -130; x <= 140; x += 32) { if (z < -90 && z > -160 && Math.abs(x) < 34) continue; const h = modernHouse(rng(x * 3 + z)); h.position.set(x + (r() - 0.5) * 4, 0, z); h.rotation.y = ry; R.add(h); }
-  for (let x = -140; x <= 140; x += 15) { if (Math.abs(x) < 20) continue; const p = palm(r); p.position.set(x + 3, 0, -9); R.add(p); }
-  for (let x = -130; x <= 140; x += 22) { const p = palm(r); p.position.set(x, 0, 16); R.add(p); }
+  for (let x = -126; x <= 120; x += 32) { if (Math.abs(x) < 30) continue; const h = mansion(rng(x + 7)); h.position.set(x, 0, -24); R.add(h); }
+  for (const [z, ry] of [[-110, 0], [-150, Math.PI], [40, Math.PI], [80, 0], [118, Math.PI], [-190, 0]]) for (let x = -130; x <= 118; x += 32) { if (z < -90 && z > -160 && Math.abs(x) < 34) continue; const h = mansion(rng(x * 3 + z)); h.position.set(x + (r() - 0.5) * 4, 0, z); h.rotation.y = ry; R.add(h); }
+  for (let x = -140; x <= 130; x += 15) { if (Math.abs(x) < 20) continue; const p = palm(r); p.position.set(x + 3, 0, -9); R.add(p); }
+  for (let x = -130; x <= 130; x += 22) { const p = palm(r); p.position.set(x, 0, 16); R.add(p); }
   // pool party in front of the plaza
   R.add(at(rbox(16, 0.3, 8, M('#3fd0ff', { roughness: 0.05, metalness: 0.2, emissive: '#1aa6e0', emissiveIntensity: 0.35 }), 0.2), 0, 0.15, 14)); R.add(at(rbox(17.4, 0.25, 9.4, M('#ffffff'), 0.1), 0, 0.1, 14));
   for (const x of [-10, 10]) { R.add(at(rbox(2, 0.5, 5, M('#ff8fab'), 0.15), x, 0.8, 14)); R.add(at(rbox(0.2, 5, 0.2, M('#ffffff'), 0.05), x, 2.5, 18)); R.add(at(new THREE.Mesh(new THREE.ConeGeometry(3, 1.2, 8), M(x < 0 ? '#ffd23f' : '#3a86ff')), x, 5.3, 18)); }
   // fancy cars
   const carCols = ['#c1121f', '#111111', '#f5f5f5', '#ffcf33', '#1f3a93', '#0b3d2e'];
-  for (let x = -130; x <= 140; x += 19) { if (Math.abs(x) < 12) continue; const kind = r(); const c = kind < 0.6 ? sportsCar(carCols[Math.floor(r() * carCols.length)], r() < 0.5 ? '#ffcf33' : '#d9dde3') : suv(r() < 0.5 ? '#111111' : '#f5f5f5'); c.position.set(x, 0, r() < 0.5 ? -1 : 7); c.rotation.y = Math.PI / 2 * (r() < 0.5 ? 1 : -1); R.add(c); }
-  const hero = sportsCar('#ffcf33', '#111'); hero.position.set(-8, 0, 7.5); hero.rotation.y = 0.5; R.add(hero);
-  const limo = suv('#0d0d0d'); limo.scale.set(1, 1, 1.6); limo.position.set(14, 0, -1); limo.rotation.y = -Math.PI / 2; R.add(limo);
+  for (let x = -130; x <= 130; x += 19) { if (Math.abs(x) < 12) continue; const kind = r(); const c = kind < 0.4 ? fancyCar('lambo', carCols[Math.floor(r() * carCols.length)], r() < 0.5 ? '#ffcf33' : '#d0d4da') : kind < 0.75 ? fancyCar('bentley', ['#9aa7b4', '#111111', '#f5f5f5', '#6b0f1a'][Math.floor(r() * 4)], '#e0b070') : fancyCar('suv', r() < 0.5 ? '#111111' : '#e8e8ea'); c.position.set(x, 0, r() < 0.5 ? -1 : 7); c.rotation.y = Math.PI / 2 * (r() < 0.5 ? 1 : -1); R.add(c); }
+  const hero = fancyCar('lambo', '#ff7a1a', '#d0d4da'); hero.position.set(-8, 0, 7.5); hero.rotation.y = 0.5; R.add(hero);
+  const limo = fancyCar('bentley', '#9aa7b4', '#e0b070'); limo.position.set(14, 0, -1); limo.rotation.y = -Math.PI / 2; R.add(limo);
   // rich NPCs (suits, dresses, gold)
   const people = [
     npc(richCfg(101), -16, -6.5, 0.3, 'phone', 'smug'), npc(richCfg(102), -13.5, -6.2, -0.5, 'talk', 'happy'), npc(richCfg(103), 22, -6.8, 0, 'lean', 'smug'),
