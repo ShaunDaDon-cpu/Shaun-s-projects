@@ -200,7 +200,7 @@ function defineShots() {
     line: 6, set: 'desk', light: L_DESK,
     build(g) {
       sets.deskTop.material.color.set('#a87850');
-      const tex = canvasTex(512, 512, () => {}); const p = plane(6, 6, tex); p.rotation.x = -Math.PI / 2; p.rotation.z = -0.05; g.add(p);
+      const tex = canvasTex(512, 512, () => {}); const p = plane(6, 6, tex); p.rotation.x = -Math.PI / 2; p.rotation.z = -0.05; p.position.y = 0.04; p.material.polygonOffset = true; p.material.polygonOffsetFactor = -2; p.material.polygonOffsetUnits = -2; g.add(p);
       const cr = new THREE.Group(); cr.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.2, 10), mat('#8a4fff')), 0, 1.1, 0)); cr.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 10), mat('#6a2fdf')), 0, -0.2, 0, Math.PI)); g.add(cr);
       const hand = at(rbox(0.9, 0.5, 0.9, '#f3c9a0', 0.2), 0, 0, 0); g.add(hand);
       return { tex, cr, hand };
