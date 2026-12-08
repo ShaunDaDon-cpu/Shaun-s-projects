@@ -173,6 +173,22 @@ export function buildSets(scene) {
   const plq = textTex(512, 160, '#c9a227', [['PURCHASED, 1952', 60, '#5a3d00', 0.55]], { r: 20, border: '#7a5200', bw: 12 });
   const pq = plane(1.6, 0.5, plq); pq.position.set(1.3, 1.2, 2.42); throne.add(pq);
   const roomL = new THREE.PointLight('#ffd27a', 300, 60, 1.2); roomL.position.set(0, 9, -3); SR.add(roomL);
+  // front wall with big double doors (z=+20)
+  for (const [x, w] of [[-12, 16], [12, 16]]) SR.add(at(rbox(w, 22, 0.8, wallG, 0.02), x, 11, 20));
+  SR.add(at(rbox(8, 10, 0.8, wallG, 0.02), 0, 17, 20));
+  SR.add(at(rbox(9.2, 0.8, 1.2, gold, 0.1), 0, 12.2, 20)); for (const x of [-4.4, 4.4]) SR.add(at(rbox(0.8, 12, 1.2, gold, 0.1), x, 6, 20));
+  const doors = [];
+  for (const sgn of [-1, 1]) { const pv = new THREE.Group(); pv.position.set(sgn * 4, 0, 20); SR.add(pv); const leaf = at(rbox(4, 11.6, 0.5, mat('#7a4a1e', { roughness: 0.6 }), 0.08), -sgn * 2, 5.8, 0); pv.add(leaf); for (const y of [3.5, 8.5]) pv.add(at(rbox(3, 3.6, 0.6, mat('#c9a227', { metalness: 0.7, roughness: 0.3 }), 0.1), -sgn * 2, y, 0)); pv.add(at(rbox(0.3, 1.2, 0.8, gold, 0.1), -sgn * 3.5, 5.8, 0)); doors.push({ pv, sgn }); }
+  S.sunDoors = doors;
+  // lit marble hallway behind the doors
+  const hallW = mat('#e8d6a8', { emissive: '#7a5a20', emissiveIntensity: 0.25, roughness: 0.5 });
+  SR.add(at(rbox(14, 0.4, 40, mat('#d9c9a0', { roughness: 0.15, metalness: 0.2 }), 0.02), 0, -0.1, 40));
+  SR.add(at(rbox(14, 0.4, 40, hallW, 0.02), 0, 14, 40));
+  for (const x of [-7, 7]) SR.add(at(rbox(0.6, 14, 40, hallW, 0.02), x, 7, 40));
+  SR.add(at(rbox(14, 14, 0.6, hallW, 0.02), 0, 7, 60));
+  SR.add(at(rbox(4, 0.05, 36, mat('#8a1020', { roughness: 0.9 }), 0.02), 0, 0.15, 40));
+  for (const z of [26, 36, 46, 56]) { SR.add(at(rbox(3, 0.3, 1.2, mat('#fff4d0', { emissive: '#ffe6a0', emissiveIntensity: 1.5 }), 0.05), 0, 13.7, z)); for (const x of [-6.6, 6.6]) SR.add(at(rbox(0.3, 6, 3, gold, 0.05), x, 7, z)); }
+  const hl = new THREE.PointLight('#ffd890', 60, 50, 1.5); hl.position.set(0, 11, 38); SR.add(hl);
   // alarm beacons
   const alarm = [];
   for (const x of [-12, 12]) { const b = at(rbox(1.2, 1.2, 1.2, mat('#ff2020', { emissive: '#ff0000', emissiveIntensity: 0 }), 0.3), x, 18, -10); SR.add(b); const pl = new THREE.PointLight('#ff2020', 0, 40, 1.3); pl.position.set(x, 16, -8); SR.add(pl); alarm.push({ b, pl }); }

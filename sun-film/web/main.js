@@ -59,7 +59,7 @@ const mixL = (a, b, k) => { const o = {}; for (const key of Object.keys(b)) { co
 const col = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, k))).getHexString();
 
 let OV;
-function resetOV() { OV = { flash: 0, flashCol: '255,255,255', black: 0, tint: null, tintA: 0, glows: [], split: null, bg: null, fog: null, rain: 1, rainSpeed: 38, lamps: 1, letter: 0, wobble: 0, title: null, nightAll: null, storm: 1, skyDark: 0, clouds: 1, labels: null }; }
+function resetOV() { OV = { flash: 0, flashCol: '255,255,255', black: 0, tint: null, tintA: 0, glows: [], split: null, bg: null, fog: null, rain: 1, rainSpeed: 38, lamps: 1, letter: 0, wobble: 0, title: null, nightAll: null, doors: 0, storm: 1, skyDark: 0, clouds: 1, labels: null }; }
 
 // poses
 const SIT = { lLeg: [-1.57, 0, 0], rLeg: [-1.57, 0, 0] };
@@ -525,9 +525,9 @@ function defineShots() {
       s.kid.pose({ ...SIT, lArm: [-0.3, 0, 0.35], rArm: [-0.3, 0, -0.35], head: [-0.1, 0, 0] }); s.kid.face('scared');
       const bt = c.w(21, 7) - 0.15, k = easeOut(seg(t, bt, bt + 0.7));
       s.me.place(200.5, 0, -0.5, lerp(Math.PI, 0, easeOut(seg(t, 0.2, 0.6)))); s.me.pose({ head: [0, 0, 0] }); s.me.face('scared');
-      s.gm.place(200, 0, lerp(26, 9, k), Math.PI); s.gm.walk(t * 9, k < 1 ? 0.8 : 0); s.gm.face('angry');
-      s.g1.place(196.5, 0, lerp(28, 11, k), Math.PI); s.g1.run(t * 12 + 1); s.g1.face('angry');
-      s.g2.place(203.5, 0, lerp(28, 11, k), Math.PI); s.g2.run(t * 12 + 2); s.g2.face('angry');
+      OV.doors = easeOut(seg(t, bt - 0.05, bt + 0.25)); s.gm.place(200, 0, lerp(23, 9, k), Math.PI); s.gm.walk(t * 9, k < 1 ? 0.8 : 0); s.gm.face('angry');
+      s.g1.place(197.5, 0, lerp(25, 11, k), Math.PI); s.g1.run(t * 12 + 1); s.g1.face('angry');
+      s.g2.place(202.5, 0, lerp(25, 11, k), Math.PI); s.g2.run(t * 12 + 2); s.g2.face('angry');
       if (k >= 1) { s.g1.pose({}); s.g2.pose({}); }
       c.cam(add3(lerpV([194, 7, -10], [195, 7.5, -11], seg(t, 0, c.d)), shake(t, 0.08)), [201, 4.5, 6], 52);
       OV.tint = '#ff0000'; OV.tintA = 0.12 + 0.1 * Math.sin(t * 10);
@@ -540,7 +540,7 @@ function defineShots() {
     build(g) { const gm = mk(CAST.goldman); gm.place(200, 0, 9, Math.PI); g.add(gm.root); const g1 = mk(CAST.guard); g1.place(196.5, 0, 11, Math.PI); g.add(g1.root); return { gm, g1 }; },
     update(t, s, c) {
       alarmUpdate(t, true);
-      s.gm.pose({ rArm: [-1.6, 0, 0.15], head: [0.05, 0, 0] }); s.gm.face('angry'); s.g1.pose({ lArm: [-0.4, 0, 0.5], rArm: [-0.4, 0, -0.5] }); s.g1.face('angry');
+      OV.doors = 1; s.gm.pose({ rArm: [-1.6, 0, 0.15], head: [0.05, 0, 0] }); s.gm.face('angry'); s.g1.pose({ lArm: [-0.4, 0, 0.5], rArm: [-0.4, 0, -0.5] }); s.g1.face('angry');
       c.cam(lerpV([198.8, 5.2, 0.8], [199.0, 5.3, 1.8], easeOut(seg(t, 0, c.d))), [200, 5.8, 9], 40, -0.08);
       OV.tint = '#ff0000'; OV.tintA = 0.12 + 0.1 * Math.sin(t * 10);
     },
@@ -559,7 +559,7 @@ function defineShots() {
       alarmUpdate(t, true);
       s.me.pose({ rArm: [-0.4, 0, 0.1] }); s.me.face('fight');
       const bt = c.w(22, 4) - 0.05, k = seg(t, 0.15, bt);
-      s.j.visible = t < bt; s.j.position.set(201.2, lerp(2.6, 0.6, easeIn(k)), -1.3); s.j.rotation.set(k * 3, 0, k * 2);
+      OV.doors = 1; s.j.visible = t < bt; s.j.position.set(201.2, lerp(2.6, 0.6, easeIn(k)), -1.3); s.j.rotation.set(k * 3, 0, k * 2);
       const r = rng(5);
       s.shards.forEach((sh, i) => { const a = r() * 6.28, sp = 2 + r() * 3, q = Math.max(0, t - bt); sh.visible = t > bt; sh.position.set(201.2 + Math.cos(a) * sp * q, Math.max(0.1, 0.4 + 4 * q - 12 * q * q), -1.3 + Math.sin(a) * sp * q); sh.rotation.set(q * 9, q * 7 + i, 0); });
       c.cam(lerpV([202.5, 1.4, -4.6], [202.2, 1.2, -4.3], seg(t, 0, c.d)), [201.0, 1.4, -1.3], 50);
@@ -577,7 +577,7 @@ function defineShots() {
     },
     update(t, s, c) {
       alarmUpdate(t, true);
-      const bt = c.w(22, 6) + 0.15, q = Math.max(0, t - bt);
+      OV.doors = 1; const bt = c.w(22, 6) + 0.15, q = Math.max(0, t - bt);
       s.me.pose({ lArm: [-1.5 - (t < bt ? 0.3 * Math.sin(t * 30) : -0.8), 0, -0.3], rArm: [-1.5 - (t < bt ? 0.3 * Math.sin(t * 30 + 1) : -0.8), 0, 0.3], body: [t < bt ? -0.25 : 0.1, 0, 0] }); s.me.face('fight');
       s.ch.children.forEach((l, i) => { if (t > bt) { const a = i * 1.7; l.position.set(l.userData.bx ?? (l.userData.bx = l.position.x), 0, 0); l.position.set(l.userData.bx + Math.cos(a) * q * 6, 3.2 + 5 * q - 14 * q * q, -5.3 + Math.sin(a) * q * 6); } });
       s.kid.pose({ ...SIT, lArm: [t > bt ? -2.6 : -0.3, 0, 0.35], rArm: [-0.3, 0, -0.35], head: [-0.1, 0, 0] }); s.kid.face(t > bt + 0.2 ? 'shocked' : 'scared');
@@ -731,6 +731,7 @@ function sceneFx(k, gt) {
   if (k === 'poor' || k === 'rich') { const fb = sets.fireBarrel.userData; const f = 0.8 + 0.2 * noise1(gt * 11, 4); fb.f.scale.set(1, f, 1); fb.pl.intensity = 25 * f; }
   if (k === 'rich') sets.rain.visible = false;
   if (k === 'poor') { sets.rain.visible = OV.rain > 0.02; sets.rain.material.opacity = 0.45 * OV.rain; const cp = camera.position; rainUpdate(sets.rain, gt, [cp.x - OFF.poor[0], Math.max(0, cp.y - 15), cp.z - OFF.poor[2] - 20], OV.rainSpeed); }
+  if (k === 'tower' && sets.sunDoors) sets.sunDoors.forEach(({ pv, sgn }) => { pv.rotation.y = sgn * 1.9 * OV.doors; });
   if (k === 'home') {
     redraw(sets.winTex, (g, w, h) => { g.fillStyle = '#0d1630'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(150,180,255,0.55)'; g.lineWidth = 2; const r = rng(3); for (let i = 0; i < 60; i++) { const x = r() * w, y = ((gt * 300 + r() * h * 3) % (h + 60)) - 30; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + 26); g.stroke(); } });
     const f = 0.85 + 0.15 * noise1(gt * 9, 2); sets.candle.light.intensity = 30 * f; sets.candle.flame.scale.set(1, 1.8 * f, 1); sets.candle.halo.scale.setScalar(2.5 * f);

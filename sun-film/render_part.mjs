@@ -8,7 +8,7 @@ const b = await launch(); const p0 = await b.newPage(); await p0.goto(url); awai
 const { TOTAL, SHOTS, EVENTS } = await p0.evaluate(() => ({ TOTAL: window.TOTAL, SHOTS: window.SHOTS, EVENTS: window.EVENTS }));
 fs.writeFileSync(out + '/events.json', JSON.stringify(EVENTS)); fs.writeFileSync(out + '/shots.json', JSON.stringify(SHOTS)); await b.close();
 const all = Math.ceil(TOTAL * FPS); const todo = [];
-for (let i = 0; i < all; i++) { const t = i / FPS; const s = SHOTS.filter((x) => t >= x.start).pop() || SHOTS[0]; if (s.set === 'poor' || s.set === 'rich') todo.push(i); }
+for (let i = 0; i < all; i++) { const t = i / FPS; const s = SHOTS.filter((x) => t >= x.start).pop() || SHOTS[0]; const T0 = +process.env.T0, T1 = +process.env.T1; if (T0 >= 0 ? (t >= T0 && t < T1) : (s.set === 'poor' || s.set === 'rich')) todo.push(i); }
 console.log('frames total', all, 'to render', todo.length); fs.writeFileSync(out + '/total.txt', String(all));
 async function worker(w) {
   const bw = await launch(); const p = await bw.newPage(); await p.goto(url); await p.waitForFunction(() => window.READY, null, { timeout: 120000 });
