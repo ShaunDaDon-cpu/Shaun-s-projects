@@ -681,7 +681,7 @@ function defineShots() {
 // ======================================================================
 const HI = { SUN: '#ffd23f', SUNLIGHT: '#ffd23f', SUNRISE: '#ffb347', NOON: '#ffd23f', DARK: '#7a8cff', MIA: '#ff8fd0', PURPLE: '#b57bff', FACE: '#b57bff', GOLDMAN: '#ffc400', "GOLDMAN'S": '#ffc400', "GOLDMANS'": '#ffc400', TOWER: '#ffc400', JAR: '#9fe8ff', KID: '#fff1a8', CHAINED: '#c0c6cc', GOLDEN: '#ffc400', MELTING: '#ff8a1a', BABY: '#fff1a8', GLOWED: '#fff1a8', '1952': '#ffc400', HIM: '#ff5a5a', CRY: '#8fe0ff', RAINS: '#8fe0ff', RAINING: '#8fe0ff', ALARMS: '#ff3b3b', PRODUCT: '#ff3b3b', CHAIN: '#c0c6cc', BLACK: '#8a8a8a', RIGHT: '#ff8fd0', GLOWING: '#fff1a8', HOODIE: '#b57bff', SMILE: '#ffd23f', BILL: '#ff5a5a', LOOKED: '#ffffff', SEVEN: '#ff8fd0', ONCE: '#ff8fd0', HOTTER: '#ff8a1a', 'NINETY-NINE': '#ffc400', MIDNIGHT: '#7a8cff' };
 let WORDS = [];
-function drawCaption(gt) {
+function drawCaption(gt) { if (window.NOCAP) return;
   let wd = null;
   for (let i = 0; i < WORDS.length; i++) { const w = WORDS[i]; const next = WORDS[i + 1]; const end = next && next[1] - w[2] < 0.6 ? next[1] : w[2] + 0.35; if (gt >= w[1] - 0.03 && gt < end) { wd = w; break; } }
   if (!wd) return;
@@ -775,7 +775,7 @@ function renderAt(gt) {
   const vg = cg.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, H * 0.72);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.34)'); cg.fillStyle = vg; cg.fillRect(0, 0, W, H);
   if (OV.flash > 0) { cg.fillStyle = `rgba(${OV.flashCol},${Math.min(1, OV.flash)})`; cg.fillRect(0, 0, W, H); }
-  if (OV.labels) OV.labels.forEach(([txt, x, y, fc, a]) => { cg.save(); cg.globalAlpha = a; cg.font = '86px "Luckiest Guy"'; cg.textAlign = 'center'; cg.lineJoin = 'round'; cg.lineWidth = 18; cg.strokeStyle = '#000'; cg.strokeText(txt, x, y); cg.fillStyle = fc; cg.fillText(txt, x, y); cg.restore(); });
+  if (OV.labels && !window.NOCAP) OV.labels.forEach(([txt, x, y, fc, a]) => { cg.save(); cg.globalAlpha = a; cg.font = '86px "Luckiest Guy"'; cg.textAlign = 'center'; cg.lineJoin = 'round'; cg.lineWidth = 18; cg.strokeStyle = '#000'; cg.strokeText(txt, x, y); cg.fillStyle = fc; cg.fillText(txt, x, y); cg.restore(); });
   if (OV.title) { cg.save(); cg.globalAlpha = OV.title.a; cg.font = '72px "Luckiest Guy"'; cg.textAlign = 'center'; cg.lineJoin = 'round'; cg.lineWidth = 16; cg.strokeStyle = '#000'; cg.strokeText(OV.title.txt, W / 2, 260); cg.fillStyle = '#9fb8ff'; cg.fillText(OV.title.txt, W / 2, 260); cg.restore(); }
   if (OV.black > 0) { cg.fillStyle = `rgba(0,0,0,${Math.min(1, OV.black)})`; cg.fillRect(0, 0, W, H); }
   drawCaption(gt);
