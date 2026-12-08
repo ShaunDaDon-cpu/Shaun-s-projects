@@ -122,6 +122,39 @@ export function buildSets(scene) {
   // bucket for the leak
   const bucket = new THREE.Group(); bucket.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.7, 1.4, 16, 1, true), mat('#8d99ae', { side: THREE.DoubleSide, metalness: 0.4 })), 0, 0.7, 0)); bucket.add(at(new THREE.Mesh(new THREE.CircleGeometry(0.75, 16), mat('#5a7bbf', { roughness: 0.05 })), 0, 0.9, 0, -Math.PI / 2)); bucket.position.set(-5, 0, 3); Hm.add(bucket);
   Hm.add(at(rbox(3, 0.1, 3, '#2a3240', 0.02), -5, 13.9, 3));
+  // kitchen along the back wall (behind mom)
+  const paper = canvasTex(256, 256, (g) => { g.fillStyle = '#8a6a4a'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#7a5c3e'; for (let x = 0; x < 256; x += 32) g.fillRect(x, 0, 12, 256); g.fillStyle = 'rgba(40,30,20,0.25)'; g.fillRect(40, 150, 90, 60); });
+  paper.wrapS = paper.wrapT = THREE.RepeatWrapping; paper.repeat.set(3, 1.5);
+  const pw = plane(14.6, 14, paper, { roughness: 0.9 }); pw.position.set(-4.7, 7, -7.72); Hm.add(pw);
+  const cab = mat('#6b7f5a', { roughness: 0.7 }), ktop = mat('#cfc6b2', { roughness: 0.4 });
+  Hm.add(at(rbox(8, 3.6, 2.4, cab, 0.06), -6.5, 1.8, -6.6)); Hm.add(at(rbox(8.4, 0.3, 2.6, ktop, 0.04), -6.5, 3.75, -6.6));
+  for (const x of [-9.5, -7.5, -5.5, -3.5]) { Hm.add(at(rbox(1.8, 3, 0.1, mat('#7d9268'), 0.04), x, 1.9, -5.38)); Hm.add(at(rbox(0.5, 0.15, 0.15, '#c9b37a', 0.03), x + 0.5, 3, -5.3)); }
+  Hm.add(at(rbox(7, 3, 1.4, cab, 0.06), -6.5, 10, -7.1));
+  for (const x of [-8.6, -6.5, -4.4]) Hm.add(at(rbox(1.9, 2.6, 0.1, mat('#7d9268'), 0.04), x, 10, -6.35));
+  // stove + pot
+  Hm.add(at(rbox(3, 3.6, 2.4, '#e4e0d6', 0.1), -1, 1.8, -6.6)); Hm.add(at(rbox(2.6, 1.4, 0.1, '#2a2a2a', 0.05), -1, 2, -5.38));
+  Hm.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.6, 0.9, 16), mat('#8d99ae', { metalness: 0.6, roughness: 0.3 })), -1.4, 4.1, -6.6));
+  // open shelf with jars
+  Hm.add(at(rbox(5, 0.25, 1, mat('#8a5a35'), 0.03), -6.5, 6.6, -7.3));
+  for (let i = 0; i < 6; i++) Hm.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.8, 12), mat(['#c27a3a', '#d9c07a', '#9a4a3a', '#e8e0c8', '#7a8a4a', '#c9a060'][i], { roughness: 0.3 })), -8.6 + i * 0.85, 7.15, -7.3));
+  // framed family photo + calendar
+  Hm.add(at(rbox(2.2, 1.8, 0.15, '#3a2a1a', 0.03), -1, 8.6, -7.6)); Hm.add(at(rbox(1.8, 1.4, 0.05, '#d6c3a0', 0.01), -1, 8.6, -7.5));
+  // bare hanging bulb
+  Hm.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 4, 6), mat('#222')), -4, 12, -3));
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffd27a', toneMapped: false })); bulb.position.set(-4, 9.9, -3); Hm.add(bulb);
+  const bh = halo(2.2); bh.position.copy(bulb.position); Hm.add(bh);
+  const bulbL = new THREE.PointLight('#ffc070', 22, 18, 1.4); bulbL.position.set(-4, 9.6, -3.5); Hm.add(bulbL);
+  // front wall (behind the camera in most shots): door, coats, poster, lamp
+  const fw = plane(24, 14, paper.clone(), { roughness: 0.9, side: THREE.DoubleSide }); fw.position.set(0, 7, 11); fw.rotation.y = Math.PI; Hm.add(fw);
+  Hm.add(at(rbox(4.4, 9, 0.4, mat('#5a3a22', { roughness: 0.7 }), 0.05), 4, 4.5, 10.8)); Hm.add(at(rbox(3.6, 8.4, 0.3, mat('#7a4e2c'), 0.05), 4, 4.3, 10.6));
+  Hm.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), mat('#c9a227', { metalness: 0.7, roughness: 0.3 })), 5.3, 4.3, 10.35));
+  Hm.add(at(rbox(4, 0.3, 0.3, mat('#5a3a22'), 0.03), -2.5, 7.5, 10.7));
+  for (const [x, c] of [[-3.8, '#7a2e2e'], [-2.4, '#2e4a6a'], [-1.2, '#5a5a3a']]) Hm.add(at(rbox(1.2, 3.4, 0.5, mat(c, { roughness: 0.9 }), 0.2), x, 5.8, 10.4));
+  const post = canvasTex(256, 340, (g) => drawMiaSun(g, 256, 340, 1)); const pp = plane(3, 4, post); pp.position.set(-7, 8, 10.85); pp.rotation.y = Math.PI; Hm.add(pp);
+  Hm.add(at(rbox(2.4, 4, 2, mat('#6a4a30'), 0.05), 8.5, 2, 9.6));
+  const lamp2 = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffcf8a', toneMapped: false })); lamp2.position.set(8.5, 5, 9.6); Hm.add(lamp2);
+  Hm.add(at(rbox(0.15, 1, 0.15, '#333', 0.02), 8.5, 4.3, 9.6));
+  const l2 = new THREE.PointLight('#ffb870', 16, 16, 1.4); l2.position.set(8.5, 5.5, 8.5); Hm.add(l2);
   S.winTex = winTex; S.candle = { flame, light: candleL, halo: fh }; S.bucket = bucket;
 
   // ---------------- DESK (close-up props) ----------------
