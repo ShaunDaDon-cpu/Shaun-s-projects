@@ -1,3 +1,6 @@
 node_modules
 they-own-the-sun.mp4
 they-own-the-sun-60fps.mp4
+audio/vo_user/
+voice_user.wav
+they-own-the-sun-myvoice*.mp4
