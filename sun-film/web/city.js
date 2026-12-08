@@ -194,18 +194,19 @@ export function citySky() {
   m.userData.keep = true; skyPaint(m, 1, 0); return m;
 }
 // storm: 1 = poor side stormy, 0 = clear everywhere. dark: 0..1 darkens rich side (blackout)
-export function skyPaint(m, storm, dark) {
+export function skyPaint(m, storm, dark, all = false) {
   const p = m.geometry.attributes.position, c = m.geometry.attributes.color; const v = new THREE.Vector3(), col = new THREE.Color();
   const top = new THREE.Color('#3f9bff'), hor = new THREE.Color('#bfe6ff'), gold = new THREE.Color('#ffe2a0');
-  const sTop = new THREE.Color('#3b4254'), sHor = new THREE.Color('#7d8597'); const black = new THREE.Color('#05060c');
+  const sTop = new THREE.Color('#05070f'), sHor = new THREE.Color('#161c2c'); const black = new THREE.Color('#05060c');
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize(); const up = Math.max(0, v.y);
     col.copy(hor).lerp(top, Math.pow(up, 0.55));
     const toward = Math.max(0, -v.x * 0.8 + 0.2 * (1 - up)); col.lerp(gold, 0.35 * Math.pow(Math.max(0, -v.x), 3) * (1 - up));
     const sc = sHor.clone().lerp(sTop, Math.pow(up, 0.6));
-    const k = storm * THREE.MathUtils.smoothstep(v.x, -0.15, 0.25);
+    const k = all ? storm : storm * THREE.MathUtils.smoothstep(v.x, -0.15, 0.25);
     col.lerp(sc, k);
     if (dark > 0) col.lerp(black, dark * (1 - k));
+    if (all && storm > 0) { const tw = Math.max(0, -v.x * 0.95 + v.y * 0.3 - v.z * 0.1); col.lerp(new THREE.Color('#7a5a22'), storm * 0.45 * Math.pow(tw, 18)); }
     c.setXYZ(i, col.r, col.g, col.b);
   }
   c.needsUpdate = true;
@@ -253,7 +254,7 @@ export function buildPoor(P, S, goldTower, lampPost, makeRain) {
   // the MASSIVE wall at local x=-150
   const wall = massiveWall(60); wall.position.set(-150, 0, 0); P.add(wall);
   // storm clouds over the poor side
-  const clouds = new THREE.Group(); clouds.userData.keep = true; const cm = new THREE.MeshStandardMaterial({ color: '#4a5060', roughness: 1, transparent: true, opacity: 1 });
+  const clouds = new THREE.Group(); clouds.userData.keep = true; const cm = new THREE.MeshStandardMaterial({ color: '#4a5060', colorWrite: false, depthWrite: false });
   const deck = rbox(300, 3, 440, cm, 1); deck.position.set(4, 61.5, 0); deck.castShadow = true; clouds.add(deck);
   for (let i = 0; i < 80; i++) { const sx = 26 + r() * 30; const c = rbox(sx, 8 + r() * 10, 26 + r() * 30, cm, 4); c.position.set(-146 + sx / 2 + r() * (290 - sx), 66 + r() * 10, -210 + r() * 420); c.castShadow = true; c.receiveShadow = false; clouds.add(c); }
   P.add(clouds);

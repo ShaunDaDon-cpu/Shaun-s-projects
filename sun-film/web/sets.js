@@ -36,6 +36,7 @@ export function goldTower(h = 80) {
   const sign = plane(9, 4.5, G, { emissive: '#ffffff', emissiveMap: G, emissiveIntensity: 0.4 }); sign.position.set(0, h - 6, 8.5); g.add(sign);
   const sun = new THREE.Mesh(new THREE.SphereGeometry(7, 32, 16), new THREE.MeshBasicMaterial({ color: '#fff6c2', toneMapped: false })); sun.position.y = h + 20; sun.userData.keep = true; g.add(sun);
   const hl = halo(60); hl.position.y = h + 20; g.add(hl);
+  g.traverse((o) => { if (o.material) { o.material.fog = false; } });
   g.userData = { sun, halo: hl, h };
   return g;
 }

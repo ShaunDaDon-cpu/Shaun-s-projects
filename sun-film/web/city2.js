@@ -127,12 +127,6 @@ export function massiveWall(H = 60) {
   for (let z = -200; z <= 200; z += 24) { const fl = at(rbox(1.6, 1.0, 1.6, M('#fff6d0', { emissive: '#ffe9a8', emissiveIntensity: 2 }), 0.2), -6.5, H + 4.4, z); g.add(fl); }
   const wire = M('#5a5a5a', { metalness: 0.8, roughness: 0.4 });
   for (let z = -218; z < 218; z += 1.6) g.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.07, 4, 10), wire), 3.6, H + 2.4, z, 0, Math.PI / 2 + 0.4, 0));
-  // huge GOLDMAN lettering on the rich face, gate over the road
-  const sign = canvasTex(1024, 256, (c, w, h) => { c.fillStyle = 'rgba(0,0,0,0)'; c.clearRect(0, 0, w, h); c.font = '900 190px "Luckiest Guy", Impact'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 16; c.strokeStyle = '#7a5200'; c.strokeText('GOLDMAN', w / 2, h / 2 + 10); c.fillStyle = '#ffd23f'; c.fillText('GOLDMAN', w / 2, h / 2 + 10); });
-  const sp = plane(70, 17.5, sign, { transparent: true, emissive: '#ffffff', emissiveMap: sign, emissiveIntensity: 0.35 }); sp.position.set(-4.1, H * 0.62, -60); sp.rotation.y = -Math.PI / 2; g.add(sp);
-  const sp2 = sp.clone(); sp2.position.z = 70; g.add(sp2);
-  const poorSign = canvasTex(1024, 300, (c, w, h) => { c.font = '900 120px "Luckiest Guy", Impact'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 14; c.strokeStyle = '#111'; c.strokeText('NO SUN BEYOND', w / 2, h * 0.32); c.strokeText('THIS WALL', w / 2, h * 0.75); c.fillStyle = '#ff4d4d'; c.fillText('NO SUN BEYOND', w / 2, h * 0.32); c.fillText('THIS WALL', w / 2, h * 0.75); });
-  const ps = plane(44, 13, poorSign, { transparent: true }); ps.position.set(4.1, 22, -36); ps.rotation.y = Math.PI / 2; g.add(ps);
   // closed gate at the road (z=3)
   g.add(at(rbox(9, 16, 15, M('#2a2a2e', { metalness: 0.7, roughness: 0.35 }), 0.2), 0, 8, 3));
   for (let z = -3; z <= 9; z += 1.5) g.add(at(rbox(9.4, 15, 0.3, gold, 0.05), 0, 8, z));

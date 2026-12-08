@@ -21,9 +21,9 @@ scene.add(sun); scene.add(sun.target);
 const fill = new THREE.DirectionalLight('#cfe3ff', 0.6); scene.add(fill); scene.add(fill.target);
 
 let sets, TL;
-const ENV = { poor: { city: true, fog: ['#5f6a80', 70, 560], env: 0.35 }, rich: { city: true, fog: ['#d6ecff', 240, 1300], env: 0.65 }, home: { bg: '#000000', env: 0.04 }, desk: { bg: '#000000', env: 0.3 }, tower: { bg: '#000000', env: 0.2 } };
+const ENV = { poor: { city: true, fog: ['#1c2234', 60, 520], env: 0.2 }, rich: { city: true, fog: ['#d6ecff', 240, 1300], env: 0.65 }, home: { bg: '#000000', env: 0.04 }, desk: { bg: '#000000', env: 0.3 }, tower: { bg: '#000000', env: 0.2 } };
 const SUNDIR = [-0.55, 1, 0.15];
-const L_NIGHT = { dir: SUNDIR, color: '#fff1cf', int: 3.0, hemi: 1.05, sky: '#8e9cbc', ground: '#3a3a42', fill: 0.4, s: 40 };
+const L_NIGHT = { dir: SUNDIR, color: '#fff1cf', int: 3.0, hemi: 0.75, sky: '#6878a8', ground: '#22222a', fill: 0.3, s: 40 };
 const L_CITY = { dir: SUNDIR, color: '#fff1cf', int: 3.2, hemi: 1.25, sky: '#ffffff', ground: '#8a9a7a', fill: 0.3, s: 260, t: [-150, 0, -20] };
 const L_NOON = { dir: SUNDIR, color: '#fff1cf', int: 3.2, hemi: 1.5, sky: '#ffffff', ground: '#b9e08e', fill: 0.6, s: 40 };
 const L_CANDLE = { dir: [0.3, 1, 0.6], color: '#ffb36b', int: 0.35, hemi: 0.42, sky: '#6a5a8a', ground: '#2a1d14', fill: 0.15, s: 16 };
@@ -59,7 +59,7 @@ const mixL = (a, b, k) => { const o = {}; for (const key of Object.keys(b)) { co
 const col = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, k))).getHexString();
 
 let OV;
-function resetOV() { OV = { flash: 0, flashCol: '255,255,255', black: 0, tint: null, tintA: 0, glows: [], split: null, bg: null, fog: null, rain: 1, rainSpeed: 38, lamps: 1, letter: 0, wobble: 0, title: null, storm: 1, skyDark: 0, clouds: 1, labels: null }; }
+function resetOV() { OV = { flash: 0, flashCol: '255,255,255', black: 0, tint: null, tintA: 0, glows: [], split: null, bg: null, fog: null, rain: 1, rainSpeed: 38, lamps: 1, letter: 0, wobble: 0, title: null, nightAll: null, storm: 1, skyDark: 0, clouds: 1, labels: null }; }
 
 // poses
 const SIT = { lLeg: [-1.57, 0, 0], rLeg: [-1.57, 0, 0] };
@@ -87,7 +87,7 @@ function defineShots() {
     line: 1, set: 'poor', light: L_CITY,
     build(g) { return {}; },
     update(t, s, c) {
-      lampsUpdate(t, 0.6); OV.rain = 0;
+      lampsUpdate(t, 0.6); OV.rain = 0; OV.nightAll = false;
       const u = seg(t, 0, c.d), k = 1 - Math.pow(1 - u, 1.6);
       c.cam(lerpV([-196, 9, 64], [-150, 118, 205], k), lerpV([-160, 22, -10], [-150, 8, -55], k), lerp(58, 60, k), lerp(-0.12, 0, k));
       const a = seg(t, 0.25, 0.6);
@@ -275,7 +275,7 @@ function defineShots() {
       lampsUpdate(t, 0.5);
       s.me.pose({ rArm: [-1.9, 0, 0.1], lArm: [-0.2, 0, -0.1], head: [-0.15, 0.1, 0] }); s.me.face('fight');
       const zt = c.w(9, 16); const z = easeIO(seg(t, zt - 0.2, zt + 0.6));
-      c.cam(lerpV([6, 18, -10.5], [4.2, 17, -11.5], easeIO(seg(t, 0, zt))), lerpV([-30, 16, -30], [-300, 200, -78], z), lerp(50, 16, z));
+      c.cam(lerpV([5, 12.5, -11.5], [3.6, 12.2, -12.2], easeIO(seg(t, 0, zt))), lerpV([-300, 150, -78], [-300, 212, -78], z), lerp(52, 14, z));
     },
     events: (w) => [[0, 'rain', { dur: 3.3 }], [0, 'mus_B'], [w(9, 16) - 0.2, 'whoosh_big']],
   });
@@ -723,8 +723,8 @@ function envFor(k) {
   for (const s of Object.keys(OFF)) sets[s].visible = s === k || (e.city && ENV[s].city);
   sets.sky.visible = !!e.city;
   if (e.city) {
-    const key = OV.storm.toFixed(3) + '|' + OV.skyDark.toFixed(3); if (key !== skyKey) { skyPaint(sets.sky, OV.storm, OV.skyDark); skyKey = key; }
-    if (OV.clouds !== cloudK) { cloudK = OV.clouds; sets.cloudMat.opacity = OV.clouds; sets.clouds.visible = OV.clouds > 0.02; const cs = OV.clouds > 0.5; sets.clouds.traverse((o) => { if (o.isMesh) o.castShadow = cs; }); }
+    const all = OV.nightAll ?? (cur.shot.set === 'poor'); const key = OV.storm.toFixed(3) + '|' + OV.skyDark.toFixed(3) + all; if (key !== skyKey) { skyPaint(sets.sky, OV.storm, OV.skyDark, all); skyKey = key; }
+    if (OV.clouds !== cloudK) { cloudK = OV.clouds; sets.clouds.visible = OV.clouds > 0.02; const cs = OV.clouds > 0.5; sets.clouds.traverse((o) => { if (o.isMesh) o.castShadow = cs; }); }
   }
 }
 function sceneFx(k, gt) {
