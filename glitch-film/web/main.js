@@ -179,7 +179,7 @@ function defineShots() {
   // ---- 4: she still meows... in squares
   shot({
     line: 4, set: ST, light: { ...L_NIGHT, t: [-24, 0, -16], s: 14 },
-    build(g) { const lee = mk(CAST.lee); lee.place(-26, 0.4 + 0.6, -15.4, 0.15); g.add(lee.root); const b = bubbleSprite(); g.add(b); return { lee, b }; },
+    build(g) { const lee = mk(CAST.lee); lee.place(-26, 0.1, -15.4, 0.15); g.add(lee.root); const b = bubbleSprite(); g.add(b); return { lee, b }; },
     update(t, s, c) {
       OV.catK = 1; OV.mailK = 1; OV.stopK = 1;
       s.lee.pose({ ...SIT, lArm: [-0.8, 0, 0.1], rArm: [-1.1, 0.3, -0.4], head: [0.1, 0.45, 0] });
@@ -221,7 +221,7 @@ function defineShots() {
     build(g) { const j = mk(CAST.jayden, 0.75); g.add(j.root); const me = mk(CAST.me); me.place(-8.5, 1.9, -5.2, 0); g.add(me.root); return { j, me }; },
     update(t, s, c) {
       drawYard(sets.yardTex, 0); OV.clock = '3:21';
-      s.me.pose({ lLeg: [-1.57 + 1.57, 0, 0], rLeg: [0, 0, 0], body: [-1.5, 0, 0], head: [0.2, 0, 0] }); s.me.root.position.set(-8.5, 2.4, -6.6); s.me.root.rotation.set(0, 0, 0); s.me.face('blink');
+      s.me.pose({ head: [0.2, 0, 0] }); s.me.root.position.set(-8.5, 2.95, -2.4); s.me.root.rotation.set(-Math.PI / 2, 0, 0); s.me.face('blink');
       const jt = c.w(6, 4);
       if (t < jt) { const ph = (t * 2.6) % 1; const y = 2.4 + 3.2 * 4 * ph * (1 - ph); s.j.place(8.5, y, -3, -0.3); s.j.pose({ lArm: [-2.6, 0, 0.4], rArm: [-2.6, 0, -0.4], lLeg: [0.3, 0, 0], rLeg: [-0.3, 0, 0] }); s.j.face('happy'); }
       else { const k = easeOut(seg(t, jt, jt + 0.4)); s.j.place(lerp(8.5, 1.2, k), lerp(2.4, 0.0, k), lerp(-3, -8.9, k), Math.PI); s.j.pose({ lArm: [-2.0, 0, -0.5], rArm: [-2.0, 0, 0.5], head: [-0.2, 0, 0] }); s.j.face('smug'); }
@@ -238,9 +238,9 @@ function defineShots() {
       drawYard(sets.yardTex, 0.4);
       const tc = c.w(7, 6); OV.clock = t > tc - 0.05 ? '3:34' : '3:33';
       const up = easeOut(seg(t, c.w(7, 3) - 0.1, c.w(7, 3) + 0.4));
-      s.me.root.position.set(-8.5, 2.4, lerp(-6.6, -5.2, up)); s.me.root.rotation.set(lerp(-1.5, 0, up), 0, 0); s.me.pose({ ...SIT, head: [0, 0.3 * up, 0] }); s.me.face(up > 0.5 ? 'shocked' : 'blink');
+      s.me.root.position.set(-8.5, lerp(2.95, 0.95, up), lerp(-2.4, -6.2, up)); s.me.root.rotation.set(lerp(-Math.PI / 2, 0, up), 0, 0); s.me.pose({ lLeg: [-1.57 * up, 0, 0], rLeg: [-1.57 * up, 0, 0], lArm: [-0.2 * up, 0, 0.1], rArm: [-0.2 * up, 0, -0.1], head: [0, 0.3 * up, 0] }); s.me.face(up > 0.5 ? 'shocked' : 'blink');
       if (t < c.w(7, 3) - 0.2) c.cam(lerpV([-4.6, 4.3, -3.8], [-4.6, 4.0, -4.8], seg(t, 0, c.w(7, 3))), [-4.6, 3.5, -8.2], 34);
-      else c.cam(lerpV([-3, 6, 2], [-3.5, 6.3, 0.5], seg(t, c.w(7, 3), c.d)), [-8.5, 5.2, -5], 44);
+      else c.cam(lerpV([-3, 6, 2], [-3.5, 6.3, 0.5], seg(t, c.w(7, 3), c.d)), [-8.5, 4.4, -5], 44);
     },
     events: (w) => [[0.1, 'clock_tick'], [w(7, 6), 'clock_flip'], [w(7, 3), 'gasp']],
   });
