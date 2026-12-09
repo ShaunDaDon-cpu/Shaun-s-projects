@@ -45,5 +45,10 @@ for i,l in enumerate(lines,1):
             s0=start+0.05+(dur-0.3)*c/tot; c+=len(mw)+1; words.append((mw,s0,start+0.05+(dur-0.3)*c/tot))
     out.append(dict(i=i,text=l,shotStart=t,voStart=start,voDur=dur,shotEnd=start+dur+post,words=words))
     t=start+dur+post
+import os
+cj=os.path.join(VODIR,"cats.json")
+if os.path.exists(cj):
+    CJ=json.load(open(cj)); L4=out[3]; L4["cats"]=[L4["voStart"]+x for x in CJ["cats"]]
+    if "words" in CJ and len(CJ["words"])==len(L4["words"]): L4["words"]=[(w[0],L4["voStart"]+max(0.02,a),L4["voStart"]+max(0.1,b)) for w,(a,b) in zip(L4["words"],CJ["words"])]
 json.dump(dict(total=t,lines=out),open("timeline.json","w"),indent=1)
 print("total",t)

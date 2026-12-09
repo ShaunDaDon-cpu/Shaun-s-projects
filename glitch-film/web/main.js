@@ -33,6 +33,8 @@ const L_BLOCK = { dir: [-0.35, 1, -0.75], color: '#fff4d6', int: 3.2, hemi: 1.45
 let cur = null;
 const S = [];
 function lineOf(i) { return TL.lines[i - 1]; }
+// time (shot-local) of the k-th cat meow on line 4: the user's recorded meows sit in their own gaps; TTS falls back to the word 'meows'
+function catT(c, k) { const L4 = lineOf(4); return L4.cats ? L4.cats[k] - (gw(4, 0) - c.w(4, 0)) : c.w(4, k ? 5 : 2); }
 function gw(line, idx) { return lineOf(line).words[idx][1]; }
 function shot(o) { S.push(o); return o; }
 function camSet(off, p, l, fov = 42, roll = 0) {
@@ -184,12 +186,12 @@ function defineShots() {
       OV.catK = 1; OV.mailK = 1; OV.stopK = 1;
       s.lee.pose({ ...SIT, lArm: [-0.8, 0, 0.1], rArm: [-1.1, 0.3, -0.4], head: [0.1, 0.45, 0] });
       s.lee.face(t > c.w(4, 3) ? 'deadpan' : 'neutral');
-      const m1 = c.w(4, 2), m2 = c.w(4, 5); const on = (t > m1 - 0.05 && t < m1 + 0.7) || (t > m2 - 0.05 && t < c.d);
+      const m1 = catT(c, 0), m2 = catT(c, 1); const on = (t > m1 - 0.05 && t < m1 + 0.7) || (t > m2 - 0.05 && t < c.d);
       s.b.visible = on; if (on) { drawBubble(s.b, t > m2 - 0.05 ? 'MEOW?' : 'MEOW'); const p = backOut(seg(t, t > m2 - 0.05 ? m2 - 0.05 : m1 - 0.05, (t > m2 - 0.05 ? m2 : m1) + 0.15)); s.b.scale.set(3.6 * p, 2.25 * p, 1); s.b.position.set(-22.6, 3.8, -16.2); }
       const vx = sets.catG.vox; const sq = (t > m1 - 0.05 && t < m1 + 0.25) || (t > m2 - 0.05 && t < m2 + 0.25) ? 1.12 : 1; vx.scale.set(0.8, 0.8 * sq, 0.8); vx.userData.tail.rotation.x = -0.9 + 0.25 * Math.sin(t * 4); vx.userData.head.rotation.y = 0.18 * Math.sin(t * 1.6);
       c.cam(lerpV([-23.6, 3.4, -6.6], [-24.0, 3.3, -7.6], seg(t, 0, c.d)), [-24.2, 2.4, -16], 60);
     },
-    events: (w) => [[w(4, 2), 'meow_pixel'], [w(4, 5), 'meow_pixel']],
+    events: (w) => { const L4 = lineOf(4); const k0 = gw(4, 0) - w(4, 0); return L4.cats ? [[L4.cats[0] - k0, 'meow_pixel'], [L4.cats[1] - k0, 'meow_pixel']] : [[w(4, 2), 'meow_pixel'], [w(4, 5), 'meow_pixel']]; },
   });
 
   // ---- 5: the rule (notice board) -> windows go dark
@@ -293,9 +295,9 @@ function defineShots() {
       s.j.face(t > ts - 0.05 ? 'happy' : 'neutral');
       const keys = [
         [0, [2.4, 7.0, -17.6], [0, 1.5, -14.6], 44, [1.6, 6.6, -17.6], [0, 2.2, -14.6]],
-        [th - 0.04, [0.5, 3.9, -17.7], [0, 3.5, -15.2], 34, [0.45, 3.85, -17.6], [0, 3.5, -15.2]],
+        [th - 0.04, [0.5, 4.0, -17.7], [0, 3.7, -15.2], 46, [0.45, 3.95, -17.6], [0, 3.7, -15.2]],
         [tha - 0.04, [1.2, 3.3, -17.8], [0, 3.1, -15.2], 58, [1.1, 3.3, -17.7], [0, 3.2, -15.2]],
-        [ts - 0.04, [0.3, 3.8, -17.6], [0, 3.6, -15.2], 30, [0.25, 3.75, -17.4], [0, 3.6, -15.2]],
+        [ts - 0.04, [0.3, 3.9, -17.7], [0, 3.7, -15.2], 42, [0.25, 3.85, -17.6], [0, 3.7, -15.2]],
       ];
       camPath(c, t, keys, true);
       pushGlow([0, 4, -12.8], 500, 0.35, '200,120,255');
@@ -578,15 +580,15 @@ function defineShots() {
     update(t, s, c) {
       const hy = sets.hillY; s.j.place(5, hy, 13.5, Math.PI); s.j.pose({ rArm: [-2.8, 0, 0.3 + 0.3 * Math.sin(t * 8)] }); s.j.face('happy');
       const r = [[-4.8, -4.8], [4.8, -4.8], [-4.8, 4.8], [4.8, 4.8]];
-      const tt = [c.w(22, 7), c.w(22, 10), c.w(22, 13), c.w(22, 16)];
+      const tt = [c.w(22, 9), c.w(22, 12), c.w(22, 15), c.w(22, 18)];
       const top = (x, z) => [[x, hy + 15, z + 9], [x, hy + 2.6, z]];
       const keys = [[0, [0, hy + 9, 30], [0, hy + 2, 0], 46], [c.w(22, 5), [0, hy + 30, 22], [0, hy, 0], 46]];
-      r.forEach(([x, z], i) => { const [p, l] = top(x, z); keys.push([tt[i] - 0.1, p, l, 40]); });
+      r.forEach(([x, z], i) => { const [p, l] = top(x, z); keys.push([tt[i] - 0.3, p, l, 40]); if (i < 3) keys.push([tt[i + 1] - 0.62, p, l, 40]); });
       keys.push([c.d, keys[keys.length - 1][1], keys[keys.length - 1][2], 40]);
       camPath(c, t, keys);
       r.forEach(([x, z], i) => { if (t > tt[i] - 0.1 && t < tt[i] + 0.9) pushGlow([x, hy + 2.7, z], 260, 0.5 * (1 - seg(t, tt[i] + 0.3, tt[i] + 0.9)), '255,240,160'); });
     },
-    events: (w) => [[0, 'place_block'], [w(22, 7), 'pop_small'], [w(22, 10), 'pop_small'], [w(22, 13), 'pop_small'], [w(22, 16), 'pop_small']],
+    events: (w) => [[0, 'place_block'], [w(22, 9), 'pop_small'], [w(22, 12), 'pop_small'], [w(22, 15), 'pop_small'], [w(22, 18), 'pop_small']],
   });
 
   // ---- 23: "I was gonna come get you when it was done."

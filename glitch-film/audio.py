@@ -1,6 +1,6 @@
 """Original soundtrack + SFX + VO mix for 'The Glitch'. Everything is synthesized here.
 usage: python3 audio.py events.json out.wav"""
-import json, sys, wave
+import json, sys, wave, os
 import numpy as np
 from scipy.signal import butter, sosfilt, resample_poly
 
@@ -276,6 +276,7 @@ def kidsv(d):
         y = formant(330 + rs.rand() * 150, 'ae'[k % 2], dd, 6, 0.04, glide=[1.0, 1.15]) * np.sin(np.pi * T(dd) / dd)
         i = int(o * SR); x[i:i + len(y)] += y[: len(x) - i] * 0.4
     return x
+MEOW_N = [0]; CAT = []
 def render_event(e):
     n, t = e['name'], e['t']; d = e.get('dur', 1.0); g = e.get('g', 1.0)
     if n.startswith('mus_'): return
@@ -315,9 +316,18 @@ def render_event(e):
     elif n == 'block_pop': blip_seq(t, [72, 79, 84], 0.04, 0.2); put(sfx, t, thump(220, 0.15, 0.3), 0.3)
     elif n == 'block_pop_big': blip_seq(t, [60, 67, 72, 79, 84], 0.04, 0.22); put(sfx, t, thump(90, 0.5, 0.5), 0.7)
     elif n == 'pop_small': put(sfx, t, sq(84 + rs.randint(0, 5), 0.05, 0.25), 0.15, rs.rand() - 0.5); put(sfx, t, pop(), 0.3)
-    elif n == 'meow': put(sfx, t, meowv(560), 0.5, 0.3)
+    elif n == 'meow':
+        cf = f'{VODIR}/cat1.wav'
+        if os.path.exists(cf): w = wave.open(cf); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768; CAT.append((t - 0.05, resample_poly(a, SR, w.getframerate()) * 0.7))
+        else: put(sfx, t, meowv(560), 0.5, 0.3)
     elif n == 'meow_pixel':
-        x = meowv(600, 0.5); put(sfx, t, bitcrush(x, 5, 40), 0.5, 0.3); blip_seq(t, [76, 83], 0.05, 0.05, 0.3, 0.25)
+        MEOW_N[0] += 1; cf = f'{VODIR}/cat{MEOW_N[0]}.wav'
+        if TL['lines'][3].get('cats'): pass  # meows are already inside the line-4 clip
+        elif os.path.exists(cf):  # the user's own recorded meows go into the dialogue track
+            w = wave.open(cf); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768
+            CAT.append((t - 0.05, resample_poly(a, SR, w.getframerate())))
+        else: x = meowv(600, 0.5); put(sfx, t, bitcrush(x, 5, 40), 0.5, 0.3)
+        blip_seq(t, [76, 83], 0.05, 0.05, 0.3, 0.25)
     elif n == 'blind': pn = rs.rand() - 0.5; put(sfx, t, bp(noise(0.25), 1500, 6000) * np.linspace(1, 0, int(0.25 * SR)) * 0.3, 0.4, pn); put(sfx, t, thump(180, 0.1, 0.3) * 0.3, 0.4, pn)
     elif n == 'boing': tt = T(0.35); put(sfx, t, np.sin(2 * np.pi * np.cumsum(180 + 260 * np.sin(np.pi * tt / 0.35) * np.exp(-tt * 3)) / SR) * np.exp(-tt * 6) * 0.5, 0.35)
     elif n == 'squish': put(sfx, t, bp(noise(0.2), 300, 1500) * np.sin(np.pi * T(0.2) / 0.2) * 0.5, 0.35)
@@ -379,6 +389,7 @@ for i, l in enumerate(lines, 1):
     a = resample_poly(a, SR, sr)
     a = hp(a, 80); a = a + 0.25 * bp(a, 2500, 6000)  # presence
     put(vo, l['voStart'], a, 1.0)
+for tc, ca in CAT: put(vo, tc, hp(ca, 80) * (np.max(np.abs(vo)) / (np.max(np.abs(ca)) + 1e-9)) * 0.8, 1.0)
 vo = vo / (np.max(np.abs(vo)) + 1e-9) * 0.85
 # gentle compression on VO
 env_vo = lp(np.abs(vo), 15); gain = 1 / np.maximum(1, (np.maximum(env_vo, 0) / 0.25) ** 0.5); vo = vo * gain; vo = vo / np.max(np.abs(vo)) * 0.8
