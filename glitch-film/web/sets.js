@@ -142,7 +142,7 @@ export function glitchable(parent, smooth, cell = 0.5, seed = 3) {
     set(k, t = 0) {
       smooth.visible = k < 0.5;
       if (smooth.visible) { const j = k > 0.05 ? (Math.sin(t * 90) > 0 ? 0.25 * k : -0.25 * k) : 0; smooth.position.x = smooth.userData.px ?? (smooth.userData.px = smooth.position.x); smooth.position.x += j; }
-      vox.visible = k > 0.3; if (vox.visible) vox.userData.set(Math.min(1, (k - 0.3) / 0.7 * 1.35));
+      const vx = this.vox; vx.visible = k > 0.3; if (vx.visible) vx.userData.set(Math.min(1, (k - 0.3) / 0.7 * 1.35));
     },
   };
 }
@@ -238,6 +238,32 @@ export function cat(color = '#f29a3a') {
   const tl = at(rbox(0.2, 1.2, 0.2, m, 0.08), 0, 1.3, -0.85, -0.4); g.add(tl); g.userData.tail = tl;
   return g;
 }
+export function pixelCat() {
+  const outer = new THREE.Group(); const g = new THREE.Group(); outer.add(g);
+  const tab = PM(['#f0a43a', '#eaa035', '#f5b048', '#e8982e', '#f7b955'], 41, {}, function tabby(c, n, r) { c.fillStyle = '#c9742a'; for (let y = 1; y < n; y += 4) for (let x = 0; x < n; x++) if (r() > 0.25) c.fillRect(x, y + (r() > 0.7 ? 1 : 0), 1, 1); c.fillStyle = '#d98a30'; for (let k = 0; k < 18; k++) c.fillRect(Math.floor(r() * n), Math.floor(r() * n), 1, 1); });
+  const pale = PM(['#f7c873', '#f3c06a', '#fad282'], 42);
+  const paw = PM(['#f0a43a', '#eaa035'], 43, {}, function pw(c, n) { c.fillStyle = '#f4f4f0'; c.fillRect(0, n * 0.6, n, n); c.fillStyle = '#dedcd6'; c.fillRect(0, n * 0.6, n, 1); });
+  const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(BOXG, m); b.scale.set(w, h, d); b.position.set(x, y, z); b.castShadow = true; g.add(b); return b; };
+  box(0.85, 0.8, 1.9, tab, 0, 1.0, -0.1);                           // body
+  for (const [x, z] of [[-0.26, 0.6], [0.26, 0.6], [-0.26, -0.8], [0.26, -0.8]]) box(0.3, 0.62, 0.3, paw, x, 0.31, z); // legs + white paws
+  const hd = new THREE.Group(); hd.position.set(0, 1.3, 1.1); g.add(hd); outer.userData.head = hd;
+  const hb = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(BOXG, m); b.scale.set(w, h, d); b.position.set(x, y, z); hd.add(b); return b; };
+  hb(0.95, 0.8, 0.8, tab, 0, 0, 0);                                  // head
+  hb(0.55, 0.32, 0.22, pale, 0, -0.22, 0.48);                         // muzzle
+  hb(0.16, 0.1, 0.04, M('#ff8fa8'), 0, -0.12, 0.6);                    // nose
+  for (const sx of [-1, 1]) {
+    hb(0.24, 0.2, 0.24, tab, sx * 0.3, 0.5, -0.12);                   // ears
+    hb(0.22, 0.2, 0.04, M('#4fbf3a', { emissive: '#1f5a14', emissiveIntensity: 0.25 }), sx * 0.24, 0.1, 0.41); // green eyes
+    hb(0.08, 0.2, 0.05, M('#141414'), sx * 0.2, 0.1, 0.42);            // pupils
+    hb(0.08, 0.08, 0.05, M('#f4f4f0'), sx * 0.42, 0.1, 0.405);          // white corner
+  }
+  const tl = new THREE.Group(); tl.position.set(0, 1.3, -1.0); tl.rotation.x = -0.9; g.add(tl); outer.userData.tail = tl;
+  const t1 = new THREE.Mesh(BOXG, tab); t1.scale.set(0.16, 0.16, 1.0); t1.position.set(0, 0, -0.5); tl.add(t1);
+  const t2 = new THREE.Mesh(BOXG, tab); t2.scale.set(0.16, 0.16, 0.6); t2.position.set(0, 0.25, -1.2); t2.rotation.x = 0.7; tl.add(t2);
+  const tip = new THREE.Mesh(BOXG, M('#f4f0e6')); tip.scale.set(0.17, 0.17, 0.2); tip.position.set(0, 0.45, -1.42); tip.rotation.x = 0.7; tl.add(tip);
+  outer.userData.set = (k) => { const p = Math.min(1, k); const s = p < 1 ? Math.max(0.01, p * (1 + 0.5 * Math.sin(p * Math.PI))) : 1; g.scale.set(s, s, s); };
+  return outer;
+}
 export function cone() { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.6, 12), M('#ff7a1a', { roughness: 0.6 })); c.position.y = 0.95; c.castShadow = true; c.userData.round = true; g.add(c); g.add(at(rbox(1.3, 0.16, 1.3, M('#ff7a1a'), 0.05), 0, 0.08, 0)); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.42, 0.3, 12), M('#ffffff')); s.position.y = 0.95; g.add(s); return g; }
 export function familyCar(color = '#e8423f') {
   const g = new THREE.Group(); const body = M(color, { roughness: 0.35, metalness: 0.4 }), gl = M('#1a2740', { roughness: 0.1, metalness: 0.6 });
@@ -266,7 +292,7 @@ function clockTower() {
   const g = new THREE.Group();
   g.add(at(rbox(10, 34, 10, M('#d9d2c3', { roughness: 0.9 }), 0.2), 0, 17, 0)); g.add(at(rbox(11.5, 1, 11.5, M('#a89c88'), 0.1), 0, 34.5, 0));
   const rf = new THREE.Mesh(new THREE.ConeGeometry(8, 9, 4), M('#5a3a6a')); rf.rotation.y = Math.PI / 4; rf.position.y = 39.5; rf.castShadow = true; g.add(rf);
-  const ct = canvasTex(512, 256, () => {}); const cp = plane(8, 4, ct, { emissive: '#ffffff', emissiveMap: ct, emissiveIntensity: 1.2 }); cp.position.set(0, 28, 5.05); cp.userData.keep = true; cp.material.toneMapped = false; g.add(cp);
+  const ct = canvasTex(512, 256, () => {}); const cp = plane(8, 4, ct, { emissive: '#ffffff', emissiveMap: ct, emissiveIntensity: 1.2 }); cp.position.set(0, 28, 5.16); cp.userData.keep = true; cp.material.toneMapped = false; g.add(cp);
   g.add(at(rbox(8.8, 4.8, 0.4, M('#2a2a32'), 0.1), 0, 28, 4.9));
   g.userData.clock = ct; return g;
 }
@@ -383,7 +409,12 @@ export function buildSets(scene) {
   { const mb = mailbox('#2f6fd6'); mb.position.set(4.5, 0, -10); stat.add(mb); }
   { const mb = mailbox('#e8423f'); mb.position.set(-22 + 4.5, 0, -10); S.mailG = glitchable(ST, mb, 0.4, 5); }
   { const sg = stopSign(); sg.position.set(33.6, 0, -10); sg.rotation.y = -0.35; S.stopG = glitchable(ST, sg, 0.35, 6); }
-  { const ct = cat('#f29a3a'); ct.position.set(-22, 0.4, -16.6 + 0.0); S.catSmooth = ct; S.catG = glitchable(ST, ct, 0.24, 7); }
+  { // blocky posts (thin posts are lost when voxelized)
+    const post = (vox, x, z, cell, top, mat) => { const pg = new THREE.Group(); for (let y = 0; y < top - 0.01; y += cell) { const b = new THREE.Mesh(BOXG, mat); b.scale.set(cell, cell, cell); b.position.set(x, y + cell / 2, z); b.castShadow = true; pg.add(b); } vox.add(pg); const st = vox.userData.set; vox.userData.set = (k) => { st(k); const q = Math.max(0, Math.min(1, k * 1.4)); pg.scale.set(1, Math.max(0.001, q), 1); pg.visible = q > 0; }; };
+    post(S.mailG.vox, 0, 0, 0.4, 3.0, PM(['#6a4a2a', '#5a3d22', '#7a5532', '#4e3420'], 51));
+    post(S.stopG.vox, 0, 0, 0.35, 6.3, PM(['#9aa0a8', '#8a9098', '#aab0b8', '#7d838b'], 52));
+  }
+  { const ct = cat('#f29a3a'); ct.position.set(-22, 0.4, -16.6 + 0.0); S.catSmooth = ct; S.catG = glitchable(ST, ct, 0.24, 7); ST.remove(S.catG.vox); const pc = pixelCat(); pc.position.copy(ct.position); pc.rotation.copy(ct.rotation); pc.scale.setScalar(0.8); pc.visible = false; ST.add(pc); S.catG.vox = pc; }
   // porch rocking chair for Mrs Lee
   stat.add(at(rbox(1.8, 1.2, 1.6, M('#9a6a3e'), 0.1), -26, 1.0, -15.6)); stat.add(at(rbox(1.8, 2.2, 0.3, M('#9a6a3e'), 0.08), -26, 2.2, -16.4));
   // lamps

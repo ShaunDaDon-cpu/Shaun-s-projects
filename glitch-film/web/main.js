@@ -186,7 +186,7 @@ function defineShots() {
       s.lee.face(t > c.w(4, 3) ? 'deadpan' : 'neutral');
       const m1 = c.w(4, 2), m2 = c.w(4, 5); const on = (t > m1 - 0.05 && t < m1 + 0.7) || (t > m2 - 0.05 && t < c.d);
       s.b.visible = on; if (on) { drawBubble(s.b, t > m2 - 0.05 ? 'MEOW?' : 'MEOW'); const p = backOut(seg(t, t > m2 - 0.05 ? m2 - 0.05 : m1 - 0.05, (t > m2 - 0.05 ? m2 : m1) + 0.15)); s.b.scale.set(3.6 * p, 2.25 * p, 1); s.b.position.set(-22.6, 3.8, -16.2); }
-      const vx = sets.catG.vox; const sq = (t > m1 - 0.05 && t < m1 + 0.25) || (t > m2 - 0.05 && t < m2 + 0.25) ? 1.12 : 1; vx.scale.set(1, sq, 1);
+      const vx = sets.catG.vox; const sq = (t > m1 - 0.05 && t < m1 + 0.25) || (t > m2 - 0.05 && t < m2 + 0.25) ? 1.12 : 1; vx.scale.set(0.8, 0.8 * sq, 0.8); vx.userData.tail.rotation.x = -0.9 + 0.25 * Math.sin(t * 4); vx.userData.head.rotation.y = 0.18 * Math.sin(t * 1.6);
       c.cam(lerpV([-23.6, 3.4, -6.6], [-24.0, 3.3, -7.6], seg(t, 0, c.d)), [-24.2, 2.4, -16], 60);
     },
     events: (w) => [[w(4, 2), 'meow_pixel'], [w(4, 5), 'meow_pixel']],
