@@ -272,7 +272,7 @@ export function buildSets(scene) {
     S.winTex = canvasTex(256, 256, (g) => drawWindow(g, 0)); const wp = plane(5, 4, S.winTex, { emissive: '#ffffff', emissiveMap: S.winTex, emissiveIntensity: 0.8 }); wp.position.set(-15.9, 6.8, 0); wp.rotation.y = Math.PI / 2; HM.add(wp); st.add(at(rbox(0.3, 4.6, 5.6, M('#ffffff'), 0.06), -15.95, 6.8, 0));
     const cal = plane(2.2, 2.58, calTex()); cal.position.set(-15.9, 6.4, 7.4); cal.rotation.y = Math.PI / 2; HM.add(cal); S.cal = cal;
     st.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.25, 24), M('#c49a6a')), -8, 3.0, 4)); st.add(at(rbox(0.5, 3, 0.5, M('#7a5a3a'), 0.05), -8, 1.5, 4));
-    for (const [x, z, ry] of [[-11, 4, Math.PI / 2], [-5, 4, -Math.PI / 2]]) st.add(at(chair('#7a5a3a'), x, 0, z, 0, ry, 0));
+    for (const [x, z, ry] of [[-11.9, 4, Math.PI / 2], [-4.1, 4, -Math.PI / 2]]) st.add(at(chair('#7a5a3a'), x, 0, z, 0, ry, 0));
     st.add(at(rbox(0.3, 6, 0.3, M('#3a3a3a'), 0.05), -6.5, 3, -9.8)); st.add(at(rbox(1.8, 1.4, 1.8, mat('#fff1c8', { emissive: '#ffd080', emissiveIntensity: 1.2 }), 0.3), -6.5, 6.4, -9.8));
     S.homeLamp = new THREE.PointLight('#ffcf8a', 120, 34, 1.4); S.homeLamp.position.set(-6.5, 7.5, -8); S.homeLamp.castShadow = true; HM.add(S.homeLamp);
     S.homeCeil = new THREE.PointLight('#fff1d6', 90, 40, 1.3); S.homeCeil.position.set(0, 10, 0); HM.add(S.homeCeil);

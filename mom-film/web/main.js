@@ -71,6 +71,9 @@ function ghost(ch, k) {
   ch.userData.gm.forEach((m) => { m.opacity = 1 - k; m.depthWrite = k < 0.05; });
 }
 const talkF = (t, on, a = 'talk', b = 'neutral') => (on && Math.floor(t * 9) % 2 ? a : b);
+const CUPOFF = [0, -1.95, 0.5];
+// keep the cupcake upright on the palm whatever the arm angle
+function cupUp(m, cup) { cup.rotation.x = -m.rArm.rotation.x; cup.visible = m.rArm.rotation.x < -0.6; }
 function wp(o, set) { const v = new THREE.Vector3(); o.getWorldPosition(v); const f = OFF[set]; return [v.x - f[0], v.y - f[1], v.z - f[2]]; }
 const facing = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
 
@@ -136,20 +139,20 @@ function defineShots() {
 
   // 6 — real mom works two jobs; home at midnight with a gas-station cupcake
   shot({ line: 6, set: HM, light: L_NIGHT,
-    build(g) { const o = { m: ch(g, 'mom', -11.0, 0.25, 4, Math.PI / 2), m2: ch(g, 'mom', 17, 0, 4, -Math.PI / 2) }; o.cup = cupcake(); inHand(o.m2, o.cup, 'r', [0, -2.15, 0.35]); o.vest = new THREE.Group(); o.vest.add(at(rbox(1.8, 2.2, 0.3, M('#ffd23f'), 0.1), 0, 0, 0)); o.vest.add(at(rbox(1.84, 0.25, 0.34, M('#e8e8e8', { emissive: '#ffffff', emissiveIntensity: 0.4 }), 0.03), 0, -0.4, 0)); o.vest.position.set(-5.0, 3.6, 4); o.vest.rotation.y = Math.PI / 2; g.add(o.vest); o.bills = new THREE.Group(); for (let i = 0; i < 4; i++) o.bills.add(at(rbox(0.8, 0.02, 1.1, M('#ffffff'), 0.01), -7.6 + i * 0.4, 3.14 + i * 0.01, 4.6 - i * 0.5, 0, i * 0.4, 0)); g.add(o.bills); return o; },
+    build(g) { const o = { m: ch(g, 'mom', -11.9, 0.25, 4, Math.PI / 2), m2: ch(g, 'mom', 17, 0, 4, -Math.PI / 2) }; o.cup = cupcake(); inHand(o.m2, o.cup, 'r', CUPOFF); o.vest = new THREE.Group(); o.vest.add(at(rbox(1.8, 2.2, 0.3, M('#ffd23f'), 0.1), 0, 0, 0)); o.vest.add(at(rbox(1.84, 0.25, 0.34, M('#e8e8e8', { emissive: '#ffffff', emissiveIntensity: 0.4 }), 0.03), 0, -0.4, 0)); o.vest.position.set(-5.0, 3.6, 4); o.vest.rotation.y = Math.PI / 2; g.add(o.vest); o.bills = new THREE.Group(); for (let i = 0; i < 4; i++) o.bills.add(at(rbox(0.8, 0.02, 1.1, M('#ffffff'), 0.01), -7.6 + i * 0.4, 3.14 + i * 0.01, 4.6 - i * 0.5, 0, i * 0.4, 0)); g.add(o.bills); return o; },
     update(t, s, c) { N(); const ts = c.w(6, 6), tc = c.w(6, 13); OV.clock = '12:00';
-      s.m.pose({ ...SIT, body: [0.75, 0, 0], head: [0.4, 0, 0], lArm: [-1.9, 0, 0.5], rArm: [-1.9, 0, -0.5] }).face('blink');
+      s.m.pose({ ...SIT, body: [0.45, 0, 0], head: [0.35, 0, 0], lArm: [-1.55, 0, 0.45], rArm: [-1.55, 0, -0.45] }).face('blink');
       if (t < ts) { s.m2.root.visible = false; c.cam(lerpV([-2.6, 6.4, 11.0], [-3.2, 6.0, 10.2], seg(t, 0, ts)), [-8.8, 3.0, 4], 44); }
-      else { s.m2.root.visible = true; OV.door = easeOut(seg(t, ts, ts + 0.5)) * (1 - seg(t, tc - 0.4, tc)); const kw = seg(t, ts + 0.2, tc); s.m2.place(lerp(17.6, 14.0, kw), 0, 4, -Math.PI / 2).walk(kw < 1 ? t * 4 : 0, kw < 1 ? 0.35 : 0, { rArm: [-1.25, 0, 0], head: [0.15, 0, 0] }).face('sad');
+      else { s.m2.root.visible = true; OV.door = easeOut(seg(t, ts, ts + 0.5)) * (1 - seg(t, tc, tc + 0.4)); const kw = seg(t, ts + 0.2, tc); s.m2.place(lerp(17.6, 14.0, kw), 0, 4, -Math.PI / 2).walk(kw < 1 ? t * 4 : 0, kw < 1 ? 0.35 : 0, { rArm: [lerp(0.45, -1.5, backOut(seg(t, tc + 0.15, tc + 0.6))), 0, 0], head: [0.15, 0, 0] }).face(t > tc + 0.3 ? 'hopeful' : 'sad'); cupUp(s.m2, s.cup); if (t > tc) sparkle(t, tc + 0.45, wp(s.cup, HM), 200);
         s.cup.userData.flame.scale.set(1, 1.6 + 0.3 * Math.sin(t * 30), 1);
         if (t < tc) c.cam([5.6, 4.8, 0.6], [15, 4.0, 4.4], 42); else { const hp = wp(s.cup, HM); c.cam(lerpV([hp[0] - 5.2, hp[1] + 1.2, hp[2] + 0.6], [hp[0] - 4.6, hp[1] + 1.1, hp[2] + 0.5], seg(t, tc, c.d)), [hp[0], hp[1] + 1.0, hp[2]], 42); pushGlow([hp[0], hp[1] + 0.95, hp[2]], 110 + 10 * Math.sin(t * 25), 0.8, '255,200,110'); } } },
     events: (w) => [[0, 'mus_B'], [w(6, 6) - 0.05, 'door_open'], [w(6, 7), 'steps', { dur: 1.4 }]] });
 
   // 7 — I didn't even say thank you
   shot({ line: 7, set: HM, light: L_NIGHT,
-    build(g) { const o = { k: ch(g, 'kai', 2.4, 1.25, -8.6, 0), m: ch(g, 'mom', 3.6, 0, -4.4, Math.PI - 0.3) }; o.ph = phoneM(); o.ph.scale.setScalar(0.8); inHand(o.k, o.ph, 'r', [-0.3, -1.7, 0.6]); o.ph.rotation.x = 0.9; o.cup = cupcake(); inHand(o.m, o.cup, 'r', [0, -2.15, 0.35]); return o; },
+    build(g) { const o = { k: ch(g, 'kai', 2.4, 1.25, -8.6, 0), m: ch(g, 'mom', 3.6, 0, -4.4, Math.PI - 0.3) }; o.ph = phoneM(); o.ph.scale.setScalar(0.8); inHand(o.k, o.ph, 'r', [-0.3, -1.7, 0.6]); o.ph.rotation.x = 0.9; o.cup = cupcake(); inHand(o.m, o.cup, 'r', CUPOFF); return o; },
     update(t, s, c) { N(); OV.fade = [0, 0, 0, 0, 0, 0]; const ts = c.w(7, 3); s.k.pose({ ...SIT, rArm: [-1.1, 0, 0.25], lArm: [-1.0, 0, -0.2], head: [0.4, 0, 0] }).face('neutral'); pushGlow([2.4, 3.9, -7.8], 90, 0.5, '120,180,255');
-      const dn = seg(t, ts, ts + 0.6); s.m.pose({ rArm: [-1.3 + 1.0 * dn, 0, 0] }).face(t < ts ? 'hopeful' : 'sad');
+      const dn = seg(t, ts, ts + 0.6); s.m.pose({ rArm: [-1.5 + 0.8 * dn, 0, 0] }).face(t < ts ? 'hopeful' : 'sad'); cupUp(s.m, s.cup); s.cup.visible = true;
       if (t < ts) { s.k.root.visible = true; c.cam([12.0, 5.2, -5.8], [2.9, 3.4, -6.5], 54); } else { s.k.root.visible = false; c.cam(lerpV([1.4, 4.9, -10.4], [1.6, 4.8, -10.0], seg(t, ts, c.d)), [3.6, 4.4, -4.4], 42); } },
     events: (w) => [[w(7, 3), 'sting_soft']] });
 
@@ -352,18 +355,18 @@ function defineShots() {
 
   // 31 — that night: midnight, gas station cupcake
   shot({ line: 31, set: HM, light: L_NIGHT,
-    build(g) { const o = { m: ch(g, 'mom', 17, 0, 4, -Math.PI / 2), k: ch(g, 'kai', 2.4, 1.25, -8.6, 0) }; o.cup = cupcake(); inHand(o.m, o.cup, 'r', [0, -2.15, 0.35]); return o; },
-    update(t, s, c) { N(); OV.clock = '12:00'; const tg = c.w(31, 9); const kw = seg(t, 0.3, tg); OV.door = easeOut(seg(t, 0.1, 0.6)) * (1 - seg(t, tg - 0.4, tg)); s.m.place(lerp(17.6, 13.6, kw), 0, 4, -Math.PI / 2).walk(kw < 1 ? t * 4 : 0, kw < 1 ? 0.35 : 0, { rArm: [-1.25, 0, 0] }).face(t < tg ? 'neutral' : 'happy'); s.cup.userData.flame.scale.set(1, 1.6 + 0.3 * Math.sin(t * 30), 1);
+    build(g) { const o = { m: ch(g, 'mom', 17, 0, 4, -Math.PI / 2), k: ch(g, 'kai', 2.4, 1.25, -8.6, 0) }; o.cup = cupcake(); inHand(o.m, o.cup, 'r', CUPOFF); return o; },
+    update(t, s, c) { N(); OV.clock = '12:00'; const tg = c.w(31, 9); const kw = seg(t, 0.3, tg); OV.door = easeOut(seg(t, 0.1, 0.6)) * (1 - seg(t, tg, tg + 0.4)); s.m.place(lerp(17.6, 13.6, kw), 0, 4, -Math.PI / 2).walk(kw < 1 ? t * 4 : 0, kw < 1 ? 0.35 : 0, { rArm: [lerp(0.45, -1.5, backOut(seg(t, tg + 0.15, tg + 0.6))), 0, 0] }).face(t < tg ? 'neutral' : 'happy'); cupUp(s.m, s.cup); if (t > tg) sparkle(t, tg + 0.45, wp(s.cup, HM), 200); s.cup.userData.flame.scale.set(1, 1.6 + 0.3 * Math.sin(t * 30), 1);
       const up = seg(t, tg - 0.6, tg); s.k.place(2.4, lerp(1.25, 0, up), lerp(-8.6, -7.6, up), 0).pose(up < 0.5 ? { ...SIT } : {}).face('happy');
       if (t < tg) c.cam([5.6, 4.8, 0.6], [15, 4.0, 4.4], 42); else { const hp = wp(s.cup, HM); c.cam(lerpV([hp[0] - 5.2, hp[1] + 1.2, hp[2] + 0.6], [hp[0] - 4.6, hp[1] + 1.1, hp[2] + 0.5], seg(t, tg, c.d)), [hp[0], hp[1] + 1.0, hp[2]], 42); pushGlow([hp[0], hp[1] + 0.95, hp[2]], 110 + 10 * Math.sin(t * 25), 0.8, '255,200,110'); } },
     events: () => [[0, 'mus_H'], [0.05, 'door_open'], [0.3, 'steps', { dur: 1.6 }]] });
 
   // 32 — and this time, I said thank you
   shot({ line: 32, set: HM, light: L_NIGHT,
-    build(g) { const o = { m: ch(g, 'mom', 13.4, 0, 4.3, -Math.PI / 2 - 0.25), k: ch(g, 'kai', 11.9, 0, 3.5, Math.PI / 2 - 0.25) }; o.cup = cupcake(); inHand(o.m, o.cup, 'r', [0, -2.15, 0.35]); return o; },
+    build(g) { const o = { m: ch(g, 'mom', 13.4, 0, 4.3, -Math.PI / 2 - 0.25), k: ch(g, 'kai', 11.9, 0, 3.5, Math.PI / 2 - 0.25) }; o.cup = cupcake(); inHand(o.m, o.cup, 'r', CUPOFF); return o; },
     update(t, s, c) { N(); OV.clock = '12:01'; OV.door = 0; const tt = c.w(32, 5), te = c.w(32, 6) + 0.5; s.cup.userData.flame.scale.set(1, 1.6 + 0.3 * Math.sin(t * 30), 1);
       const h = easeOut(seg(t, tt + 0.2, tt + 0.7)); s.k.place(lerp(11.9, 12.4, h), 0, 3.5, Math.PI / 2 - 0.25).pose({ lArm: [-1.6 * h, 0, 0.5 * h], rArm: [-1.6 * h, 0, -0.5 * h] }).face(t < tt ? 'hopeful' : 'happy');
-      s.m.pose({ rArm: [-1.25 + 0.4 * h, 0, 0], lArm: [-1.5 * h, 0, -0.5 * h] }).face(h > 0.3 ? 'happy' : 'shocked');
+      s.m.pose({ rArm: [-1.5 + 0.5 * h, 0, 0], lArm: [-1.5 * h, 0, -0.5 * h] }).face(h > 0.3 ? 'happy' : 'shocked'); cupUp(s.m, s.cup);
       c.cam(lerpV([8.0, 5.4, 7.0], [5.4, 7.4, 9.4], easeIO(seg(t, tt, c.d))), [13.2, 4.3, 4.1], 42);
       if (t > tt + 0.3) pushGlow([12.9, 4.2, 4], 260, 0.35, '255,180,200');
       OV.title = easeOut(seg(t, te, te + 0.8)) * (1 - seg(t, c.d - 0.5, c.d)); OV.black = seg(t, c.d - 0.45, c.d); },
