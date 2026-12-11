@@ -309,13 +309,16 @@ export function buildSets(scene) {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(WX * 2, DZ * 2), TM(tileTex('#ffffff', '#f2e6ee', 8), 8, 7, { roughness: 0.3 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; st.add(fl);
     st.add(at(rbox(WX * 2, 0.5, DZ * 2 + 1, M('#f4f0f2'), 0.05), 0, HT + 0.25, 0));
     st.add(at(rbox(WX * 2, HT, 0.6, wm, 0.05), 0, HT / 2, -DZ - 0.3)); for (const s2 of [-1, 1]) st.add(at(rbox(0.6, HT, DZ * 2 + 1.2, wm, 0.05), s2 * (WX + 0.3), HT / 2, 0));
-    for (const s2 of [-1, 1]) st.add(at(rbox(WX - 10, HT, 0.6, wm, 0.05), s2 * (10 + (WX - 10) / 2), HT / 2, DZ + 0.3)); st.add(at(rbox(20, HT - 9, 0.6, wm, 0.05), 0, 9 + (HT - 9) / 2, DZ + 0.3));
-    for (const s2 of [-1, 1]) st.add(at(rbox(0.6, HT, DZ * 2, pink, 0.02), s2 * (WX - 0.05), 2, 0)).scale.set(1, 0.06, 1);
+    const fm = M('#ffd6ea', { roughness: 0.7 }), DW = 3.5, DH = 8; // solid pink facade, one glass entrance
+    for (const s2 of [-1, 1]) st.add(at(rbox(WX - DW, HT, 0.6, fm, 0.05), s2 * (DW + (WX - DW) / 2), HT / 2, DZ + 0.3)); st.add(at(rbox(DW * 2, HT - DH, 0.6, fm, 0.05), 0, DH + (HT - DH) / 2, DZ + 0.3));
+    for (const s2 of [-1, 1]) st.add(at(rbox(0.3, 0.84, DZ * 2, pink, 0.02), s2 * (WX - 0.2), 1.0, 0));
     st.add(at(rbox(WX * 2, 0.8, 0.2, pink, 0.02), 0, 1.0, -DZ + 0.05));
-    const glassM = new THREE.MeshStandardMaterial({ color: '#cfeaff', transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1 });
-    for (const x of [-7.5, 7.5]) { const gp = new THREE.Mesh(new THREE.BoxGeometry(5, 9, 0.2), glassM); gp.position.set(x, 4.5, DZ + 0.3); gp.userData.keep = true; A.add(gp); }
-    S.glassMid = new THREE.Group(); for (const x of [-2.5, 2.5]) { const gp = new THREE.Mesh(new THREE.BoxGeometry(5, 9, 0.2), glassM); gp.position.set(x, 4.5, DZ + 0.3); S.glassMid.add(gp); } S.glassMid.add(at(rbox(0.3, 9, 0.4, M('#c8c8d0', { metalness: 0.8 }), 0.05), 0, 4.5, DZ + 0.3)); S.glassMid.userData.keep = true; A.add(S.glassMid);
-    for (const x of [-10, -5, 5, 10]) st.add(at(rbox(0.35, 9, 0.5, M('#c8c8d0', { metalness: 0.8, roughness: 0.3 }), 0.05), x, 4.5, DZ + 0.3)); st.add(at(rbox(20.4, 0.4, 0.5, M('#c8c8d0', { metalness: 0.8 }), 0.05), 0, 9, DZ + 0.3));
+    const winM = M('#2a4a7a', { roughness: 0.15, metalness: 0.6 });
+    for (const x of [-15, -9, 9, 15]) { st.add(at(rbox(4.2, 5, 0.2, winM, 0.05), x, 5, DZ + 0.66)); st.add(at(rbox(4.8, 0.4, 0.4, M('#ffffff'), 0.05), x, 2.4, DZ + 0.7)); }
+    st.add(at(rbox(WX * 2 + 1.2, 0.8, 0.8, pink, 0.05), 0, HT + 0.4, DZ + 0.5));
+    const glassM = new THREE.MeshStandardMaterial({ color: '#8fc4e8', transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.2 });
+    S.glassMid = new THREE.Group(); for (const x of [-DW / 2, DW / 2]) { const gp = new THREE.Mesh(new THREE.BoxGeometry(DW, DH, 0.2), glassM); gp.position.set(x, DH / 2, DZ + 0.3); S.glassMid.add(gp); } S.glassMid.add(at(rbox(0.3, DH, 0.4, M('#c8c8d0', { metalness: 0.8 }), 0.05), 0, DH / 2, DZ + 0.3)); S.glassMid.userData.keep = true; A.add(S.glassMid);
+    for (const x of [-DW, DW]) st.add(at(rbox(0.5, DH, 0.8, M('#c8c8d0', { metalness: 0.8, roughness: 0.3 }), 0.05), x, DH / 2, DZ + 0.3)); st.add(at(rbox(DW * 2 + 0.5, 0.5, 0.8, M('#c8c8d0', { metalness: 0.8 }), 0.05), 0, DH, DZ + 0.3));
     const sign = textTex(1024, 220, '#ffffff', [['SECOND MOM AGENCY', 120, '#ff3b8a', 0.56]], { border: '#ff5ab0', bw: 14, r: 40 });
     const sp = plane(18, 3.9, sign, { emissive: '#ffffff', emissiveMap: sign, emissiveIntensity: 0.35 }); sp.position.set(0, 12.2, -DZ + 0.02); A.add(sp);
     const sp2 = plane(16, 3.4, sign, { emissive: '#ffffff', emissiveMap: sign, emissiveIntensity: 0.5 }); sp2.position.set(0, 11.6, DZ + 0.65); A.add(sp2);
