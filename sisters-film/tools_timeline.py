@@ -18,7 +18,7 @@ for i,l in enumerate(lines,1):
         else: m2.append(x)
     ww=m2
     mine=l.split()
-    pre,post=pad.get(i,(0.1,0.6))
+    pre,post=pad.get(i,(0.15,0.9))
     start=t+pre
     if len(ww)==len(mine):
         words=[(mw,start+x.start,start+x.end) for mw,x in zip(mine,ww)]

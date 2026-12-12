@@ -1,5 +1,6 @@
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as THREE from 'three';
+import { Person } from './human.js';
 import { Toon, toonDog } from './toon.js';
 import { bean, bigeye, noodle, mochi } from './styles.js';
 import { CAST } from './cast.js';
@@ -23,7 +24,7 @@ const FAM = [
 const SC = [1, 0.9, 0.72];
 const STY = (title, bg, fn, kidS) => ({ title, bg, custom: FAM.map((f, i) => [f[0], '', () => fn({ ...f[1], s: i === 2 ? kidS : SC[i] })]) });
 const castItem = (k, fn, e) => [k, '', () => { if (k === 'DOG') { const d = toonDog(CAST.dog); d.rotation.y = 0.5; return d; } const t = new Toon(CAST[fn]); t.expr(e); t.root.scale.setScalar(CAST[fn].s || 1); return t.root; }];
-const pair = (k, e) => [k[0], k[1], () => { const t = new Toon(k[2]); t.expr(e); t.root.scale.setScalar(k[2].s || 1); return t.root; }];
+const pair = (k, e) => [k[0], k[1], () => { const t = k[2].person ? new Person(k[2]) : new Toon(k[2]); t.expr(e); t.root.scale.setScalar(k[2].s || 1); return t.root; }];
 const PAIRS = [
   ['PAIR A: DINO NIGHT', '#c8e8ff',
     ['BROTHER', 'Hoodie + pj pants', { teen: true, skin: '#e0ac7e', top: '#3a4258', pants: '#5a7ad8', pj: '#9fc4ff', shoes: '#2a2a2a', socks: '#ffffff', hair: 'short', hairColor: '#2a1a10', hoodDown: true, strings: true, bags: true }],
@@ -38,8 +39,8 @@ const PAIRS = [
     ['BROTHER', 'Messy + robe', { teen: true, skin: '#c08a5e', top: '#7a5ad8', pants: '#7a5ad8', pj: '#ffd23f', shoes: '#ffffff', hair: 'spiky', hairColor: '#1a1a1a', hoodDown: true, bags: true }],
     ['SISTER', 'Silk bonnet', { kid: 1, skin: '#c08a5e', top: '#ff7ab8', pants: '#ff7ab8', shoes: '#ffffff', socks: '#ffd23f', hairColor: '#1a1a1a', lashes: true, blush: true, bonnet: '#c070e0', dress: true, teddy: '#e8b04a', s: 0.75 }]],
 ];
-const HB = { human: true, facet: true, skin: '#f6d2b4', top: '#ff9f43', stripes: '#ffffff', pants: '#3a4258', shoes: '#ffffff', socks: '#3a4258', hair: 'curlyboy', hairColor: '#7a4a24', bags: true, freckles: true, sleeves: 'short' };
-const HS = { human: true, facet: true, kid: 1, skin: '#f6d2b4', top: '#b07a4a', pants: '#b07a4a', shoes: '#b07a4a', hairColor: '#7a4a24', lashes: true, blush: true, freckles: true, onesie: { kind: 'bear', color: '#b07a4a', belly: '#f0d0a8' }, teddy: '#ff9ab8' };
+const HB = { person: true, human: true, facet: true, skin: '#f6d2b4', top: '#ff9f43', stripes: '#ffffff', pants: '#3a4258', shoes: '#ffffff', socks: '#3a4258', hair: 'curlyboy', hairColor: '#7a4a24', bags: true, freckles: true, sleeves: 'short' };
+const HS = { person: true, human: true, facet: true, kid: 1, skin: '#f6d2b4', top: '#b07a4a', pants: '#b07a4a', shoes: '#b07a4a', hairColor: '#7a4a24', lashes: true, blush: true, freckles: true, onesie: { kind: 'bear', color: '#b07a4a', belly: '#f0d0a8' }, teddy: '#ff9ab8' };
 if (location.hash === '#human') PAIRS.splice(0, PAIRS.length, ['LONG PAIR C', '#5b7fa8', ['BROTHER', 'Long body', HB], ['SISTER', 'Long body', HS]], ['LONG PAIR C', '#e9d8c4', ['BROTHER', 'Annoyed', HB], ['SISTER', 'Puppy', HS]]);
 const SHEETS = PAIRS.map(([title, bg, b, g]) => ({ title, bg, custom: [pair(b, title === 'LONG PAIR C' && bg === '#e9d8c4' ? 'annoyed' : 'deadpan'), pair(g, bg === '#e9d8c4' ? 'puppy' : 'happy')] }));
 let group = null;
