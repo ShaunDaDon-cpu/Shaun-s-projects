@@ -56,7 +56,7 @@ def show(objs, on):
 
 def setup_render():
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = A.samples; sc.cycles.use_denoising = True
-    sc.cycles.use_adaptive_sampling = True; sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 3; sc.cycles.glossy_bounces = 2; sc.cycles.transparent_max_bounces = 4
+    sc.cycles.use_adaptive_sampling = True; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transparent_max_bounces = 4
     sc.render.resolution_x, sc.render.resolution_y = RX, RY; sc.render.resolution_percentage = 100
     sc.view_settings.view_transform = 'AgX'
     looks = [i.identifier for i in sc.view_settings.bl_rna.properties['look'].enum_items]
