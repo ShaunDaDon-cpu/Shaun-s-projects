@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 const M = new Map();
 export const mat = (c, r = 0.85) => { const k = c + r; if (!M.has(k)) M.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); return M.get(k); };
-const sph = (r, m, ws = 32, hs = 24) => new THREE.Mesh(new THREE.SphereGeometry(r, ws, hs), m);
-const cap = (r, h, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, h, 8, 20), m);
-const put = (o, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); return o; };
+export const sph = (r, m, ws = 32, hs = 24) => new THREE.Mesh(new THREE.SphereGeometry(r, ws, hs), m);
+export const cap = (r, h, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, h, 8, 20), m);
+export const put = (o, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); return o; };
 
 export class Toon {
   // cfg: skin, top, top2 (sleeve/trim), pants, shoes, hair, hairColor, hood, strings, kid(0..1 smaller body), lashes, blush, freckles, glasses, beard, tie, dress, cap, capColor, bow
