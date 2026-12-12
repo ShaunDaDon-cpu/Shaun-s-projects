@@ -1,6 +1,6 @@
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as THREE from 'three';
-import { seg, lerp, lerpV, easeIO, easeOut, backOut, noise1, redraw } from './core.js';
+import { seg as seg0, lerp, lerpV, easeIO, easeOut, backOut, noise1, redraw } from './core.js';
 import { Toon } from './toon.js';
 import { Person } from './human.js';
 import { OFF, buildSets, drawClock, teddy } from './sets.js';
@@ -48,6 +48,8 @@ const SITK = { lLeg: [-1.57, 0, 0.05], rLeg: [-1.57, 0, -0.05] };
 const talk = (t, l, kind) => { const L = lineOf(l); const a = L.voStart - L.shotStart, b = a + L.voDur - 0.15; return t > a && t < b && Math.floor(t * 9) % 3 !== 0; };
 const blinkAt = (t, ts) => ts.some((b) => t > b && t < b + 0.14);
 
+let IN = false;
+const seg = (t, a, b) => (IN ? (t >= a ? 1 : 0) : seg0(t, a, b));
 function defineShots() {
   const BR = 'bro', SI = 'sis';
   const YH = 3.77, SH = 1.92; // standing head heights
@@ -76,7 +78,7 @@ function defineShots() {
 
   // 4 — teddy bear like it's a hostage
   shot({ line: 4, set: BR, build(g) { return { y: mkYou(g), s: mkSis(g) }; },
-    update(t, s, c) { sets.broDoor.rotation.y = -1.3; sets.hallLight.intensity = 40; const th = c.w(4, 9); const sq = t > th ? 1 + 0.12 * Math.max(0, Math.sin((t - th) * 9)) : 1;
+    update(t, s, c) { sets.broDoor.rotation.y = -1.3; sets.hallLight.intensity = 40; const th = c.w(4, 9); const sq = t > th ? 1 : 1;
       s.y.root.visible = false;
       s.s.place(3, 0, -11.2, 0).pose({ ...HUG, head: [-0.35, 0, 0] }).expr(blinkAt(t, [1.4]) ? 'blink' : 'worried'); s.s.teddy.scale.set(sq > 1 ? 1 / sq : 1, sq, 1);
       c.cam(lerpV([3.1, 3.6, -7.2], [3.05, 3.3, -8.0], easeIO(seg(t, 0, c.d))), [3, 1.8, -11.2], 38); } });
@@ -90,7 +92,7 @@ function defineShots() {
   // 6 — "There's a monster under my bed."
   shot({ line: 6, set: BR, build(g) { return { y: mkYou(g), s: mkSis(g) }; },
     update(t, s, c) { sets.broDoor.rotation.y = -1.3; sets.hallLight.intensity = 40; s.y.place(3.1, 0, -7.9, Math.PI).pose({ rArm: [-2.4, 0, 0.35] }).expr('tired');
-      s.s.place(3, 0, -11.2, 0).pose({ ...HUG, head: [-0.4, 0, 0.12 * Math.sin(t * 2)] }).expr('puppy', talk(t, 6));
+      s.s.place(3, 0, -11.2, 0).pose({ ...HUG, head: [-0.4, 0, 0.1] }).expr('puppy', talk(t, 6));
       c.cam(lerpV([3.6, 3.3, -8.3], [3.5, 3.1, -8.7], seg(t, 0, c.d)), [3, 1.8, -11.2], 40); },
     events: (w) => [[w(6, 2) + 0.1, 'sting_soft']] });
 
@@ -124,7 +126,7 @@ function defineShots() {
 
   // 11 — evicted. Case closed.
   shot({ line: 11, set: SI, build(g) { return { y: mkYou(g), s: mkSis(g) }; },
-    update(t, s, c) { const tc = c.w(11, 4); const dust = t > tc && t < tc + 0.8 ? Math.sin((t - tc) * 22) * 0.25 : 0;
+    update(t, s, c) { const tc = c.w(11, 4); const dust = t > tc && t < tc + 0.8 ? 0 : 0;
       s.y.place(0.4, 0, 0.6, facing([0.4, 0.6], [-2.6, -2.2])).pose({ lArm: [-1.1 + dust, 0, 0.25], rArm: [-1.1 - dust, 0, -0.25] }).expr(blinkAt(t, [0.8]) ? 'blink' : 'deadpan');
       s.s.place(-2.6, SEAT, -2.2, 0.4).pose({ ...HUG, ...SITK }).expr('worried');
       c.cam(lerpV([-1.4, 4.0, -3.6], [-1.3, 3.9, -3.1], seg(t, 0, c.d)), [0.4, 3.1, 0.6], 40); },
@@ -139,7 +141,7 @@ function defineShots() {
 
   // 13 — you check the closet (from inside it)
   shot({ line: 13, set: SI, build(g) { return { y: mkYou(g) }; },
-    update(t, s, c) { const tc = c.w(13, 1); const k = easeOut(seg(t, tc, tc + 0.6)); sets.closet.forEach((d) => (d.rotation.y = d.userData.s * k * 1.7));
+    update(t, s, c) { const tc = c.w(13, 1); const k = 1; sets.closet.forEach((d) => (d.rotation.y = d.userData.s * k * 1.7));
       s.y.place(lerp(5.5, 7.4, easeOut(seg(t, 0, tc))), 0, 0, Math.PI / 2).pose({ lArm: [-1.4 * (1 - k * 0.6), 0, 0.3], rArm: [-1.4 * (1 - k * 0.6), 0, -0.3] }).expr('deadpan');
       c.cam([12.6, 2.4, 0.15], [7.4, 3.4, 0], 40); },
     events: (w) => [[w(13, 1), 'closet_open']] });
@@ -168,7 +170,7 @@ function defineShots() {
   // 17 — it's a cat
   shot({ line: 17, set: SI, build(g) { return { y: mkYou(g) }; },
     update(t, s, c) { const k = easeOut(seg(t, 0, 0.35)); sets.setCurtains(k); s.y.place(4.0, 0, -6.2, Math.PI).pose({ lArm: [-1.5, 0, 0.6 * k], rArm: [-1.5, 0, -0.6 * k] }).expr('deadpan');
-      sets.cat.userData.set(0, t); sets.cat.userData.head.rotation.y = -1.35 + 0.1 * Math.sin(t * 2); s.y.root.visible = false;
+      sets.cat.userData.set(0, t); sets.cat.userData.head.rotation.y = -1.35; s.y.root.visible = false;
       c.cam(lerpV([4.0, 4.0, -5.4], [4.0, 3.9, -6.0], seg(t, 0, c.d)), [3.9, 3.85, -8.5], 34); },
     events: (w) => [[0.05, 'curtain'], [w(17, 2) + 0.2, 'meow']] });
 
@@ -177,15 +179,15 @@ function defineShots() {
   shot({ line: 18, set: SI, build(g) { return { s: mkSis(g) }; },
     update(t, s, c) { sets.setCurtains(1); const ts = SCR(18); const on = t > ts;
       s.s.place(-2.6, SEAT, -2.2, 0.6).pose({ lArm: on ? [-2.9, 0, -0.4] : HUG.lArm, rArm: on ? [-2.9, 0, 0.4] : HUG.rArm, ...SITK }).expr(on ? 'scream' : 'scared');
-      c.cam(add3(lerpV([-1.2, 3.0, 1.0], [-1.5, 2.95, 0.3], seg(t, 0, c.d)), on ? shake(t, 0.06) : [0, 0, 0]), [-2.5, 2.8, -2.2], 36); },
+      c.cam(add3(lerpV([-1.2, 3.0, 1.0], [-1.5, 2.95, 0.3], seg(t, 0, c.d)), [0, 0, 0]), [-2.5, 2.8, -2.2], 36); },
     events: () => [[SCR(18), 'scream_sis']] });
   shot({ line: 19, set: SI, build(g) { return { y: mkYou(g) }; },
     update(t, s, c) { sets.setCurtains(1); const ts = SCR(19); const on = t > ts; s.y.place(4.0, 0, -6.2, 0.15).pose({ lArm: on ? [-2.9, 0, -0.4] : [0, 0, -0.1], rArm: on ? [-2.9, 0, 0.4] : [0, 0, 0.1] }).expr(on ? 'scream' : 'shocked');
-      c.cam(add3([4.8, 3.9, -1.8], on ? shake(t, 0.07) : [0, 0, 0]), [4.0, 3.5, -6.2], 38); },
+      c.cam(add3([4.8, 3.9, -1.8], [0, 0, 0]), [4.0, 3.5, -6.2], 38); },
     events: () => [[SCR(19), 'scream_you']] });
   shot({ line: 20, set: SI, build() { return {}; },
     update(t, s, c) { sets.setCurtains(1); const ts = SCR(20); const k = backOut(seg(t, ts - 0.05, ts + 0.25)); sets.cat.userData.set(Math.min(1, k), t); sets.cat.userData.head.rotation.y = -1.45;
-      c.cam(add3([4.0, 3.9, -5.6], t > ts ? shake(t, 0.05) : [0, 0, 0]), [3.9, 3.95, -8.5], 32); },
+      c.cam(add3([4.0, 3.9, -5.6], [0, 0, 0]), [3.9, 3.95, -8.5], 32); },
     events: () => [[SCR(20), 'cat_scream']] });
 
   // 21 — three separate species, all equally unwell
@@ -280,7 +282,7 @@ function defineShots() {
   // 34 — now you need a nightlight
   shot({ line: 34, set: SI, build(g) { const o = { y: mkYou(g) }; o.td = teddy('#ff9ab8'); o.td.scale.setScalar(1.3); o.y.root.add(o.td); o.td.position.set(0, o.y.chestY, o.y.front + 0.35); return o; },
     update(t, s, c) { const tn = c.w(34, 12); OV.nl = t > tn ? 1 : 0;
-      s.y.place(-8.6, 1.55 - 1.55 + 0.05, 0.4, Math.PI / 2 + 0.2).pose({ lLeg: [-1.45, 0, 0.1], rLeg: [-1.45, 0, -0.1], lKnee: 0.35, rKnee: 0.35, body: [-0.1, 0, 0], ...HUG, head: [0, -0.2, 0.08 * Math.sin(t * 7)] }).expr(t > tn ? 'worried' : 'scared'); s.y.root.position.y = -s.y.hipY + 0.2;
+      s.y.place(-8.6, 1.55 - 1.55 + 0.05, 0.4, Math.PI / 2 + 0.2).pose({ lLeg: [-1.45, 0, 0.1], rLeg: [-1.45, 0, -0.1], lKnee: 0.35, rKnee: 0.35, body: [-0.1, 0, 0], ...HUG, head: [0, -0.2, 0] }).expr(t > tn ? 'worried' : 'scared'); s.y.root.position.y = -s.y.hipY + 0.2;
       c.cam(lerpV([-3.6, 3.0, 3.6], [-4.2, 2.8, 3.0], seg(t, 0, c.d)), [-8.4, 1.9, 0.4], 44); },
     events: (w) => [[w(34, 12), 'click'], [w(34, 12) + 0.05, 'nl_on']] });
 }
@@ -333,7 +335,7 @@ function renderAt(gt) {
   const sh = shotAt(gt); ensure(sh); const off = OFF[sh.set];
   for (const k of Object.keys(OFF)) sets[k].visible = k === sh.set;
   const c = { d: sh.end - sh.start, w: (line, idx) => gw(line, idx) - sh.start, cam: (p, l, fov) => camSet(off, p, l, fov) };
-  sh.update(gt - sh.start, cur.state, c);
+  IN = true; sh.update(gt - sh.start, cur.state, c); IN = false;
   lightSet(off);
   if (OV.clock !== FX.clock) { FX.clock = OV.clock; redraw(sets.broClockTex, (g, w, h) => drawClock(g, w, h, OV.clock)); }
   if (OV.sclock !== FX.sclock) { FX.sclock = OV.sclock; redraw(sets.sisClockTex, (g, w, h) => drawClock(g, w, h, OV.sclock)); }
