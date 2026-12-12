@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 const M = new Map();
 export const mat = (c, r = 0.85) => { const k = c + r; if (!M.has(k)) M.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 })); return M.get(k); };
+const FM = new Map(); export function flatOf(m) { if (!FM.has(m.uuid)) { const f = m.clone(); f.flatShading = true; f.needsUpdate = true; FM.set(m.uuid, f); } return FM.get(m.uuid); }
 export const sph = (r, m, ws = 32, hs = 24) => new THREE.Mesh(new THREE.SphereGeometry(r, ws, hs), m);
 export const cap = (r, h, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, h, 8, 20), m);
 export const put = (o, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); return o; };
@@ -12,19 +13,20 @@ export class Toon {
     this.cfg = cfg; const c = cfg; const root = this.root = new THREE.Group();
     const skin = mat(c.skin), top = mat(c.top), pants = mat(c.pants), shoes = mat(c.shoes || '#f2f2f2', 0.6), hair = mat(c.hairColor || '#3a2414', 0.75), ink = mat('#1b1b1b', 0.5);
     const B = this.body = new THREE.Group(); root.add(B);
-    const legH = c.teen ? 1.25 : c.kid ? 0.45 : 0.75, torsoH = c.teen ? 1.2 : c.kid ? 0.7 : 0.95, torsoR = c.teen ? 0.68 : c.kid ? 0.55 : 0.62;
+    const HU = c.human; const legH = HU ? (c.kid ? 1.15 : 2.3) : c.teen ? 1.25 : c.kid ? 0.45 : 0.75, torsoH = HU ? (c.kid ? 0.95 : 1.55) : c.teen ? 1.2 : c.kid ? 0.7 : 0.95, torsoR = HU ? (c.kid ? 0.55 : 0.7) : c.teen ? 0.68 : c.kid ? 0.55 : 0.62;
+    const legR = HU ? (c.kid ? 0.24 : 0.3) : 0.24, armL = HU ? (c.kid ? 0.95 : 1.5) : c.kid ? 0.55 : 0.75, armR = HU ? (c.kid ? 0.17 : 0.2) : 0.19;
     // legs
     const hipY = 0.3 + legH; this.hipY = hipY; this.legs = {};
     for (const s of [-1, 1]) {
       const lp = new THREE.Group(); lp.position.set(s * 0.27, hipY, 0); B.add(lp); this.legs[s < 0 ? 'l' : 'r'] = lp;
-      const leg = cap(0.24, legH, c.dress ? skin : pants); put(leg, 0, 0.25 + legH / 2 + 0.05 - hipY, 0); lp.add(leg);
-      const sh = sph(0.3, shoes); put(sh, 0, 0.2 - hipY, 0.1, 0, 0, 0, 1, 0.65, 1.35); lp.add(sh);
+      const leg = cap(legR, legH, c.dress ? skin : pants); put(leg, 0, 0.25 + legH / 2 + 0.05 - hipY, 0); lp.add(leg);
+      const sh = sph(HU ? 0.36 : 0.3, shoes); put(sh, 0, 0.2 - hipY, HU ? 0.16 : 0.1, 0, 0, 0, 1, 0.62, HU ? 1.55 : 1.35); lp.add(sh);
     }
     // torso
     this.torsoG = B; const torso = cap(torsoR, torsoH, top); put(torso, 0, hipY + torsoH / 2 + 0.1, 0, 0, 0, 0, 1, 1, 0.82); B.add(torso);
     if (!c.dress) { const p = cap(torsoR * 0.98, 0.1, pants); put(p, 0, hipY + 0.12, 0, 0, 0, 0, 1, 1, 0.82); B.add(p); }
     else { const sk = new THREE.Mesh(new THREE.ConeGeometry(torsoR * 1.45, torsoH * 0.9, 28, 1, true), top); sk.material.side = THREE.DoubleSide; put(sk, 0, hipY + 0.15, 0, 0, 0, 0, 1, 1, 0.85); B.add(sk); }
-    if (c.stripes) for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.TorusGeometry(torsoR * 1.005, 0.07, 8, 32), mat(c.stripes)); put(st, 0, hipY + 0.45 + i * 0.28, 0, Math.PI / 2, 0, 0, 1, 0.82, 1); B.add(st); }
+    if (c.stripes) for (let i = 0; i < 3; i++) { const st = new THREE.Mesh(new THREE.TorusGeometry(torsoR * 1.005, 0.07, 8, 32), mat(c.stripes)); put(st, 0, hipY + (HU ? 0.55 + i * 0.42 : 0.45 + i * 0.28), 0, Math.PI / 2, 0, 0, 1, 0.82, 1); B.add(st); }
     if (c.strings) for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45), mat('#f5f5f5')); put(st, s * 0.13, hipY + torsoH * 0.75, torsoR * 0.82, 0.12, 0, 0); B.add(st); }
     if (c.tie) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.05), mat(c.tie)); put(t, 0, hipY + torsoH * 0.7, torsoR * 0.84); B.add(t); }
     if (c.logo) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), mat(c.logo)); put(l, 0, hipY + torsoH * 0.65, torsoR * 0.83 + 0.005); B.add(l); }
@@ -32,13 +34,14 @@ export class Toon {
     // arms (pivot at shoulder)
     this.arms = {};
     for (const s of [-1, 1]) {
-      const piv = new THREE.Group(); piv.position.set(s * (torsoR + 0.12), shY, 0); B.add(piv);
-      const a = cap(0.19, c.kid ? 0.55 : 0.75, mat(c.top2 || c.top)); put(a, 0, -(c.kid ? 0.42 : 0.52), 0); piv.add(a);
-      const h = sph(0.2, skin); put(h, 0, -(c.kid ? 0.82 : 1.02), 0); piv.add(h);
+      const piv = new THREE.Group(); piv.position.set(s * (torsoR + (HU ? 0.02 : 0.12)), shY - (HU ? 0.12 : 0), 0); if (HU) piv.rotation.z = s * 0.06; B.add(piv);
+      if (HU && c.sleeves === 'short') { const sl = cap(armR * 1.35, armL * 0.28, mat(c.top)); put(sl, 0, -armL * 0.22, 0); piv.add(sl); const a = cap(armR, armL, skin); put(a, 0, -armL / 2 - 0.12, 0); piv.add(a); }
+      else { const a = cap(armR, armL, mat(c.top2 || c.top)); put(a, 0, -armL / 2 - 0.12, 0); piv.add(a); }
+      const h = sph(HU ? armR * 1.35 : 0.2, skin); put(h, 0, -armL - (HU ? 0.3 : 0.2), 0, 0, 0, 0, 1, 1.15, 0.8); piv.add(h);
       piv.rotation.z = s * 0.12; this.arms[s < 0 ? 'l' : 'r'] = piv;
     }
     // head
-    const R = this.R = c.teen ? 0.92 : c.kid ? 1.0 : 1.05; const H = this.head = new THREE.Group(); H.position.set(0, shY + R * 0.88, 0); B.add(H);
+    const R = this.R = HU ? (c.kid ? 0.78 : 0.82) : c.teen ? 0.92 : c.kid ? 1.0 : 1.05; const H = this.head = new THREE.Group(); H.position.set(0, shY + (HU ? R + 0.22 : R * 0.88), 0); B.add(H); if (HU) B.add(put(cap(0.22, 0.25, skin), 0, shY + 0.1, 0));
     H.add(put(sph(R, skin, 48, 36), 0, 0, 0, 0, 0, 0, 1, 0.97, 0.95));
     for (const s of [-1, 1]) H.add(put(sph(0.17, skin), s * R * 0.98, -0.05, 0, 0, 0, 0, 0.5, 1, 0.8)); // ears
     // face
@@ -75,7 +78,7 @@ export class Toon {
     if (c.bonnet) { H.add(put(sph(R * 1.1, mat(c.bonnet, 0.35)), 0, R * 0.62, -R * 0.45, 0, 0, 0, 1.08, 0.9, 1.0)); const bb = new THREE.Mesh(new THREE.TorusGeometry(R * 0.98, 0.1, 8, 40), mat(c.bonnet, 0.35)); put(bb, 0, R * 0.62, R * 0.05, -1.45, 0, 0, 1.0, 1, 1); H.add(bb); }
     if (c.teddy) { const tb = new THREE.Group(); const tm = mat(c.teddy); tb.add(put(sph(0.35, tm), 0, 0, 0, 0, 0, 0, 1, 1.15, 0.9)); tb.add(put(sph(0.28, tm), 0, 0.45, 0.02)); for (const s of [-1, 1]) { tb.add(put(sph(0.1, tm), s * 0.2, 0.68, 0)); tb.add(put(sph(0.04, ink), s * 0.09, 0.5, 0.25)); } tb.add(put(sph(0.1, mat('#f6d89a')), 0, 0.4, 0.24, 0, 0, 0, 1.2, 0.9, 0.7)); this.arms.l.add(put(tb, 0.05, -0.95, 0.35)); this.arms.l.rotation.set(-0.5, 0, 0.35); }
 
-    root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (c.facet && o.material && !o.material.isMeshBasicMaterial) o.material = flatOf(o.material); } });
     this.expr('neutral');
   }
   hair(kind, m, R) {
