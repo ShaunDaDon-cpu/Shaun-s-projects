@@ -12,7 +12,7 @@ export class Toon {
     this.cfg = cfg; const c = cfg; const root = this.root = new THREE.Group();
     const skin = mat(c.skin), top = mat(c.top), pants = mat(c.pants), shoes = mat(c.shoes || '#f2f2f2', 0.6), hair = mat(c.hairColor || '#3a2414', 0.75), ink = mat('#1b1b1b', 0.5);
     const B = this.body = new THREE.Group(); root.add(B);
-    const legH = c.kid ? 0.45 : 0.75, torsoH = c.kid ? 0.7 : 0.95, torsoR = c.kid ? 0.55 : 0.62;
+    const legH = c.teen ? 1.25 : c.kid ? 0.45 : 0.75, torsoH = c.teen ? 1.2 : c.kid ? 0.7 : 0.95, torsoR = c.teen ? 0.68 : c.kid ? 0.55 : 0.62;
     // legs
     for (const s of [-1, 1]) {
       const leg = cap(0.24, legH, c.dress ? skin : pants); put(leg, s * 0.27, 0.25 + legH / 2 + 0.05, 0); B.add(leg);
@@ -37,7 +37,7 @@ export class Toon {
       piv.rotation.z = s * 0.12; this.arms[s < 0 ? 'l' : 'r'] = piv;
     }
     // head
-    const R = this.R = c.kid ? 1.0 : 1.05; const H = this.head = new THREE.Group(); H.position.set(0, shY + R * 0.88, 0); B.add(H);
+    const R = this.R = c.teen ? 0.92 : c.kid ? 1.0 : 1.05; const H = this.head = new THREE.Group(); H.position.set(0, shY + R * 0.88, 0); B.add(H);
     H.add(put(sph(R, skin, 48, 36), 0, 0, 0, 0, 0, 0, 1, 0.97, 0.95));
     for (const s of [-1, 1]) H.add(put(sph(0.17, skin), s * R * 0.98, -0.05, 0, 0, 0, 0, 0.5, 1, 0.8)); // ears
     // face
@@ -51,7 +51,27 @@ export class Toon {
     if (c.glasses) for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 8, 24), mat(c.glasses, 0.4)); put(r, s * 0.33, 0.03, this.fz * 1.0); F.add(r); }
     if (c.glasses) F.add(put(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.32), mat(c.glasses, 0.4)), 0, 0.06, this.fz * 1.02, 0, 0, Math.PI / 2));
     if (c.beard) { const bd = sph(R * 0.82, mat(c.beard, 0.8)); put(bd, 0, -0.42, 0.18, 0, 0, 0, 1, 0.62, 0.9); H.add(bd); const mo = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 8, 20, Math.PI), mat(c.beard)); put(mo, 0, -0.27, this.fz * 0.95, 0, 0, Math.PI); F.add(mo); this.mouthG.position.y = -0.48; this.mouthG.position.z = this.fz * 0.9 + 0.08; }
-    this.hair(c.hair, hair, R);
+    if (!c.onesie && !c.bonnet) this.hair(c.hair, hair, R); else if (c.bonnet) {} 
+
+    // ---- pajama / unique extras ----
+    if (c.pj) for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.05, 6, 20), mat(c.pj)); put(r, s * 0.27, 0.45 + i * legH / 3.6, 0, Math.PI / 2); B.add(r); }
+    if (c.socks) for (const s of [-1, 1]) B.add(put(cap(0.25, 0.12, mat(c.socks)), s * 0.27, 0.36, 0));
+    if (c.hoodDown) { const hd = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.17, 10, 24), mat(c.top)); put(hd, 0, shY + 0.02, -0.12, Math.PI / 2 - 0.25, 0, 0, 1.1, 1, 1); B.add(hd); }
+    if (c.bags) for (const s of [-1, 1]) F.add(put(new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 6, 16, Math.PI), mat('#b08aa0', 0.9)), s * 0.33, -0.11, this.fz * 0.97, 0, 0, Math.PI));
+    if (c.headphones) { const hm = mat(c.headphones, 0.4); const band = new THREE.Mesh(new THREE.TorusGeometry(R * 1.12, 0.07, 8, 32, Math.PI), hm); put(band, 0, 0.05, -0.05); H.add(band); for (const s of [-1, 1]) H.add(put(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.22, 24), hm), s * R * 1.08, 0.0, 0, 0, 0, Math.PI / 2)); }
+    if (c.onesie) { const o = c.onesie, om = mat(o.color, 0.9);
+      H.add(put(new THREE.Mesh(new THREE.SphereGeometry(R * 1.14, 48, 32, 0, Math.PI * 2, 0, 2.2), om), 0, 0.02, -0.05, -0.75, 0, 0));
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(R * 0.86, 0.1, 10, 40), om); put(rim, 0, 0.0, R * 0.62, 0.22, 0, 0, 0.98, 1.05, 1); H.add(rim);
+      if (o.kind === 'dino') for (let i = 0; i < 6; i++) { const a = -0.7 + i * 0.42; const sp = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 4), mat(o.spike || '#ffd23f', 0.8)); put(sp, 0, Math.cos(a) * R * 1.18, -Math.sin(a) * R * 1.18 + 0.05, -a, 0, 0); H.add(sp); }
+      if (o.kind === 'dino') for (let i = 0; i < 3; i++) B.add(put(new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.32, 4), mat(o.spike || '#ffd23f', 0.8)), 0, shY - 0.15 - i * 0.3, -torsoR * 0.85, -Math.PI / 2 + 0.2));
+      if (o.kind === 'dino') { const tl = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.0, 16), om); put(tl, 0, hipY + 0.15, -torsoR - 0.35, -Math.PI / 2 - 0.6); B.add(tl); }
+      if (o.kind === 'bunny') for (const s of [-1, 1]) { H.add(put(cap(0.18, 0.8, om), s * 0.4, R * 1.45, -0.1, 0, 0, s * -0.18)); H.add(put(cap(0.09, 0.6, mat('#ffb6c8')), s * 0.4, R * 1.45, 0.06, 0, 0, s * -0.18)); }
+      if (o.kind === 'bear') for (const s of [-1, 1]) H.add(put(sph(0.3, om), s * R * 0.75, R * 0.85, -0.05, 0, 0, 0, 1, 1, 0.6));
+      if (o.belly) B.add(put(sph(torsoR * 0.75, mat(o.belly, 0.9)), 0, hipY + torsoH * 0.5, torsoR * 0.45, 0, 0, 0, 0.9, 1.1, 0.6));
+    }
+    if (c.bonnet) { H.add(put(sph(R * 1.1, mat(c.bonnet, 0.35)), 0, R * 0.62, -R * 0.45, 0, 0, 0, 1.08, 0.9, 1.0)); const bb = new THREE.Mesh(new THREE.TorusGeometry(R * 0.98, 0.1, 8, 40), mat(c.bonnet, 0.35)); put(bb, 0, R * 0.62, R * 0.05, -1.45, 0, 0, 1.0, 1, 1); H.add(bb); }
+    if (c.teddy) { const tb = new THREE.Group(); const tm = mat(c.teddy); tb.add(put(sph(0.35, tm), 0, 0, 0, 0, 0, 0, 1, 1.15, 0.9)); tb.add(put(sph(0.28, tm), 0, 0.45, 0.02)); for (const s of [-1, 1]) { tb.add(put(sph(0.1, tm), s * 0.2, 0.68, 0)); tb.add(put(sph(0.04, ink), s * 0.09, 0.5, 0.25)); } tb.add(put(sph(0.1, mat('#f6d89a')), 0, 0.4, 0.24, 0, 0, 0, 1.2, 0.9, 0.7)); this.arms.l.add(put(tb, 0.05, -0.95, 0.35)); this.arms.l.rotation.set(-0.5, 0, 0.35); }
+
     root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     this.expr('neutral');
   }
