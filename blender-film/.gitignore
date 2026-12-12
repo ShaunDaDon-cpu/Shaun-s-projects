@@ -1,0 +1,5 @@
+renders/
+preview/
+*.mp4
+*.blend
+__pycache__/
