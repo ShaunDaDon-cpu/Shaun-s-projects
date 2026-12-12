@@ -23,7 +23,7 @@ BLANKET_SIS = ((-1.5, 0.55, 0.83), (0, 0, 0), (1.02, 1, 2.6))
 PANELS = [
     # 1 Your little sister knocks on your door at night.
     dict(line=1, set='bro', cam=((0.9, -2.3, 1.75), (-1.1, 1.0, 0.7), 20), bro={**BRO_BED, 'expr': 'sleep'}, clock='1:59'),
-    dict(line=1, at=4, set='bro', cam=((-1.75, 1.25, 1.45), (-1.75, 1.72, 0.76), 42), bro={**BRO_BED, 'expr': 'unimpressed'}, clock='1:59'),
+    dict(line=1, at=4, set='bro', cam=((-1.75, 1.32, 1.38), (-1.75, 1.76, 0.78), 52), bro={**BRO_BED, 'expr': 'unimpressed'}, clock='1:59'),
     # 2 It's 2 AM.
     dict(line=2, set='bro', cam=((-0.66, 1.25, 0.74), (-0.85, 1.7, 0.6), 55), bro={**BRO_BED, 'expr': 'unimpressed'}, clock='2:00', dof=4),
     # 3 You open it anyways, because apparently you have no survival instincts.
